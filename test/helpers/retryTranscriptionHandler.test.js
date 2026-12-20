@@ -3006,22 +3006,17 @@ test("cancelling during policy lookup prevents every upload handler's later side
   const { createAudioFeaturePolicy } = require("../../src/helpers/audioFeaturePolicy");
   const { deferred } = require("./harness/deferred");
   const originalPolicy = fakeThis._audioFeaturePolicy;
-  const originalDiarization = fakeThis.diarizationManager;
-  fakeThis.diarizationManager = { isModelDownloaded: () => true };
   const local = t.mock.method(fakeThis, "transcribeLocalFile", async () => ({ success: true }));
   const downloader = require("../../src/helpers/urlAudioDownloader");
   const download = t.mock.method(downloader, "download", async () => ({ tempPath: "/tmp/audio" }));
-  const diarization = t.mock.method(fakeThis.diarizationManager, "isModelDownloaded", () => true);
   t.after(() => {
     fakeThis._audioFeaturePolicy = originalPolicy;
-    fakeThis.diarizationManager = originalDiarization;
   });
 
   for (const channel of [
     "transcribe-audio-file",
     "transcribe-audio-file-cloud",
     "transcribe-audio-file-byok",
-    "diarize-audio-file",
     "download-url-audio",
   ]) {
     const policy = deferred();
@@ -3051,7 +3046,6 @@ test("cancelling during policy lookup prevents every upload handler's later side
   }
   assert.equal(local.mock.callCount(), 0);
   assert.equal(download.mock.callCount(), 0);
-  assert.equal(diarization.mock.callCount(), 0);
 });
 
 test("enterprise credential retirement preserves an actionable string code through IPC serialization", async (t) => {

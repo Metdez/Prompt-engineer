@@ -52,10 +52,6 @@ test("parseLinuxControlArgv and dispatchLinuxControlAction cover all control fla
     cancelDictationExternal: () => actions.push("cancel-dictation"),
     sendToggleVoiceAgent: () => actions.push("toggle-voice-agent"),
     sendToggleTranslation: () => actions.push("toggle-translation"),
-    startManualMeeting: (opts) => {
-      actions.push(`meeting:${opts.activate}:${opts.startSource}`);
-      return Promise.resolve();
-    },
   };
 
   for (const flag of [
@@ -65,7 +61,6 @@ test("parseLinuxControlArgv and dispatchLinuxControlAction cover all control fla
     "--cancel-dictation",
     "--toggle-voice-agent",
     "--toggle-translation",
-    "--toggle-meeting",
   ]) {
     const parsed = parseLinuxControlArgv([flag]);
     assert.equal(dispatchLinuxControlAction(parsed.action, fakeWm), true);
@@ -78,7 +73,6 @@ test("parseLinuxControlArgv and dispatchLinuxControlAction cover all control fla
     "cancel-dictation",
     "toggle-voice-agent",
     "toggle-translation",
-    "meeting:false:hotkey",
   ]);
   assert.equal(actions.includes("FOCUS_STOLEN"), false);
 
@@ -195,9 +189,6 @@ test("CliBridge exposes local /v1/dictation/* and mode toggle routes", async (t)
     },
     sendToggleVoiceAgent: () => calls.push("voice-agent"),
     sendToggleTranslation: () => calls.push("translation"),
-    startManualMeeting: async () => {
-      calls.push("meeting");
-    },
   };
 
   const bridge = new CliBridge({
@@ -245,16 +236,5 @@ test("CliBridge exposes local /v1/dictation/* and mode toggle routes", async (t)
   assert.deepEqual(await request("POST", "/v1/translation/toggle"), {
     data: { action: "toggle", target: "translation" },
   });
-  assert.deepEqual(await request("POST", "/v1/meeting/toggle"), {
-    data: { action: "toggle", target: "meeting" },
-  });
-  assert.deepEqual(calls, [
-    "toggle",
-    "stop",
-    "start",
-    "cancel",
-    "voice-agent",
-    "translation",
-    "meeting",
-  ]);
+  assert.deepEqual(calls, ["toggle", "stop", "start", "cancel", "voice-agent", "translation"]);
 });
