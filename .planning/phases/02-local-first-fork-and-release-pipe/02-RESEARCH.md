@@ -225,8 +225,12 @@ const ABSENT_SNAPSHOT = {
     setAuthPath("guest");
     goTo("permissions");
   }, [localOnly, session.currentStepId, setAuthPath, goTo]);
-// src/lib/auth.ts:23  [VERIFIED]
-  if (policy.localOnly || policy.code === "DEVICE_POLICY_BLOCKED" ...)   // actual: policy.localOnly || policy.code === "DEVICE_POLICY_INVALID"
+// src/lib/auth.ts:23-27  [VERIFIED]
+  if (policy.localOnly || policy.code === "DEVICE_POLICY_INVALID") {
+    throw Object.assign(new Error(i18n.t("auth.errors.signInDisabledByDevice")), {
+      code: "DEVICE_POLICY_BLOCKED",
+    });
+  }
 ```
 Change `localOnly: false` to `localOnly: true` at `managedDevicePolicy.js:84`. Caveats: (1) the webRequest guard skips the asset-download session and the updater session (`devicePolicyNetwork.js` `installManagedNetworkGuard`: `if (target === assetSession || target === updateSession) return;`) and does not cover main-process Node `fetch`/`https`, so it is a renderer-level backstop, not the proof. (2) `main.js:1688` then awaits the effective-policy promise at startup, so confirm boot does not hang (Roadmap spike).
 
