@@ -29,17 +29,11 @@ test("join keeps the snippet in the same paragraph with one sentence end", () =>
   assert.equal(join("", "Then stop."), "Then stop.");
 });
 
-test("modeBlock: null for none, wrapper plus the snippet otherwise, override and library snippet respected", () => {
+test("modeBlock: the model never gets the instruction, for any mode, override or library snippet", () => {
   assert.equal(modeBlock(d("none"), {}), null);
-  const block = modeBlock(d("plan_first"), {})!;
-  assert.ok(block.startsWith("ADDITION FOR THIS DICTATION:"));
-  assert.ok(block.endsWith(`Instruction to add: ${PLAN}`));
-  assert.ok(
-    modeBlock(d("plan_first"), { plan_first: "Plan only." })!.endsWith(
-      "Instruction to add: Plan only."
-    )
-  );
-  assert.ok(modeBlock(d("none", "careful"), {})!.endsWith(SNIPPET_DEFAULTS.careful.text));
+  assert.equal(modeBlock(d("plan_first"), {}), null);
+  assert.equal(modeBlock(d("plan_first"), { plan_first: "Plan only." }), null);
+  assert.equal(modeBlock(d("none", "careful"), {}), null);
 });
 
 test("mode none returns the transcript untouched", () => {
@@ -85,26 +79,15 @@ test("rejected model output: transcript plus snippet, with the guard's reason", 
   );
 });
 
-test("valid output that carries the instruction is used as is, normalized", () => {
-  const llm = `Add a dark theme toggle to the settings page.\n\n${PLAN}\n`;
-  assert.deepEqual(
-    finalize({ rawTranscript: raw, llmText: llm, decision: d("plan_first"), overrides: {} }),
-    {
-      text: `Add a dark theme toggle to the settings page. ${PLAN}`,
-      via: "llm",
-    }
-  );
-});
-
-test("valid output that dropped the instruction gets the snippet appended (repair, not reject)", () => {
+test("valid model output is the cleaned text, with the snippet appended in code", () => {
   assert.deepEqual(
     finalize({
       rawTranscript: raw,
-      llmText: "Add a dark theme toggle to the settings page",
+      llmText: "Add a dark theme toggle to the settings page.\n",
       decision: d("plan_first"),
       overrides: {},
     }),
-    { text: `Add a dark theme toggle to the settings page. ${PLAN}`, via: "snippet" }
+    { text: `Add a dark theme toggle to the settings page. ${PLAN}`, via: "llm" }
   );
 });
 
