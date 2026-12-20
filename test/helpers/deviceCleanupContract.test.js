@@ -12,7 +12,7 @@ const cleanupHandler = ipcHandlersSource.match(
   /ipcMain\.handle\("cleanup-app", async \(event, expectedGeneration\) => \{([\s\S]*?)ipcMain\.handle\("update-hotkey"/
 );
 
-test("explicit device cleanup covers models, credentials, caches, and browser settings", () => {
+test("explicit device cleanup covers models, credentials and browser settings", () => {
   assert.ok(cleanupHandler, "cleanup-app handler is present");
   const source = cleanupHandler[1];
 
@@ -26,10 +26,6 @@ test("explicit device cleanup covers models, credentials, caches, and browser se
     "setAutoStartEnabled(false)",
   ]) {
     assert.ok(source.includes(operation), `device cleanup includes ${operation}`);
-  }
-
-  for (const cacheName of ["embedding-models", "qdrant-data", "qdrant-data-dev", "yt-dlp"]) {
-    assert.ok(source.includes(`"${cacheName}"`), `device cleanup removes ${cacheName}`);
   }
 
   assert.ok(

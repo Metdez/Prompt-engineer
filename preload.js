@@ -310,14 +310,12 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getNote: (id) => ipcRenderer.invoke("db-get-note", id),
   getNotes: (noteType, limit, folderId, spaceId, spaceIds) =>
     ipcRenderer.invoke("db-get-notes", noteType, limit, folderId, spaceId, spaceIds),
-  getSpaceNotes: (spaceId, limit) => ipcRenderer.invoke("db-get-space-notes", spaceId, limit),
   updateNote: (id, updates, options) => ipcRenderer.invoke("db-update-note", id, updates, options),
   getNoteUndos: () => ipcRenderer.invoke("db-get-note-undos"),
   claimNoteUndo: (token) => ipcRenderer.invoke("db-claim-note-undo", token),
   undoNoteUpdate: (token) => ipcRenderer.invoke("db-undo-note-update", token),
   discardNoteUndo: (id, token) => ipcRenderer.invoke("db-discard-note-undo", id, token),
   deleteNote: (id) => ipcRenderer.invoke("db-delete-note", id),
-  exportNote: (noteId, format) => ipcRenderer.invoke("export-note", noteId, format),
   exportTranscript: (noteId, format, options) =>
     ipcRenderer.invoke("export-transcript", noteId, format, options),
   exportDictionary: (words) => ipcRenderer.invoke("export-dictionary", words),
@@ -332,7 +330,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getFolders: (spaceId) => ipcRenderer.invoke("db-get-folders", spaceId),
   getDeviceNotes: () => ipcRenderer.invoke("db-get-device-notes"),
   getDeviceNote: (id) => ipcRenderer.invoke("db-get-device-note", id),
-  moveDeviceNotes: (request) => ipcRenderer.invoke("db-move-device-notes", request),
   getStandInOwnershipCandidates: () => ipcRenderer.invoke("db-get-stand-in-ownership-candidates"),
   resolveStandInOwnership: (request) =>
     ipcRenderer.invoke("db-resolve-stand-in-ownership", request),
@@ -376,7 +373,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
     "database-account-scope-changed",
     (callback) => (_event, scope) => callback(scope)
   ),
-  onDeviceNotesChanged: registerListener("device-notes-changed", (callback) => () => callback()),
   onActiveAccountScopeChanged: registerListener(
     "active-account-scope-changed",
     (callback) => (_event, scope) => callback(scope)
@@ -393,32 +389,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   ),
   onSpaceSynced: registerListener("space-synced", (callback) => (_event, space) => callback(space)),
 
-  // Note files (markdown mirror) functions
-  noteFilesSetEnabled: (enabled, customPath, options) =>
-    ipcRenderer.invoke("note-files-set-enabled", enabled, customPath, options),
-  noteFilesSetPath: (path) => ipcRenderer.invoke("note-files-set-path", path),
-  noteFilesRebuild: () => ipcRenderer.invoke("note-files-rebuild"),
-  noteFilesSetWorkspaceNames: (workspaces) =>
-    ipcRenderer.invoke("note-files-set-workspace-names", workspaces),
-  noteFilesGetDefaultPath: () => ipcRenderer.invoke("note-files-get-default-path"),
-  noteFilesPickFolder: () => ipcRenderer.invoke("note-files-pick-folder"),
-  granolaImportPickAndPreview: () => ipcRenderer.invoke("granola-import-pick-and-preview"),
-  granolaImportRun: () => ipcRenderer.invoke("granola-import-run"),
   dragonImportPickFile: () => ipcRenderer.invoke("dragon-import-pick-file"),
-  showNoteFile: (noteId) => ipcRenderer.invoke("show-note-file", noteId),
-  showFolderInExplorer: (folderId) => ipcRenderer.invoke("show-folder-in-explorer", folderId),
-
-  // Action functions
-  getActions: () => ipcRenderer.invoke("db-get-actions"),
-  getAction: (id) => ipcRenderer.invoke("db-get-action", id),
-  createAction: (name, description, prompt, icon, fields) =>
-    ipcRenderer.invoke("db-create-action", name, description, prompt, icon, fields),
-  updateAction: (id, updates) => ipcRenderer.invoke("db-update-action", id, updates),
-  deleteAction: (id) => ipcRenderer.invoke("db-delete-action", id),
 
   // Audio file operations
-  selectAudioFile: (options) => ipcRenderer.invoke("select-audio-file", options),
-  getFileSize: (filePath) => ipcRenderer.invoke("get-file-size", filePath),
   transcribeAudioFile: (filePath, options) =>
     ipcRenderer.invoke("transcribe-audio-file", filePath, options),
   getPathForFile: (file) => {
@@ -427,15 +400,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
     if (filePath) ipcRenderer.send("approve-audio-path", filePath);
     return filePath;
   },
-
-  // URL audio download
-  downloadUrlAudio: (url, downloadId) => ipcRenderer.invoke("download-url-audio", url, downloadId),
-  cancelUrlDownload: (downloadId) => ipcRenderer.invoke("cancel-url-download", downloadId),
-  deleteTempFile: (filePath) => ipcRenderer.invoke("delete-temp-file", filePath),
-  onUrlDownloadProgress: registerListener(
-    "url-download-progress",
-    (callback) => (_event, data) => callback(data)
-  ),
 
   onNoteAdded: registerListener("note-added", (callback) => (_event, note) => callback(note)),
   onNoteUpdated: registerListener("note-updated", (callback) => (_event, note) => callback(note)),
@@ -459,19 +423,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   ),
   emitSyncEvent: (name, payload) => ipcRenderer.invoke("broadcast-sync-event", name, payload),
   onSyncEvent: registerListener("sync-event", (callback) => (_event, data) => callback(data)),
-
-  onActionCreated: registerListener(
-    "action-created",
-    (callback) => (_event, action) => callback(action)
-  ),
-  onActionUpdated: registerListener(
-    "action-updated",
-    (callback) => (_event, action) => callback(action)
-  ),
-  onActionDeleted: registerListener(
-    "action-deleted",
-    (callback) => (_event, data) => callback(data)
-  ),
 
   onTranscriptionAdded: registerListener(
     "transcription-added",
@@ -936,10 +887,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("cancel-upload-transcription", requestId),
   getSarvamKeyGeneration: () => ipcRenderer.invoke("get-sarvam-key-generation"),
   transcribeAudioFileByok: (options) => ipcRenderer.invoke("transcribe-audio-file-byok", options),
-  onUploadTranscriptionProgress: registerListener(
-    "upload-transcription-progress",
-    (callback) => (_event, data) => callback(data)
-  ),
 
   // Referral stats
   getReferralStats: () => ipcRenderer.invoke("get-referral-stats"),
@@ -1587,9 +1534,4 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("sync-notification-preferences", prefs),
   getWhisperVadConfig: () => ipcRenderer.invoke("whisper-vad-get-config"),
   setWhisperVadConfig: (config) => ipcRenderer.invoke("whisper-vad-set-config", config),
-  getPendingNoteNavigation: () => ipcRenderer.invoke("get-pending-note-navigation"),
-  onNoteNavigationPending: registerListener(
-    "note-navigation-pending",
-    (callback) => () => callback()
-  ),
 });

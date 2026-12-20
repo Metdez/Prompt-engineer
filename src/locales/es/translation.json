@@ -17,43 +17,6 @@
       "chineseScriptAsTranscribed": "Mantener como se transcribió",
       "chineseScriptSimplified": "Simplificado (简体)",
       "chineseScriptTraditional": "Tradicional (繁體)"
-    },
-    "noteFiles": {
-      "title": "Guardar notas como archivos",
-      "description": "Guardar notas y transcripciones automáticamente como archivos en disco, organizados por carpeta",
-      "path": "Ubicación de guardado",
-      "changePath": "Cambiar ubicación",
-      "rebuild": "Reconstruir todos los archivos",
-      "rebuildDescription": "Resincronizar todas las notas y transcripciones al disco",
-      "rebuildError": {
-        "title": "Error al reconstruir",
-        "description": "No se pudieron reconstruir los archivos de notas. Asegúrate de que la función esté habilitada y la carpeta tenga permisos de escritura."
-      }
-    },
-    "granolaImport": {
-      "title": "Importar desde Granola",
-      "description": "Importar notas de reuniones desde una exportación CSV de Granola",
-      "howTo": "En Granola: Settings → Profile → Export historical data → Generate CSV. La exportación llega por correo electrónico, normalmente en unas horas.",
-      "chooseFile": "Elegir archivo CSV",
-      "preview": {
-        "title": "Importar desde Granola",
-        "summary": "Se encontraron {{total}} notas: {{newCount}} nuevas, {{duplicateCount}} ya importadas",
-        "warnings": "{{warningCount}} filas tienen problemas (omitidas o importadas sin fecha)",
-        "confirm": "Importar {{newCount}} notas",
-        "nothingNew": "Todas las notas de este archivo ya se han importado."
-      },
-      "done": {
-        "title": "Importación completada",
-        "summary": "Se importaron {{imported}} notas a la carpeta \"Imported\" y se omitieron {{skipped}} duplicadas"
-      },
-      "error": {
-        "title": "Error al importar",
-        "EMPTY_FILE": "El archivo está vacío.",
-        "HEADERS_UNRECOGNIZED": "Esto no parece una exportación CSV de Granola.",
-        "NO_DATA_ROWS": "No se encontraron notas en este archivo.",
-        "FILE_TOO_LARGE": "Este archivo es demasiado grande para importarlo.",
-        "generic": "Algo salió mal al leer el archivo."
-      }
     }
   },
   "tray": {
@@ -248,7 +211,6 @@
     "managedConfigUnavailable": "El acceso empresarial gestionado no está disponible. Vuelve a iniciar sesión o contacta a tu administrador.",
     "managedConfigAmbiguous": "La configuración gestionada de tu organización es incoherente. Contacta a tu administrador.",
     "managedPolicyConflict": "El acceso gestionado está bloqueado por la política de tu espacio de trabajo. Contacta a tu administrador.",
-    "resizePanel": "Cambiar el tamaño del panel",
     "managedDevice": "Dispositivo administrado",
     "managedDeviceAndWorkspace": "Dispositivo y espacio de trabajo administrados",
     "deviceLocalOnly": "Este dispositivo solo usa procesamiento local. Las funciones en la nube no están disponibles, tampoco para cuentas que ya habían iniciado sesión.",
@@ -4017,19 +3979,12 @@
       "generic": "No se pudo completar el cambio. Inténtalo de nuevo."
     },
     "sidebar": {
-      "newNote": "Nueva nota",
-      "searchNotes": "Buscar notas",
-      "templatesAndActions": "Plantillas y acciones"
+      "searchNotes": "Buscar notas"
     },
     "spaces": {
-      "privateSpaces": "Privado",
-      "teamSpaces": "Teamspaces",
       "personal": "Privado",
-      "privateTooltip": "Solo tú puedes ver las carpetas y notas de este espacio.",
-      "newSpace": "Nuevo teamspace",
       "nameAndIconLabel": "Nombre e icono",
       "changeEmoji": "Cambiar emoji",
-      "settings": "Ajustes",
       "couldNotRename": "No se pudo renombrar el espacio",
       "couldNotChangeEmoji": "No se pudo cambiar el emoji",
       "deleteSpace": "Eliminar espacio",
@@ -4041,41 +3996,8 @@
       "deleteTypeName": "Escribe {{space}} para confirmar",
       "couldNotDelete": "No se pudo eliminar el espacio",
       "deleted": "{{space}} eliminado",
-      "moveTo": "Mover a",
-      "moveToSpace": "Mover a espacio…",
-      "searchSpaces": "Buscar espacios...",
-      "noSpacesFound": "No se encontraron espacios",
-      "spaceRoot": "Raíz del espacio",
-      "moveConfirm": "Mover",
-      "copyToPrivate": "Copiar a Privado",
-      "moveToWorkspacePrivate": "Mover a {{workspace}} › Privado",
-      "workspacePrivate": "{{workspace}} › Privado",
-      "confirmCopyTitle": "¿Copiar a Privado?",
-      "confirmCopy": "La nota se queda en {{space}}.",
-      "copiedToPrivate": "Copiada a Privado",
-      "couldNotCopyNote": "No se pudo copiar la nota",
-      "openCopy": "Abrir",
-      "noteAlreadyInTeam": "«{{title}}» ya está en {{space}}. Usa «Copiar a Privado» para conservar una copia privada.",
-      "folderAlreadyInTeam": "«{{name}}» ya está en {{space}}. Usa «Copiar a Privado» en sus notas para conservar copias privadas.",
-      "workspacesLoading": "Tus workspaces aún se están cargando. Inténtalo de nuevo en un momento.",
-      "cantMoveIntoLegacy": "Las notas no se pueden mover a {{space}} porque no forma parte de un workspace.",
-      "confirmMoveInTitle": "¿Mover a {{space}}?",
-      "confirmMoveIn": "Todos en {{space}} podrán ver y editar esta nota. Las notas no se pueden sacar de un teamspace más tarde.",
-      "confirmMoveInFolder": "Todos en {{space}} podrán ver y editar esta carpeta y sus notas. Las carpetas y notas no se pueden sacar de un teamspace más tarde.",
-      "confirmMoveInFolderSubfolders": "Todos en {{space}} podrán ver y editar esta carpeta, incluidas {{subfolders}} y {{notes}}. Las carpetas y notas no se pueden sacar de un teamspace más tarde.",
-      "confirmMoveInSubfolder": "Todos en {{space}} podrán ver y editar esta subcarpeta y sus notas. Pasará a ser una carpeta de nivel superior en {{space}} y este movimiento no se puede deshacer.",
-      "cantMoveOut": "Las notas no se pueden sacar de un teamspace.",
-      "cantMoveTeammate": "Solo el propietario de la nota o un administrador del workspace pueden moverla a otro espacio.",
       "moved": "«{{title}}» se movió a {{target}}",
-      "couldNotMove": "No se pudo mover la carpeta",
-      "couldNotMoveNote": "No se pudo mover la nota",
       "folderNameTaken": "No se pudo mover «{{name}}»: ya existe una carpeta con ese nombre allí",
-      "undo": "Deshacer",
-      "emptySpace": "Aún no hay notas. Las notas aquí son visibles para todos en {{space}}.",
-      "emptyTeamHint": "Los espacios compartidos contigo aparecerán aquí.",
-      "emptyTeamTitle": "No hay espacios compartidos",
-      "noteCount_one": "{{count}} nota",
-      "noteCount_other": "{{count}} notas",
       "accessRevoked": "Ya no tienes acceso a {{space}}",
       "accessRevokedActiveNote": "Ya no tienes acceso a {{space}} — \"{{title}}\" ya no está disponible en este dispositivo",
       "movedToPersonal": "Ya no tienes acceso a {{space}} — “{{title}}” se movió a Privado",
@@ -4083,10 +4005,6 @@
       "deleteDeniedNote": "“{{title}}” no se eliminó — solo el propietario de la nota o un administrador pueden eliminarla",
       "updateDeniedFolder": "No tienes permiso para modificar “{{name}}” — tu trabajo sin sincronizar se guardó en Privado",
       "deleteDeniedFolder": "“{{name}}” no se eliminó — solo un administrador puede eliminar una carpeta del espacio",
-      "conflictBanner": "Existe una versión más reciente de esta nota.",
-      "conflictRefresh": "Actualizar",
-      "conflictKeep": "Seguir editando",
-      "editedBy": "Editado por {{name}} · {{time}}",
       "members": {
         "stillViaTeams": "{{name}} sigue teniendo acceso a través de {{teams}}",
         "roleUpdated": "Rol actualizado",
@@ -4107,128 +4025,34 @@
         "loadError": "No se pudieron cargar los equipos."
       }
     },
-    "deviceNotes": {
-      "title": "En este dispositivo",
-      "info": "Estas notas no están asignadas a ninguna cuenta. Mueve una nota para conservarla y editarla.",
-      "infoLabel": "Acerca de las notas en este dispositivo",
-      "moveNote": "Mover a mi Privado",
-      "moveFolder": "Mover carpeta a mi Privado",
-      "moveAll": "Mover todo a mi Privado",
-      "moveAllTo": "Mover todo a una carpeta",
-      "moved": "Movida a tu Privado",
-      "movedCount_one": "Se movió {{count}} nota a tu Privado",
-      "movedCount_other": "Se movieron {{count}} notas a tu Privado",
-      "moveFailed": "No se pudo mover esta nota",
-      "moveFolderFailed": "No se pudieron mover estas notas",
-      "banner": "Esta nota aún no está asignada a ninguna cuenta.",
-      "notesHeading": "Notas",
-      "summaryHeading": "Resumen con IA",
-      "transcriptHeading": "Transcripción"
-    },
-    "structureIntro": {
-      "title": "Dónde están tus notas",
-      "description": "Prompt Engine separa las ideas privadas del trabajo compartido para que las notas lleguen a las personas adecuadas.",
-      "personal": {
-        "title": "Privado",
-        "description": "Solo tú puedes ver las carpetas y notas de este espacio."
-      },
-      "workspace": {
-        "title": "Espacio de trabajo",
-        "description": "El lugar de los miembros, roles y teamspaces de tu espacio de trabajo."
-      },
-      "teamSpace": {
-        "title": "Teamspace",
-        "description": "Un área compartida dentro de un workspace. Añade personas o equipos para darles acceso."
-      },
-      "contents": "Cada espacio puede contener carpetas y notas, y cada carpeta puede tener subcarpetas.",
-      "done": "Entendido",
-      "reopen": "Cómo se organizan los espacios"
-    },
     "folders": {
       "defaults": {
         "personal": "Personal",
         "meetings": "Reuniones",
         "videos": "Vídeos"
       },
-      "title": "Carpetas",
-      "soon": "Próximamente",
-      "folderName": "Nombre de la carpeta",
-      "topLevel": "Nivel superior",
-      "couldNotCreate": "No se pudo crear la carpeta",
-      "couldNotRename": "No se pudo renombrar la carpeta",
-      "couldNotDelete": "No se pudo eliminar la carpeta",
-      "deleteTitle": "¿Eliminar carpeta?",
-      "deleteDescription": "Esto eliminará permanentemente \"{{name}}\" y sus {{count}} nota(s). Esta acción no se puede deshacer.",
-      "deleteDescriptionEmpty": "Esto eliminará permanentemente \"{{name}}\". Esta acción no se puede deshacer.",
-      "deleteDescriptionSubfolders": "Esto eliminará permanentemente \"{{name}}\" junto con {{subfolders}} y {{notes}}. Esta acción no se puede deshacer.",
-      "subfolderCount_one": "{{count}} subcarpeta",
-      "subfolderCount_other": "{{count}} subcarpetas",
-      "deleteConfirm": "Eliminar carpeta y notas",
-      "recordingInFolder": "Se está grabando “{{title}}” en esta carpeta. Detén la grabación y luego elimina la carpeta."
+      "title": "Carpetas"
     },
     "list": {
-      "title": "Notas",
-      "newNote": "Nueva nota",
       "untitled": "Sin título",
       "untitledNote": "Nota sin título",
-      "shared": "Compartida",
       "timeNow": "Ahora",
       "minutesAgo": "hace {{count}}m",
       "hoursAgo": "hace {{count}}h",
       "daysAgo": "hace {{count}}d"
     },
-    "createMenu": {
-      "note": "Nota",
-      "assistantChat": "Chat con el asistente",
-      "chooseType": "Elegir qué crear"
-    },
     "editor": {
-      "untitled": "Sin título",
-      "noteTitle": "Título de la nota",
       "stop": "Detener",
       "transcribe": "Transcribir",
-      "processing": "Procesando...",
       "export": "Exportar",
-      "asMarkdown": "Como Markdown",
-      "asPlainText": "Como texto plano",
-      "asTranscriptText": "Como texto plano (.txt)",
-      "asSubtitles": "Como subtítulos (.srt)",
-      "asJson": "Como JSON (.json)",
-      "asTranscriptMarkdown": "Como Markdown (.md)",
       "raw": "Sin procesar",
-      "aiSummary": "Resumen con IA",
-      "saving": "Guardando",
-      "transcriptEmptyTitle": "Aún no hay transcripción",
-      "transcriptEmptyDescription": "Inicia una grabación y todo lo que se diga aparecerá aquí.",
-      "startRecording": "Empezar a grabar",
       "retryingConnection": "Reconectando para iniciar la transcripción…",
       "connectionStartFailed": "No se pudo iniciar la transcripción. Comprueba la conexión e inténtalo de nuevo.",
-      "retryConnection": "Volver a conectar",
-      "generateSummary": "Generar resumen con IA",
-      "generateWithTemplate": "Generar con {{template}}",
-      "startWriting": "Comienza a escribir...",
-      "tabToLeave": "Pulsa Esc y luego Tab o Mayús+Tab para salir del editor.",
-      "staleIndicator": "El contenido ha cambiado desde la mejora",
       "live": "En vivo",
-      "transcript": "Transcripción",
-      "notes": "Tus notas",
-      "conversationWillAppear": "La conversación aparecerá aquí...",
       "linkedEvent": "Evento vinculado",
-      "noFolder": "Sin carpeta",
       "participants": "Participantes",
-      "table": {
-        "actions": "Acciones de tabla",
-        "insertRowAbove": "Insertar fila arriba",
-        "insertRowBelow": "Insertar fila abajo",
-        "insertColumnLeft": "Insertar columna a la izquierda",
-        "insertColumnRight": "Insertar columna a la derecha",
-        "deleteRow": "Eliminar fila",
-        "deleteColumn": "Eliminar columna",
-        "deleteTable": "Eliminar tabla"
-      },
       "format": {
         "toolbar": "Formato",
-        "withShortcut": "{{action}} ({{shortcut}})",
         "bold": "Negrita",
         "italic": "Cursiva",
         "strike": "Tachado",
@@ -4353,122 +4177,25 @@
           "title": "Contenido",
           "empty": "Añade encabezados para crear el índice."
         }
-      },
-      "lostNoteCopy": {
-        "title": "Tus últimos cambios están en una nota nueva",
-        "description": "“{{title}}” se eliminó antes de guardarlos, así que se guardaron en una nota nueva en Privado.",
-        "open": "Abrir nota"
-      },
-      "muteMic": "Silenciar micrófono",
-      "unmuteMic": "Activar micrófono",
-      "micMuted": "Micrófono silenciado"
+      }
     },
     "participants": {
       "attendee": "asistente",
       "attendees": "asistentes",
-      "addAttendees": "Agregar asistentes",
-      "addPlaceholder": "Agregar asistentes...",
-      "typeEmail": "Escribe un correo para agregar...",
       "me": "(yo)"
     },
-    "eventLink": {
-      "selectEvent": "Seleccionar evento del calendario",
-      "searchPlaceholder": "Buscar evento…",
-      "back": "Atrás",
-      "removeEvent": "Quitar evento del calendario",
-      "allDay": "Todo el día",
-      "noEventsOnDay": "No hay eventos este día",
-      "searchOtherDays": "Busca para encontrar eventos de otros días",
-      "outsideWindow": "Solo se pueden vincular eventos de los últimos {{days}} días",
-      "noResults": "No hay eventos que coincidan",
-      "noCalendar": "Conecta un calendario en Integraciones para vincular eventos",
-      "loadFailed": "No se pudieron cargar los eventos del calendario",
-      "join": "Unirse",
-      "calendar": "Calendario",
-      "openInGoogle": "Abrir en Google Calendar",
-      "openInOutlook": "Abrir en Outlook",
-      "linkedEvent": "Evento del calendario",
-      "unavailable": "Este evento no está en tus calendarios en este dispositivo"
-    },
     "upload": {
-      "title": "Subir audio",
-      "using": "Usando {{model}}",
-      "dropOrBrowse": "Arrastra un archivo de audio o video, o haz clic para explorar",
-      "supportedFormats": "MP3, WAV, M4A, MP4, MOV y la mayoría de los demás formatos de audio o video",
-      "unsupportedFiles": "Se omitió {{names}}: no es un formato de audio o video compatible.",
-      "dropToUpload": "Suelta para subir",
-      "transcribe": "Transcribir",
-      "cancel": "Cancelar",
-      "transcribingCloud": "Transcribiendo en la nube...",
-      "transcribingLocal": "Transcribiendo localmente...",
-      "transcribingProvider": "Transcribiendo con {{provider}}...",
-      "cancelTranscription": "Cancelar transcripción",
-      "transcriptionComplete": "Transcripción completada",
       "partialWarning": "No se pudo transcribir una parte del audio.",
-      "partialWarningCount": "No se pudieron transcribir {{failed}} de {{total}} secciones del audio.",
-      "diarizationWarning": "No se pudo aplicar la identificación de hablantes. La transcripción se guardó sin etiquetas de hablante.",
       "chunkLossExceeded": "Se perdió demasiado audio por un problema de red. Comprueba tu conexión e inténtalo de nuevo.",
-      "openNote": "Abrir nota",
-      "uploadAnother": "Subir otro",
-      "retry": "Reintentar",
-      "startOver": "Empezar de nuevo",
-      "newFolder": "Nueva carpeta",
-      "folderName": "Nombre de la carpeta",
-      "create": "Crear",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "Personalizado",
-      "selectFolder": "Seleccionar carpeta",
       "transcriptionFailed": "Error en la transcripción",
-      "errorOccurred": "Se produjo un error",
       "noSpeechDetected": "No se detectó voz en este audio.",
-      "noProviderTitle": "No se ha configurado un proveedor de transcripción",
-      "noProviderDescription": "Agrega una clave API o descarga un modelo local para comenzar a transcribir.",
-      "noProviderAction": "Abrir configuración de transcripción",
-      "fileTooLarge": "Este archivo supera el límite de 500 MB.",
-      "largeFileNote": "Los archivos grandes se dividen y transcriben en paralelo.",
-      "chunkProgress": "Transcribiendo parte {{completed}} de {{total}}...",
-      "paidPlanRequired": "La transcripción en la nube para archivos de más de 25 MB requiere un plan de pago. Los archivos grandes se procesan con OpenWhispr Cloud para resultados fiables y de alta calidad.",
-      "byokTooLarge": "Las claves API de terceros solo admiten archivos de hasta {{size}} MB.",
-      "byokTooLargeDetail": "Para archivos de más de {{size}} MB, OpenWhispr Cloud se encarga de dividir, procesar en paralelo y reensamblar, obteniendo resultados fiables sin depender de los límites de proveedores de terceros.",
-      "byokTooLargeNeedsAccount": "Crea una cuenta y cambia a un plan de pago para transcribir archivos más grandes con OpenWhispr Cloud.",
-      "byokTooLargeNeedsUpgrade": "Cambia a un plan de pago para transcribir archivos más grandes con OpenWhispr Cloud.",
-      "switchToCloudForLargeFiles": "Cambia a OpenWhispr Cloud para transcribir este archivo.",
-      "createAccount": "Crear cuenta",
-      "upgrade": "Mejorar plan",
-      "switchToCloud": "OpenWhispr Cloud",
-      "orDivider": "o",
-      "urlPlaceholder": "Pega una URL de YouTube o de audio",
-      "urlDownloading": "Descargando audio...",
-      "urlResolving": "Resolviendo URL...",
-      "urlInvalid": "URL no válida. Pega un enlace de YouTube o una URL directa de archivo de audio.",
       "urlVideoUnavailable": "Este video no está disponible. Puede ser privado, eliminado o bloqueado geográficamente.",
       "urlPlaylistNotSupported": "Las listas de reproducción no son compatibles. Pega la URL de un solo video.",
       "urlContentTypeInvalid": "Esta URL no apunta a un archivo de audio o video.",
-      "urlDownloadFailed": "Error en la descarga. Verifica la URL e inténtalo de nuevo.",
-      "urlCancelDownload": "Cancelar descarga",
-      "addToQueue": "Agregar a la cola",
-      "queueProgress": "{{completed}}/{{total}} completados",
-      "cancelAll": "Cancelar todo",
-      "clearQueue": "Limpiar",
-      "pasteUrls": "Pegar URLs (una por línea)",
-      "speakerDetection": "Detección de hablantes",
-      "speakerDetectionDescription": "Identificar diferentes hablantes en el audio",
-      "numSpeakersPlaceholder": "Detección automática",
-      "numSpeakersLabel": "Número de hablantes",
-      "numSpeakersHint": "Los hablantes se detectan automáticamente, hasta este número.",
-      "downloadingModels": "Descargando modelos...",
-      "openaiDiarizeNote": "Reemplaza tu modelo de transcripción con gpt-4o-transcribe-diarize, el único modelo de OpenAI con detección de hablantes. Los costos pueden diferir de tu modelo seleccionado.",
-      "mistralDiarizeNote": "Detección de hablantes incluida sin costo adicional con Voxtral.",
-      "groqDiarizeNote": "La detección de hablantes no está disponible con Groq. Se usará la diarización local en su lugar.",
       "batchCancelled": "Cancelado",
       "batchTranscriptionFailed": "Error en la transcripción",
       "batchSaveFailed": "Error al guardar la nota",
       "batchUnknownError": "Error desconocido",
-      "removeFromQueue": "Eliminar de la cola",
-      "diarizationRunsLocally": "La detección de hablantes se ejecuta localmente en tu dispositivo.",
-      "urlSubmit": "Añadir enlace",
-      "urlsSkipped": "Algunos enlaces no se pudieron añadir ({{n}})",
-      "queueFailed": "{{n}} con error",
       "urlFileTooLarge": "El archivo es demasiado grande para descargar. El tamaño máximo es 500 MB.",
       "urlYoutubeBlocked": "YouTube está bloqueando temporalmente las descargas desde tu red. Inténtalo de nuevo más tarde.",
       "customEndpointInvalid": "El endpoint de transcripción personalizado no está configurado o no es válido. Actualízalo en Ajustes.",
@@ -4493,43 +4220,9 @@
       },
       "externalAttendeesBlocked": "En esta reunión participan personas ajenas a tu organización. Tu organización no permite transcribirla.",
       "externalAttendeesUnverifiable": "Prompt Engine no pudo verificar a todas las personas invitadas. Tu organización solo permite transcribir reuniones internas.",
-      "recordingDisabledByOrg": "Tu organización ha desactivado la grabación de reuniones.",
-      "recordingCopy": {
-        "title": "La grabación pasó a una nota nueva",
-        "description": "“{{title}}” se eliminó durante la grabación. La transcripción se guarda en una nota nueva en Privado.",
-        "open": "Abrir nota"
-      }
-    },
-    "context": {
-      "moveToFolder": "Mover a carpeta",
-      "delete": "Eliminar",
-      "rename": "Renombrar",
-      "searchFolders": "Buscar carpetas...",
-      "noResults": "No se encontraron carpetas",
-      "newFolder": "Nueva carpeta",
-      "newSubfolder": "Nueva subcarpeta",
-      "showInFileManager": "Mostrar en {{manager}}"
+      "recordingDisabledByOrg": "Tu organización ha desactivado la grabación de reuniones."
     },
     "actions": {
-      "allActions": "Todas las acciones",
-      "selectAction": "Seleccionar acción",
-      "manage": "Gestionar acciones...",
-      "addAction": "Nueva acción",
-      "editAction": "Editar acción",
-      "namePlaceholder": "Nombre de la acción",
-      "descriptionPlaceholder": "Descripción breve (opcional)",
-      "promptPlaceholder": "¿Qué debe hacer la IA con el contenido de la nota?",
-      "builtIn": "Integrada",
-      "save": "Guardar",
-      "update": "Actualizar",
-      "cancel": "Cancelar",
-      "noActions": "Aún no hay acciones personalizadas",
-      "promptLabel": "Instrucción",
-      "emptyEditorTitle": "Seleccionar acción",
-      "emptyEditorDescription": "Elige una acción de la lista o crea una nueva",
-      "done": "Listo",
-      "chunkProgress": "Parte {{step}} de {{total}}",
-      "emptyReply": "El modelo devolvió una respuesta vacía. Vuelve a intentarlo o elige otro modelo.",
       "builtin": {
         "generateNotes": {
           "name": "Resumen con IA",
@@ -4590,78 +4283,12 @@
         }
       },
       "errors": {
-        "noModel": "No hay modelo de IA seleccionado. Configura uno en Ajustes.",
-        "actionFailed": "La acción falló",
-        "noEndpoint": "No hay URL del servidor autoalojado configurada. Configura una en Ajustes.",
-        "outputTruncated": "El modelo de IA se quedó sin espacio antes de terminar, así que la nota quedó como estaba.",
-        "outputSpentThinking": "El modelo de IA gastó todo su límite de salida pensando y no escribió notas, así que la nota quedó como estaba. Activa \"Desactivar salida de razonamiento\" o elige un modelo que razone menos en Ajustes → Modelo de lenguaje → Formato de notas y vuelve a intentarlo.",
-        "outputSpentThinkingDisabled": "El modelo de IA gastó todo su límite de salida pensando y no escribió notas, aunque \"Desactivar salida de razonamiento\" está activado, así que la nota quedó como estaba. Elige otro modelo en Ajustes → Modelo de lenguaje → Formato de notas.",
-        "outputSpentThinkingOtherModel": "El modelo de IA gastó todo su límite de salida pensando y no escribió notas, así que la nota quedó como estaba. Elige un modelo que razone menos en Ajustes → Modelo de lenguaje → Formato de notas.",
-        "nothingToSummarize": "Esta nota aún no tiene nada que resumir, así que el resumen con IA se quedó como estaba.",
-        "saveFailed": "No se pudo guardar. Comprueba que nada sea demasiado largo e inténtalo de nuevo."
-      },
-      "tab": "Acciones",
-      "output": {
-        "chat": "Chat",
-        "summary": "Resumen con IA",
-        "chatHint": "Esta acción responde en el chat. Tu resumen de IA guardado no cambia.",
-        "summaryHint": "Esta acción integrada actualiza tu resumen de IA guardado. Puedes deshacer el cambio."
-      },
-      "applied": "Resumen con IA actualizado con {{name}}"
-    },
-    "templates": {
-      "defaultLabel": "Plantilla de resumen predeterminada",
-      "defaultHint": "Usar esta plantilla para el botón de resumen después de una reunión.",
-      "defaultBadge": "Predeterminada",
-      "saveBeforeDefault": "Guarda esta plantilla para establecerla como predeterminada.",
-      "defaultSaveFailed": "No se pudo actualizar la plantilla predeterminada. Inténtalo de nuevo.",
-      "tab": "Plantillas",
-      "managerTitle": "Plantillas y acciones",
-      "manage": "Gestionar plantillas...",
-      "select": "Elegir plantilla",
-      "regenerate": "Regenerar",
-      "addTemplate": "Nueva plantilla",
-      "editTemplate": "Editar plantilla",
-      "namePlaceholder": "Nombre de la plantilla",
-      "contextLabel": "Contexto",
-      "contextPlaceholder": "¿Qué tipo de reunión es y en qué debe centrarse el resumen?",
-      "sectionsLabel": "Secciones",
-      "addSection": "Añadir sección",
-      "sectionHeadingPlaceholder": "Título de la sección",
-      "sectionInstructionPlaceholder": "¿Qué va en esta sección?",
-      "moveSectionUp": "Subir sección",
-      "moveSectionDown": "Bajar sección",
-      "removeSection": "Quitar sección",
-      "noSectionsHint": "Sin secciones, el contexto es la instrucción completa para el resumen.",
-      "noTemplates": "Aún no hay plantillas",
-      "emptyEditorTitle": "Seleccionar plantilla",
-      "emptyEditorDescription": "Elige una plantilla de la lista o crea una nueva",
-      "outputHint": "Al aplicar una plantilla, se crea o reemplaza el resumen de IA a partir de tus notas y la transcripción."
+        "noEndpoint": "No hay URL del servidor autoalojado configurada. Configura una en Ajustes."
+      }
     },
     "empty": {
       "title": "Todavía no hay notas aquí",
-      "description": "Crea tu primera nota para empezar a escribir",
-      "selectTitle": "Selecciona una nota",
-      "selectDescription": "Elige una nota de la barra lateral",
-      "createNote": "Crear nota",
       "emptyFolder": "No hay notas en esta carpeta"
-    },
-    "addToFolder": {
-      "title": "Añadir notas",
-      "searchPlaceholder": "Buscar notas para añadir...",
-      "addExisting": "Añadir existentes",
-      "addCount": "Añadir {{count}} notas",
-      "noResults": "No hay notas coincidentes",
-      "noNotesAvailable": "No hay otras notas disponibles",
-      "notAdded_one": "No se pudo añadir {{count}} nota",
-      "notAdded_other": "No se pudieron añadir {{count}} notas"
-    },
-    "realtimeBanner": {
-      "message": "Transcripción en tiempo real disponible con Pro",
-      "upgrade": "Mejorar"
-    },
-    "enhance": {
-      "title": "Error de mejora"
     },
     "speaker": {
       "you": "Tú",
@@ -4672,81 +4299,15 @@
       "identifyingSpeakers": "Identificando participantes...",
       "liveAccuracyHint": "Aún identificando participantes. La precisión de las etiquetas mejorará cuando termine la llamada.",
       "speakersIdentified": "Participantes identificados",
-      "typeNamePlaceholder": "Escribe un nombre",
-      "knownSpeakers": "Hablantes conocidos",
-      "thisIsMe": "Soy yo",
-      "meetingAttendees": "Asistentes de la reunión",
       "assignName": "Asignar nombre",
-      "isThisPerson": "¿Es {{name}}?",
-      "selected": "{{n}} seleccionados",
-      "assignTo": "Asignar a…",
-      "deselectAll": "Deseleccionar todo",
       "confirmed": "Confirmado",
-      "nameAssigned": "Nombre asignado",
-      "state": {
-        "provisional": "Provisional",
-        "confirmed": "Confirmado",
-        "suggested": "Sugerido",
-        "locked": "Bloqueado"
-      },
-      "createNewPrefix": "Crear",
-      "emailPlaceholder": "nombre@ejemplo.com",
-      "nameOrEmailPlaceholder": "Escribe un nombre o correo",
-      "addContact": "Añadir contacto",
-      "save": "Guardar",
-      "cancel": "Cancelar",
-      "pill": {
-        "identifying": "Identificando participantes",
-        "finalizing": "Finalizando participantes…",
-        "justYou": "Solo tú",
-        "assumedHint": "se asumen 2 — ajústalo si hay más",
-        "assumedHintAuto": "se asumen 2 — los demás se detectan automáticamente",
-        "speakersLabel": "Participantes",
-        "sharedMic": "Micrófono compartido",
-        "sharedMicAria": "Identificar a varias personas que comparten tu micrófono en esta grabación",
-        "sharedMicTooltip": "Para dos o más personas en la misma sala: separa sus voces al terminar la grabación",
-        "incAria": "Aumentar número de participantes esperados",
-        "decAria": "Disminuir número de participantes esperados"
-      },
-      "consentNotice": "Pide siempre consentimiento al grabar a otras personas",
-      "rosterTitle": "Interlocutores",
-      "unmappedCount": "{{count}} sin nombre",
-      "turnCount_one": "{{count}} intervención",
-      "turnCount_other": "{{count}} intervenciones",
-      "firstAt": "primera vez en {{time}}",
-      "confirmSuggestion": "Confirmar {{name}}",
-      "dismissSuggestion": "Descartar sugerencia",
-      "scopeAria": "Aplicar etiqueta de interlocutor a",
-      "scopeAllTurns_one": "{{count}} intervención",
-      "scopeAllTurns_other": "Las {{count}} intervenciones",
-      "scopeThisTurn": "Solo esta intervención",
-      "mergeWith": "Combinar con…",
-      "splitTurnAction": "Dividir esta intervención…",
-      "splitShort": "Dividir",
-      "splitPointLabel": "Dividir después de «{{sentence}}»",
-      "splitSecondSpeaker": "Segundo interlocutor",
-      "splitAssignSecondTo": "Asignar segunda parte a",
-      "splitOtherSpeaker": "Otro…",
-      "splitConfirm": "Dividir intervención",
-      "waitingForSpeakersBeforeSummary": "Esperando las etiquetas de interlocutores antes de generar el resumen…",
-      "generateNow": "Generar ahora",
-      "summaryOutOfSyncBanner": "Nombres de interlocutores actualizados",
-      "summaryUpdated": "Resumen actualizado con los nuevos nombres de interlocutores",
-      "updateSummaryAction": "Actualizar resumen",
-      "regenerateSummaryAction": "Regenerar"
+      "nameAssigned": "Nombre asignado"
     },
     "overview": {
       "subtitle": {
         "team": "Notas visibles para todos en este espacio.",
         "private": "Solo tú puedes ver estas notas."
       },
-      "meta": {
-        "folders_one": "{{count}} carpeta",
-        "folders_other": "{{count}} carpetas",
-        "members_one": "{{count}} miembro",
-        "members_other": "{{count}} miembros"
-      },
-      "subfolders": "Subcarpetas",
       "banner": {
         "title": {
           "team": "Tu teamspace",
@@ -4755,46 +4316,13 @@
         "body": {
           "team": "Convierte las conversaciones en conocimiento compartido. Publica entrevistas con usuarios, llamadas de ventas y reuniones de equipo donde todos puedan encontrarlas.",
           "private": "Guarda notas de reuniones, ideas y borradores en un solo lugar, y pregunta sobre cualquier cosa de este espacio."
-        },
-        "dismiss": "Descartar"
-      },
-      "ask": {
-        "placeholder": "Pregunta lo que quieras",
-        "chips": {
-          "catchUp": "Ponme al día",
-          "keyDecisions": "Lista las decisiones clave",
-          "openActionItems": "Lista las tareas pendientes"
         }
-      },
-      "invite": "Invitar",
-      "author": {
-        "you": "Tú"
-      },
-      "emptyShowcase": {
-        "heading": "Lo que puedes hacer con cada nota",
-        "customize": "Personalizar",
-        "templatesDescription": "Define cómo la IA resume tus notas: elige un formato integrado o crea tus propias secciones.",
-        "browseTemplates": "Ver plantillas",
-        "actionsDescription": "Ejecuta acciones con un clic en cualquier nota para redactar seguimientos, extraer tareas o acortar un resumen.",
-        "browseActions": "Ver acciones",
-        "newTemplate": "Nueva",
-        "newAction": "Nueva"
       }
     },
     "assistantUndo": {
       "applied": "El asistente actualizó «{{title}}»",
       "changed": "Esta nota cambió después de la edición del asistente. Ya no se puede deshacer.",
       "failed": "No se pudo deshacer la edición. Inténtalo de nuevo."
-    },
-    "folderMore": {
-      "more": "{{count}} más",
-      "search": "Buscar {{count}} notas en {{folder}}",
-      "newest": "Más recientes primero",
-      "openFolder": "Abrir carpeta",
-      "empty": "No hay notas coincidentes",
-      "loading": "Cargando notas…",
-      "retry": "No se pudieron cargar las notas. Reintentar",
-      "results": "{{count}} de {{total}} notas"
     }
   },
   "dictionary": {
@@ -5231,8 +4759,6 @@
   "sidebar": {
     "insights": "Estadísticas",
     "home": "Inicio",
-    "notes": "Notas",
-    "upload": "Subir",
     "referral": "Obtener un mes gratis",
     "settings": "Configuración",
     "getHelp": "Ayuda",
@@ -6926,70 +6452,14 @@
     "deleteNote": "Eliminar nota",
     "deleteConfirmTitle": "¿Eliminar nota?",
     "deleteConfirmDescription": "Esta nota se eliminará permanentemente y no se podrá recuperar.",
-    "deleteConfirm": "Eliminar",
-    "share": {
-      "button": "Compartir",
-      "dialog": {
-        "title": "Compartir nota",
-        "description": "Invita a personas por correo o comparte un enlace a esta nota.",
-        "searchPlaceholder": "Buscar personas, carpetas o correos",
-        "noResults": "No se encontraron coincidencias",
-        "emailLabel": "Personas, carpetas o correo",
-        "shareButton": "Compartir",
-        "createLink": "Crear enlace",
-        "copyLink": "Copiar enlace",
-        "copied": "Copiado",
-        "replaceLink": {
-          "title": "¿Reemplazar el enlace para compartir?",
-          "description": "Este dispositivo no tiene el enlace actual, así que copiarlo implica crear uno nuevo. El enlace anterior dejará de funcionar, incluidos los de los correos de invitación. Reenvía cada invitación para que las personas invitadas puedan seguir abriendo la nota.",
-          "confirm": "Reemplazar enlace"
-        },
-        "export": "Exportar",
-        "owner": "Propietario",
-        "editor": "Puede editar",
-        "viewer": "Puede ver",
-        "teamAudience": "Todos en este teamspace",
-        "pending": "Pendiente",
-        "accepted": "Tiene acceso",
-        "resend": "Reenviar invitación",
-        "revoke": "Quitar",
-        "invitationActions": "Acciones de la invitación",
-        "resendSent": "Invitación enviada",
-        "resendThrottled": "Invitación enviada hace poco. Inténtalo de nuevo en un minuto.",
-        "syncPrompt": "Al compartir se guarda una copia de esta nota en tu nube de Prompt Engine. Solo tú puedes verla hasta que elijas con quién compartirla.",
-        "syncAndShare": "Sincronizar nota",
-        "visibility": {
-          "label": "Visibilidad",
-          "private": "Privada",
-          "privateOption": "Privada — solo tú",
-          "link": "Cualquiera con el enlace",
-          "domain": "Todos en {{domain}} con el enlace",
-          "invited": "Solo personas invitadas"
-        },
-        "error": {
-          "invalidEmail": "Introduce un correo válido",
-          "alreadyInvited": "{{email}} ya está invitado",
-          "inviteFailed": "No se pudo enviar la invitación. Inténtalo de nuevo.",
-          "visibilityFailed": "No se pudo actualizar el uso compartido. Inténtalo de nuevo.",
-          "copyFailed": "No se pudo copiar el enlace. Inténtalo de nuevo.",
-          "revokeFailed": "No se pudo quitar la invitación. Inténtalo de nuevo.",
-          "resendFailed": "No se pudo reenviar la invitación. Inténtalo de nuevo.",
-          "syncFailed": "No se pudo sincronizar esta nota. Inténtalo de nuevo.",
-          "loadFailed": "No se pudo cargar la configuración de uso compartido",
-          "retry": "Reintentar"
-        }
-      }
-    }
+    "deleteConfirm": "Eliminar"
   },
   "commandSearch": {
-    "allSpaces": "Todos los espacios",
     "title": "Buscar",
     "description": "Buscar en notas y transcripciones",
     "placeholder": "Buscar notas y transcripciones…",
     "sections": {
-      "notes": "Notas",
-      "transcripts": "Transcripciones",
-      "jumpTo": "Ir a"
+      "transcripts": "Transcripciones"
     },
     "noResults": "Sin resultados",
     "emptyState": "Escribe para buscar",
@@ -7020,13 +6490,6 @@
     "title": "Permisos necesarios",
     "description": "Prompt Engine necesita algunos permisos para funcionar en este ordenador.",
     "continue": "Continuar"
-  },
-  "embeddedChat": {
-    "askPlaceholder": "Pregunta sobre tu nota",
-    "close": "Cerrar chat",
-    "newChat": "Nuevo chat",
-    "conversationSelector": "Cambiar conversación",
-    "history": "Historial"
   },
   "transcriptionPreview": {
     "label": "Vista previa",

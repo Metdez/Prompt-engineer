@@ -2309,12 +2309,6 @@ class WindowManager {
     this.sendToControlPanel("note-navigation-pending");
   }
 
-  consumePendingNoteNavigation() {
-    const payload = this._pendingNoteNavigation;
-    this._pendingNoteNavigation = null;
-    return payload;
-  }
-
   refreshLocalizedUi() {
     MenuManager.setupMainMenu(() => this.openSettings());
     this.agentWindow?.refreshLocalizedUi();

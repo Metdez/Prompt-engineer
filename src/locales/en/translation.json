@@ -17,43 +17,6 @@
       "chineseScriptAsTranscribed": "Keep as transcribed",
       "chineseScriptSimplified": "Simplified (简体)",
       "chineseScriptTraditional": "Traditional (繁體)"
-    },
-    "noteFiles": {
-      "title": "Save notes as files",
-      "description": "Automatically save notes and transcripts as files on disk, organized by folder",
-      "path": "Save location",
-      "changePath": "Change location",
-      "rebuild": "Rebuild all files",
-      "rebuildDescription": "Re-sync all notes and transcripts to disk",
-      "rebuildError": {
-        "title": "Rebuild failed",
-        "description": "Could not rebuild note files. Make sure the feature is enabled and the folder is writable."
-      }
-    },
-    "granolaImport": {
-      "title": "Import from Granola",
-      "description": "Import your meeting notes from a Granola CSV export",
-      "howTo": "In Granola: Settings → Profile → Export historical data → Generate CSV. The export is emailed to you, typically within a few hours.",
-      "chooseFile": "Choose CSV file",
-      "preview": {
-        "title": "Import from Granola",
-        "summary": "Found {{total}} notes: {{newCount}} new, {{duplicateCount}} already imported",
-        "warnings": "{{warningCount}} rows have issues (skipped or imported without a date)",
-        "confirm": "Import {{newCount}} notes",
-        "nothingNew": "All notes in this file have already been imported."
-      },
-      "done": {
-        "title": "Import complete",
-        "summary": "Imported {{imported}} notes into the \"Imported\" folder, skipped {{skipped}} duplicates"
-      },
-      "error": {
-        "title": "Import failed",
-        "EMPTY_FILE": "The file is empty.",
-        "HEADERS_UNRECOGNIZED": "This doesn't look like a Granola CSV export.",
-        "NO_DATA_ROWS": "No notes were found in this file.",
-        "FILE_TOO_LARGE": "This file is too large to import.",
-        "generic": "Something went wrong reading the file."
-      }
     }
   },
   "tray": {
@@ -248,7 +211,6 @@
     "managedConfigUnavailable": "Managed enterprise access is unavailable. Sign in again or contact your administrator.",
     "managedConfigAmbiguous": "Your organization's managed setup is inconsistent. Contact your administrator.",
     "managedPolicyConflict": "Managed access is blocked by your workspace policy. Contact your administrator.",
-    "resizePanel": "Resize panel",
     "managedDevice": "Managed device",
     "managedDeviceAndWorkspace": "Managed device and workspace",
     "deviceLocalOnly": "This device uses local processing only. Cloud features are unavailable, including for previously signed-in accounts.",
@@ -3956,8 +3918,6 @@
   "sidebar": {
     "home": "Home",
     "insights": "Insights",
-    "notes": "Notes",
-    "upload": "Upload",
     "referral": "Get a free month",
     "settings": "Settings",
     "getHelp": "Get help",
@@ -4532,19 +4492,12 @@
       "generic": "The change could not be completed. Please try again."
     },
     "sidebar": {
-      "newNote": "New note",
-      "searchNotes": "Search notes",
-      "templatesAndActions": "Templates & Actions"
+      "searchNotes": "Search notes"
     },
     "spaces": {
-      "privateSpaces": "Private",
-      "teamSpaces": "Teamspaces",
       "personal": "Private",
-      "privateTooltip": "Only you can see the folders and notes here.",
-      "newSpace": "New teamspace",
       "nameAndIconLabel": "Name and icon",
       "changeEmoji": "Change emoji",
-      "settings": "Settings",
       "couldNotRename": "Couldn't rename space",
       "couldNotChangeEmoji": "Couldn't change emoji",
       "deleteSpace": "Delete space",
@@ -4556,41 +4509,8 @@
       "deleteTypeName": "Type {{space}} to confirm",
       "couldNotDelete": "Couldn't delete space",
       "deleted": "Deleted {{space}}",
-      "moveTo": "Move to",
-      "moveToSpace": "Move to space…",
-      "searchSpaces": "Search spaces...",
-      "noSpacesFound": "No spaces found",
-      "spaceRoot": "Space root",
-      "moveConfirm": "Move",
-      "copyToPrivate": "Copy to Private",
-      "moveToWorkspacePrivate": "Move to {{workspace}} › Private",
-      "workspacePrivate": "{{workspace}} › Private",
-      "confirmCopyTitle": "Copy to Private?",
-      "confirmCopy": "The note stays in {{space}}.",
-      "copiedToPrivate": "Copied to Private",
-      "couldNotCopyNote": "Couldn't copy note",
-      "openCopy": "Open",
-      "noteAlreadyInTeam": "“{{title}}” is already in {{space}}. Use Copy to Private to keep a private copy.",
-      "folderAlreadyInTeam": "“{{name}}” is already in {{space}}. Use Copy to Private on its notes to keep private copies.",
-      "workspacesLoading": "Your workspaces are still loading. Try again in a moment.",
-      "cantMoveIntoLegacy": "Notes can't move into {{space}}: it isn't part of a workspace.",
-      "confirmMoveInTitle": "Move to {{space}}?",
-      "confirmMoveIn": "Everyone in {{space}} will be able to view and edit this note. Notes can't be moved back out of a teamspace later.",
-      "confirmMoveInFolder": "Everyone in {{space}} will be able to view and edit this folder and its notes. Folders and notes can't be moved back out of a teamspace later.",
-      "confirmMoveInFolderSubfolders": "Everyone in {{space}} will be able to view and edit this folder, including {{subfolders}} and {{notes}}. Folders and notes can't be moved back out of a teamspace later.",
-      "confirmMoveInSubfolder": "Everyone in {{space}} will be able to view and edit this subfolder and its notes. It will become a top-level folder in {{space}}, and this move can't be undone.",
-      "cantMoveOut": "Notes can't be moved out of a teamspace.",
-      "cantMoveTeammate": "Only the note's owner or a workspace admin can move it to another space.",
       "moved": "Moved “{{title}}” to {{target}}",
-      "couldNotMove": "Couldn't move folder",
-      "couldNotMoveNote": "Couldn't move note",
       "folderNameTaken": "Couldn't move “{{name}}” — a folder with that name already exists there",
-      "undo": "Undo",
-      "emptySpace": "No notes yet. Notes here are visible to everyone in {{space}}.",
-      "emptyTeamHint": "Spaces shared with you will appear here.",
-      "emptyTeamTitle": "No shared spaces",
-      "noteCount_one": "{{count}} note",
-      "noteCount_other": "{{count}} notes",
       "accessRevoked": "You no longer have access to {{space}}",
       "accessRevokedActiveNote": "You no longer have access to {{space}} — \"{{title}}\" is no longer available on this device",
       "movedToPersonal": "You no longer have access to {{space}} — “{{title}}” was moved to Private",
@@ -4598,10 +4518,6 @@
       "deleteDeniedNote": "“{{title}}” wasn't deleted — only the note's owner or an admin can delete it",
       "updateDeniedFolder": "You don't have permission to change “{{name}}” — your unsynced work was saved to Private",
       "deleteDeniedFolder": "“{{name}}” wasn't deleted — only an admin can delete a space folder",
-      "conflictBanner": "A newer version of this note exists.",
-      "conflictRefresh": "Refresh",
-      "conflictKeep": "Keep editing",
-      "editedBy": "Edited by {{name}} · {{time}}",
       "members": {
         "stillViaTeams": "{{name}} still has access through {{teams}}",
         "roleUpdated": "Role updated",
@@ -4622,128 +4538,34 @@
         "loadError": "Couldn't load teams."
       }
     },
-    "deviceNotes": {
-      "title": "On this device",
-      "info": "These notes have not been assigned to an account. Move a note to keep it and edit.",
-      "infoLabel": "About notes on this device",
-      "moveNote": "Move to my Private",
-      "moveFolder": "Move folder to my Private",
-      "moveAll": "Move all to my Private",
-      "moveAllTo": "Move all to folder",
-      "moved": "Moved to your Private",
-      "movedCount_one": "Moved {{count}} note to your Private",
-      "movedCount_other": "Moved {{count}} notes to your Private",
-      "moveFailed": "Couldn't move this note",
-      "moveFolderFailed": "Couldn't move these notes",
-      "banner": "This note isn't assigned to an account yet.",
-      "notesHeading": "Notes",
-      "summaryHeading": "AI summary",
-      "transcriptHeading": "Transcript"
-    },
-    "structureIntro": {
-      "title": "Where your notes live",
-      "description": "Prompt Engine separates private thoughts from shared work so the right people see the right notes.",
-      "personal": {
-        "title": "Private",
-        "description": "Only you can see the folders and notes here."
-      },
-      "workspace": {
-        "title": "Workspace",
-        "description": "The home for your workspace's members, roles, and teamspaces."
-      },
-      "teamSpace": {
-        "title": "Teamspace",
-        "description": "A shared area inside a workspace. Add people or teams to give them access."
-      },
-      "contents": "Each space can contain folders and notes, and each folder can have subfolders.",
-      "done": "Got it",
-      "reopen": "Learn how spaces are organized"
-    },
     "folders": {
       "defaults": {
         "personal": "Personal",
         "meetings": "Meetings",
         "videos": "Videos"
       },
-      "title": "Folders",
-      "soon": "Soon",
-      "folderName": "Folder name",
-      "topLevel": "Top level",
-      "couldNotCreate": "Couldn't create folder",
-      "couldNotRename": "Couldn't rename folder",
-      "couldNotDelete": "Couldn't delete folder",
-      "deleteTitle": "Delete folder?",
-      "deleteDescription": "This will permanently delete \"{{name}}\" and its {{count}} note(s). This cannot be undone.",
-      "deleteDescriptionEmpty": "This will permanently delete \"{{name}}\". This cannot be undone.",
-      "deleteDescriptionSubfolders": "This will permanently delete \"{{name}}\", including {{subfolders}} and {{notes}}. This cannot be undone.",
-      "subfolderCount_one": "{{count}} subfolder",
-      "subfolderCount_other": "{{count}} subfolders",
-      "deleteConfirm": "Delete folder and notes",
-      "recordingInFolder": "“{{title}}” in this folder is being recorded. Stop the recording, then delete the folder."
+      "title": "Folders"
     },
     "list": {
-      "title": "Notes",
-      "newNote": "New note",
       "untitled": "Untitled",
       "untitledNote": "Untitled Note",
-      "shared": "Shared",
       "timeNow": "now",
       "minutesAgo": "{{count}}m",
       "hoursAgo": "{{count}}h",
       "daysAgo": "{{count}}d"
     },
-    "createMenu": {
-      "note": "Note",
-      "assistantChat": "Assistant chat",
-      "chooseType": "Choose what to create"
-    },
     "editor": {
-      "untitled": "Untitled",
-      "noteTitle": "Note title",
       "stop": "Stop",
       "transcribe": "Transcribe",
-      "processing": "Processing...",
       "export": "Export",
-      "asMarkdown": "As Markdown",
-      "asPlainText": "As Plain Text",
-      "asTranscriptText": "As Plain Text (.txt)",
-      "asSubtitles": "As Subtitles (.srt)",
-      "asJson": "As JSON (.json)",
-      "asTranscriptMarkdown": "As Markdown (.md)",
       "raw": "Raw",
-      "aiSummary": "AI Summary",
-      "saving": "Saving",
-      "transcriptEmptyTitle": "No transcript yet",
-      "transcriptEmptyDescription": "Start a recording and everything said will appear here.",
-      "startRecording": "Start recording",
       "retryingConnection": "Reconnecting to start transcription…",
       "connectionStartFailed": "Transcription didn’t start. Check your connection and try again.",
-      "retryConnection": "Retry connection",
-      "generateSummary": "Generate AI Summary",
-      "generateWithTemplate": "Generate with {{template}}",
-      "startWriting": "Start writing...",
-      "tabToLeave": "Press Esc, then Tab or Shift+Tab to leave the editor.",
-      "staleIndicator": "Content has changed since enhancement",
       "live": "Live",
-      "transcript": "Transcript",
-      "notes": "Your notes",
-      "conversationWillAppear": "Conversation will appear here...",
       "linkedEvent": "Linked event",
-      "noFolder": "No folder",
       "participants": "Participants",
-      "table": {
-        "actions": "Table actions",
-        "insertRowAbove": "Insert row above",
-        "insertRowBelow": "Insert row below",
-        "insertColumnLeft": "Insert column left",
-        "insertColumnRight": "Insert column right",
-        "deleteRow": "Delete row",
-        "deleteColumn": "Delete column",
-        "deleteTable": "Delete table"
-      },
       "format": {
         "toolbar": "Formatting",
-        "withShortcut": "{{action}} ({{shortcut}})",
         "bold": "Bold",
         "italic": "Italic",
         "strike": "Strikethrough",
@@ -4868,122 +4690,25 @@
           "title": "Contents",
           "empty": "Add headings to build the table of contents."
         }
-      },
-      "lostNoteCopy": {
-        "title": "Your latest edits are in a new note",
-        "description": "“{{title}}” was deleted before they were saved. The new note is in Private.",
-        "open": "Open note"
-      },
-      "muteMic": "Mute microphone",
-      "unmuteMic": "Unmute microphone",
-      "micMuted": "Microphone muted"
+      }
     },
     "participants": {
       "attendee": "attendee",
       "attendees": "attendees",
-      "addAttendees": "Add attendees",
-      "addPlaceholder": "Add attendees...",
-      "typeEmail": "Type an email to add...",
       "me": "(me)"
     },
-    "eventLink": {
-      "selectEvent": "Select calendar event",
-      "searchPlaceholder": "Search event…",
-      "back": "Back",
-      "removeEvent": "Remove calendar event",
-      "allDay": "All day",
-      "noEventsOnDay": "No events on this day",
-      "searchOtherDays": "Search to find events from other days",
-      "outsideWindow": "Only events from the last {{days}} days can be linked",
-      "noResults": "No matching events",
-      "noCalendar": "Connect a calendar in Integrations to link events",
-      "loadFailed": "Couldn't load calendar events",
-      "join": "Join",
-      "calendar": "Calendar",
-      "openInGoogle": "Open in Google Calendar",
-      "openInOutlook": "Open in Outlook",
-      "linkedEvent": "Calendar event",
-      "unavailable": "This event isn't in your calendars on this device"
-    },
     "upload": {
-      "title": "Upload Audio",
-      "using": "Using {{model}}",
-      "dropOrBrowse": "Drop an audio or video file, or click to browse",
-      "supportedFormats": "MP3, WAV, M4A, MP4, MOV and most other audio or video formats",
-      "unsupportedFiles": "Skipped {{names}}: not a supported audio or video format.",
-      "dropToUpload": "Drop to upload",
-      "transcribe": "Transcribe",
-      "cancel": "Cancel",
-      "transcribingCloud": "Transcribing via cloud...",
-      "transcribingLocal": "Transcribing locally...",
-      "transcribingProvider": "Transcribing via {{provider}}...",
-      "cancelTranscription": "Cancel transcription",
-      "transcriptionComplete": "Transcription complete",
       "partialWarning": "Part of the audio couldn't be transcribed.",
-      "partialWarningCount": "{{failed}} of {{total}} audio sections couldn't be transcribed.",
-      "diarizationWarning": "Speaker identification couldn't be applied. The transcript was saved without speaker labels.",
       "chunkLossExceeded": "Too much of the audio was lost to a network problem. Check your connection and try again.",
-      "openNote": "Open Note",
-      "uploadAnother": "Upload Another",
-      "retry": "Retry",
-      "startOver": "Start Over",
-      "newFolder": "New Folder",
-      "folderName": "Folder name",
-      "create": "Create",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "Custom",
-      "selectFolder": "Select folder",
       "transcriptionFailed": "Transcription failed",
-      "errorOccurred": "An error occurred",
       "noSpeechDetected": "No speech detected in this audio.",
-      "noProviderTitle": "No transcription provider set up",
-      "noProviderDescription": "Add an API key or download a local model to start transcribing.",
-      "noProviderAction": "Open Transcription Settings",
-      "fileTooLarge": "This file exceeds the 500 MB limit.",
-      "paidPlanRequired": "Cloud transcription for files over 25 MB requires a paid plan. Large files are processed with OpenWhispr Cloud for reliable, high-quality results.",
-      "largeFileNote": "Large files are split and transcribed in parallel.",
-      "chunkProgress": "Transcribing part {{completed}} of {{total}}...",
-      "byokTooLarge": "Third-party API keys only support files up to {{size}} MB.",
-      "byokTooLargeDetail": "For files over {{size}} MB, OpenWhispr Cloud handles splitting, parallel processing, and reassembly — so you get reliable results without depending on third-party provider limits.",
-      "byokTooLargeNeedsAccount": "Create an account and upgrade to a paid plan to transcribe larger files with OpenWhispr Cloud.",
-      "byokTooLargeNeedsUpgrade": "Upgrade to a paid plan to transcribe larger files with OpenWhispr Cloud.",
-      "switchToCloudForLargeFiles": "Switch to OpenWhispr Cloud to transcribe this file.",
-      "createAccount": "Create Account",
-      "upgrade": "Upgrade",
-      "switchToCloud": "OpenWhispr Cloud",
-      "orDivider": "or",
-      "urlPlaceholder": "Paste a YouTube or audio URL",
-      "urlDownloading": "Downloading audio...",
-      "urlResolving": "Resolving URL...",
-      "urlInvalid": "Not a valid URL. Paste a YouTube link or a direct audio file URL.",
       "urlVideoUnavailable": "This video is unavailable. It may be private, removed, or geo-blocked.",
       "urlPlaylistNotSupported": "Playlists are not supported. Paste a single video URL.",
       "urlContentTypeInvalid": "This URL does not point to an audio or video file.",
-      "urlDownloadFailed": "Download failed. Check the URL and try again.",
-      "urlCancelDownload": "Cancel download",
-      "addToQueue": "Add to queue",
-      "queueProgress": "{{completed}}/{{total}} completed",
-      "cancelAll": "Cancel all",
-      "clearQueue": "Clear",
-      "pasteUrls": "Paste URLs (one per line)",
-      "speakerDetection": "Speaker detection",
-      "speakerDetectionDescription": "Identify different speakers in the audio",
-      "numSpeakersPlaceholder": "Auto-detect",
-      "numSpeakersLabel": "Number of speakers",
-      "numSpeakersHint": "Speakers are detected automatically, up to this number.",
-      "downloadingModels": "Downloading models...",
-      "openaiDiarizeNote": "Overrides your transcription model with gpt-4o-transcribe-diarize, the only OpenAI model with speaker detection. Costs may differ from your selected model.",
-      "mistralDiarizeNote": "Speaker detection included at no extra cost with Voxtral.",
-      "groqDiarizeNote": "Speaker detection is not available with Groq. Local diarization will be used instead.",
       "batchCancelled": "Cancelled",
       "batchTranscriptionFailed": "Transcription failed",
       "batchSaveFailed": "Failed to save note",
       "batchUnknownError": "Unknown error",
-      "removeFromQueue": "Remove from queue",
-      "diarizationRunsLocally": "Speaker detection runs locally on your device.",
-      "urlSubmit": "Add link",
-      "urlsSkipped": "Some links couldn't be added ({{n}})",
-      "queueFailed": "{{n}} failed",
       "urlFileTooLarge": "File is too large to download. The maximum size is 500 MB.",
       "urlYoutubeBlocked": "YouTube is temporarily blocking downloads from your network. Try again in a little while.",
       "customEndpointInvalid": "Custom transcription endpoint is not configured or invalid. Update it in Settings.",
@@ -5008,61 +4733,13 @@
       },
       "externalAttendeesBlocked": "This meeting includes people outside your organization. Your organization doesn't allow transcribing it.",
       "externalAttendeesUnverifiable": "Prompt Engine couldn’t verify everyone on this invite. Your organization only allows transcription of internal meetings.",
-      "recordingDisabledByOrg": "Meeting recording is disabled by your organization.",
-      "recordingCopy": {
-        "title": "Recording moved to a new note",
-        "description": "“{{title}}” was deleted during the recording. The transcript is saved in a new note in Private.",
-        "open": "Open note"
-      }
+      "recordingDisabledByOrg": "Meeting recording is disabled by your organization."
     },
     "empty": {
       "title": "No notes here yet",
-      "description": "Create your first note to start writing",
-      "selectTitle": "Select a note",
-      "selectDescription": "Choose a note from the sidebar",
-      "createNote": "Create note",
       "emptyFolder": "No notes in this folder"
     },
-    "addToFolder": {
-      "title": "Add notes",
-      "searchPlaceholder": "Search notes to add...",
-      "addExisting": "Add existing",
-      "addCount": "Add {{count}} notes",
-      "noResults": "No matching notes",
-      "noNotesAvailable": "No other notes available",
-      "notAdded_one": "{{count}} note couldn't be added",
-      "notAdded_other": "{{count}} notes couldn't be added"
-    },
-    "context": {
-      "moveToFolder": "Move to folder",
-      "delete": "Delete",
-      "rename": "Rename",
-      "searchFolders": "Search folders...",
-      "noResults": "No folders found",
-      "newFolder": "New folder",
-      "newSubfolder": "New subfolder",
-      "showInFileManager": "Show in {{manager}}"
-    },
     "actions": {
-      "done": "Done",
-      "chunkProgress": "Part {{step}} of {{total}}",
-      "emptyReply": "The model returned an empty reply. Try again, or pick a different model.",
-      "allActions": "All actions",
-      "selectAction": "Select action",
-      "manage": "Manage Actions...",
-      "addAction": "New Action",
-      "editAction": "Edit Action",
-      "namePlaceholder": "Action name",
-      "descriptionPlaceholder": "Brief description (optional)",
-      "promptPlaceholder": "What should the AI do with the note content?",
-      "builtIn": "Built-in",
-      "save": "Save",
-      "update": "Update",
-      "cancel": "Cancel",
-      "noActions": "No custom actions yet",
-      "promptLabel": "Prompt",
-      "emptyEditorTitle": "Select an action",
-      "emptyEditorDescription": "Choose an action from the list or create a new one",
       "builtin": {
         "generateNotes": {
           "name": "AI Summary",
@@ -5123,60 +4800,8 @@
         }
       },
       "errors": {
-        "noModel": "No AI model selected. Configure one in Settings.",
-        "actionFailed": "Action failed",
-        "noEndpoint": "No self-hosted server URL set. Configure one in Settings.",
-        "outputTruncated": "The AI model ran out of room before it finished, so the note was left as it was.",
-        "outputSpentThinking": "The AI model spent its whole output limit thinking and wrote no notes, so the note was left as it was. Turn on \"Disable thinking output\" or choose a model that thinks less in Settings → Language Model → Note Formatting, then try again.",
-        "outputSpentThinkingDisabled": "The AI model spent its whole output limit thinking and wrote no notes, even with \"Disable thinking output\" on, so the note was left as it was. Choose another model in Settings → Language Model → Note Formatting.",
-        "outputSpentThinkingOtherModel": "The AI model spent its whole output limit thinking and wrote no notes, so the note was left as it was. Choose a model that thinks less in Settings → Language Model → Note Formatting.",
-        "nothingToSummarize": "There's nothing to summarize in this note yet, so the AI summary was left as it was.",
-        "saveFailed": "Couldn't save. Check that nothing is too long and try again."
-      },
-      "tab": "Actions",
-      "output": {
-        "chat": "Chat",
-        "summary": "AI summary",
-        "chatHint": "This action replies in chat. Your saved AI summary stays unchanged.",
-        "summaryHint": "This built-in action updates your saved AI summary. You can undo the change."
-      },
-      "applied": "AI summary updated with {{name}}"
-    },
-    "templates": {
-      "defaultLabel": "Default summary template",
-      "defaultHint": "Use this template for the summary button after a meeting.",
-      "defaultBadge": "Default",
-      "saveBeforeDefault": "Save this template to set it as your default.",
-      "defaultSaveFailed": "Couldn't update the default template. Try again.",
-      "tab": "Templates",
-      "managerTitle": "Templates & Actions",
-      "manage": "Manage Templates...",
-      "select": "Choose template",
-      "regenerate": "Regenerate",
-      "addTemplate": "New Template",
-      "editTemplate": "Edit Template",
-      "namePlaceholder": "Template name",
-      "contextLabel": "Context",
-      "contextPlaceholder": "What kind of meeting is this, and what should the summary focus on?",
-      "sectionsLabel": "Sections",
-      "addSection": "Add section",
-      "sectionHeadingPlaceholder": "Section heading",
-      "sectionInstructionPlaceholder": "What goes in this section?",
-      "moveSectionUp": "Move section up",
-      "moveSectionDown": "Move section down",
-      "removeSection": "Remove section",
-      "noSectionsHint": "Without sections, the context is the whole instruction for the summary.",
-      "noTemplates": "No templates yet",
-      "emptyEditorTitle": "Select a template",
-      "emptyEditorDescription": "Choose a template from the list or create a new one",
-      "outputHint": "Applying a template creates or replaces the AI summary using your notes and transcript."
-    },
-    "realtimeBanner": {
-      "message": "Real-time transcription available on Pro",
-      "upgrade": "Upgrade"
-    },
-    "enhance": {
-      "title": "Enhancement error"
+        "noEndpoint": "No self-hosted server URL set. Configure one in Settings."
+      }
     },
     "speaker": {
       "you": "You",
@@ -5187,81 +4812,15 @@
       "identifyingSpeakers": "Identifying speakers...",
       "liveAccuracyHint": "Still identifying speakers. Labeling accuracy will improve once the call ends.",
       "speakersIdentified": "Speakers identified",
-      "typeNamePlaceholder": "Type a name",
-      "nameOrEmailPlaceholder": "Type a name or email",
-      "knownSpeakers": "Known speakers",
-      "thisIsMe": "This is me",
-      "meetingAttendees": "Meeting attendees",
-      "createNewPrefix": "Create",
-      "addContact": "Add contact",
-      "emailPlaceholder": "name@example.com",
-      "save": "Save",
-      "cancel": "Cancel",
       "assignName": "Assign name",
-      "isThisPerson": "Is this {{name}}?",
-      "selected": "{{n}} selected",
-      "assignTo": "Assign to…",
-      "deselectAll": "Deselect all",
       "confirmed": "Confirmed",
-      "nameAssigned": "Name assigned",
-      "state": {
-        "provisional": "Provisional",
-        "confirmed": "Confirmed",
-        "suggested": "Suggested",
-        "locked": "Locked"
-      },
-      "pill": {
-        "identifying": "Identifying speakers",
-        "finalizing": "Finalizing speakers…",
-        "justYou": "Just you",
-        "assumedHint": "assuming 2 — adjust if more",
-        "assumedHintAuto": "assuming 2 — more are detected automatically",
-        "speakersLabel": "Speakers",
-        "sharedMic": "Shared mic",
-        "sharedMicAria": "Identify multiple speakers sharing your microphone for this recording",
-        "sharedMicTooltip": "For two or more people in the same room: separates their voices after you stop recording",
-        "incAria": "Increase expected speaker count",
-        "decAria": "Decrease expected speaker count"
-      },
-      "consentNotice": "Always get consent when recording others",
-      "rosterTitle": "Speakers",
-      "unmappedCount": "{{count}} unnamed",
-      "turnCount_one": "{{count}} turn",
-      "turnCount_other": "{{count}} turns",
-      "firstAt": "first at {{time}}",
-      "confirmSuggestion": "Confirm {{name}}",
-      "dismissSuggestion": "Dismiss suggestion",
-      "scopeAria": "Apply speaker label to",
-      "scopeAllTurns_one": "{{count}} turn",
-      "scopeAllTurns_other": "All {{count}} turns",
-      "scopeThisTurn": "This turn only",
-      "mergeWith": "Merge with…",
-      "splitTurnAction": "Split this turn…",
-      "splitShort": "Split",
-      "splitPointLabel": "Split after “{{sentence}}”",
-      "splitSecondSpeaker": "Second speaker",
-      "splitAssignSecondTo": "Assign second part to",
-      "splitOtherSpeaker": "Other…",
-      "splitConfirm": "Split turn",
-      "waitingForSpeakersBeforeSummary": "Waiting for speaker labels before generating summary…",
-      "generateNow": "Generate now",
-      "summaryOutOfSyncBanner": "Speaker names updated",
-      "summaryUpdated": "Summary updated with new speaker names",
-      "updateSummaryAction": "Update summary",
-      "regenerateSummaryAction": "Regenerate"
+      "nameAssigned": "Name assigned"
     },
     "overview": {
       "subtitle": {
         "team": "Notes visible to everyone in this space.",
         "private": "Only you can see these notes."
       },
-      "meta": {
-        "folders_one": "{{count}} folder",
-        "folders_other": "{{count}} folders",
-        "members_one": "{{count}} member",
-        "members_other": "{{count}} members"
-      },
-      "subfolders": "Subfolders",
       "banner": {
         "title": {
           "team": "Your teamspace",
@@ -5270,46 +4829,13 @@
         "body": {
           "team": "Turn conversations into shared knowledge. Post interviews, sales calls, and team syncs where everyone can find them.",
           "private": "Keep meeting notes, ideas and drafts in one place — and ask about anything in this space."
-        },
-        "dismiss": "Dismiss"
-      },
-      "ask": {
-        "placeholder": "Ask anything",
-        "chips": {
-          "catchUp": "Catch me up",
-          "keyDecisions": "List key decisions",
-          "openActionItems": "List open action items"
         }
-      },
-      "invite": "Invite",
-      "author": {
-        "you": "You"
-      },
-      "emptyShowcase": {
-        "heading": "What you can do with every note",
-        "customize": "Customize",
-        "templatesDescription": "Shape how AI summarizes your notes — pick a built-in format or define your own sections.",
-        "browseTemplates": "Browse templates",
-        "actionsDescription": "Run one-click prompts on any note to draft follow-ups, extract to-dos, or tighten a summary.",
-        "browseActions": "Browse actions",
-        "newTemplate": "New",
-        "newAction": "New"
       }
     },
     "assistantUndo": {
       "applied": "Assistant updated “{{title}}”",
       "changed": "This note changed after the assistant edit. Undo is no longer available.",
       "failed": "Could not undo the edit. Please try again."
-    },
-    "folderMore": {
-      "more": "{{count}} more",
-      "search": "Search {{count}} notes in {{folder}}",
-      "newest": "Newest first",
-      "openFolder": "Open folder",
-      "empty": "No matching notes",
-      "loading": "Loading notes…",
-      "retry": "Couldn’t load notes. Try again",
-      "results": "{{count}} of {{total}} notes"
     }
   },
   "dictionary": {
@@ -7178,70 +6704,14 @@
     "deleteNote": "Delete note",
     "deleteConfirmTitle": "Delete note?",
     "deleteConfirmDescription": "This note will be permanently deleted and cannot be recovered.",
-    "deleteConfirm": "Delete",
-    "share": {
-      "button": "Share",
-      "dialog": {
-        "title": "Share note",
-        "description": "Invite people by email or share a link to this note.",
-        "searchPlaceholder": "Search people, folders, or emails",
-        "noResults": "No matches found",
-        "emailLabel": "People, folders, or email",
-        "shareButton": "Share",
-        "createLink": "Create link",
-        "copyLink": "Copy link",
-        "copied": "Copied",
-        "replaceLink": {
-          "title": "Replace the share link?",
-          "description": "This device doesn't have the current link, so copying it means creating a new one. The old link stops working, including the links in invitation emails. Resend each invitation so invitees can still open the note.",
-          "confirm": "Replace link"
-        },
-        "export": "Export",
-        "owner": "Owner",
-        "editor": "Can edit",
-        "viewer": "Can view",
-        "teamAudience": "Everyone in this teamspace",
-        "pending": "Pending",
-        "accepted": "Has access",
-        "resend": "Resend invite",
-        "revoke": "Remove",
-        "invitationActions": "Invitation actions",
-        "resendSent": "Invitation sent",
-        "resendThrottled": "Invitation sent recently. Try again in a minute.",
-        "syncPrompt": "Sharing keeps a copy of this note in your Prompt Engine cloud. Only you can see it until you choose who to share it with.",
-        "syncAndShare": "Sync note",
-        "visibility": {
-          "label": "Visibility",
-          "private": "Private",
-          "privateOption": "Private — only you",
-          "link": "Anyone with the link",
-          "domain": "Everyone at {{domain}} with the link",
-          "invited": "Only people invited"
-        },
-        "error": {
-          "invalidEmail": "Enter a valid email address",
-          "alreadyInvited": "{{email}} is already invited",
-          "inviteFailed": "Couldn't send the invitation. Try again.",
-          "visibilityFailed": "Couldn't update sharing. Try again.",
-          "copyFailed": "Couldn't copy the link. Try again.",
-          "revokeFailed": "Couldn't remove the invitation. Try again.",
-          "resendFailed": "Couldn't resend the invitation. Try again.",
-          "syncFailed": "Couldn't sync this note. Try again.",
-          "loadFailed": "Couldn't load share settings",
-          "retry": "Retry"
-        }
-      }
-    }
+    "deleteConfirm": "Delete"
   },
   "commandSearch": {
-    "allSpaces": "All spaces",
     "title": "Search",
     "description": "Search across notes and transcripts",
     "placeholder": "Search notes and transcripts…",
     "sections": {
-      "notes": "Notes",
-      "transcripts": "Transcripts",
-      "jumpTo": "Jump to"
+      "transcripts": "Transcripts"
     },
     "noResults": "No results",
     "emptyState": "Start typing to search",
@@ -7272,13 +6742,6 @@
     "title": "Permissions Required",
     "description": "Prompt Engine needs a few permissions to work on this computer.",
     "continue": "Continue"
-  },
-  "embeddedChat": {
-    "askPlaceholder": "Ask anything about your note",
-    "close": "Close chat",
-    "newChat": "New chat",
-    "conversationSelector": "Switch conversation",
-    "history": "History"
   },
   "transcriptionPreview": {
     "label": "Preview",

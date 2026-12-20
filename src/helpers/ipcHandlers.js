@@ -58,7 +58,6 @@ const {
   getSessionUrl,
 } = require("./authSessionUrl");
 const affiliateLinks = require("./affiliateLinks");
-const { createNoteFilesSync } = require("./noteFilesSync");
 const { registerProductHelpIpc, remoteHelpPolicyState } = require("./productHelp");
 const { captureAuthFence, createCloudApiRequestHandler } = require("./cloudApiRequest");
 const { MetaActivation } = require("./metaActivation");
@@ -225,16 +224,6 @@ function runHotkeyExclusive(hotkeyManager, run) {
     : run();
 }
 
-// Mirrors include inactive accounts; their speaker names need the same scope.
-function mirrorSpeakerMappings(db, noteId) {
-  return Object.fromEntries(
-    db
-      .prepare("SELECT speaker_id, display_name FROM speaker_mappings WHERE note_id = ?")
-      .all(noteId)
-      .map((mapping) => [mapping.speaker_id, mapping.display_name])
-  );
-}
-
 // The account each sign-in (token generation) was scoped to. A chat ack names
 // the account it was sent as, and main accepts that only when it is the one
 // the push's sign-in was scoped to, so a window left over from another sign-in
@@ -371,7 +360,6 @@ const postMigrationDetector = require("./postMigrationDetector");
 const screenContextCapture = require("./screenContextCapture");
 const { resolveDictationTarget } = require("./toneAppCategories");
 const { listDictationTargetApps } = require("./installedApps");
-const { UPLOAD_AUDIO_EXTENSIONS } = require("../constants/uploadAudioFormats.json");
 const { providerContentType, prepareProviderUpload } = require("./providerUploadAudio");
 const {
   DEFAULT_WHISPER_VAD_CONFIG,
@@ -997,7 +985,6 @@ class IPCHandlers {
     this.connectorManager = managers.connectorManager;
     this.managedDevicePolicy = managers.managedDevicePolicy;
     this._remoteProductRetirement = new AbortController();
-    this.getSemanticSearch = managers.getSemanticSearch;
     this.oauthProtocolRegistered = managers.oauthProtocolRegistered === true;
     this.oauthProtocol = managers.oauthProtocol || "openwhispr";
     this.sessionId = crypto.randomUUID();
@@ -1038,8 +1025,6 @@ class IPCHandlers {
     this._retentionCleanupInterval = null;
     this._retentionSettings = { ...DEFAULT_RETENTION_SETTINGS }; // Synced from renderer
     this._retentionSettingsSynced = false;
-    this._granolaImportPending = null;
-    this._granolaImportRequest = 0;
     this._analyticsHistoryBackfillPromise = null;
     this.whisperVadSettings = {
       dictationSileroEnabled: false,
@@ -1066,7 +1051,6 @@ class IPCHandlers {
     if (result?.success && result?.folder) {
       setImmediate(() => {
         broadcastToWindows("folder-created", result.folder);
-        this.noteFiles.ensureFolder(result.folder.id);
       });
     }
     return result;
@@ -1229,11 +1213,8 @@ class IPCHandlers {
     if (!token) {
       this._activeAccountSessionStartGeneration = generation;
       const scopeChanged = this.databaseManager.activeAccountId !== null;
-      this._noteFilesSync?.flushSync();
       this.databaseManager.setActiveAccountId(null);
       this.databaseManager.ensureAccountDefaultFolders();
-      this._flushAccountRepairMirrors();
-      if (scopeChanged) this._noteFilesSync?.accountChanged();
       this._clearDictionaryHotwordHints();
       accountScopeBinding.clear();
       broadcastToWindows("active-account-scope-changed", null);
@@ -1261,9 +1242,7 @@ class IPCHandlers {
   _claimSignedOutPrivateNotes() {
     try {
       const claimed = this.databaseManager.claimSignedOutPrivateNotes();
-      if (claimed.notes > 0 || claimed.folders > 0) this.notifyVectorChanges();
       if (claimed.notes > 0) {
-        this.noteFiles.notesMoved();
         broadcastToWindows("device-notes-changed");
       }
       return true;
@@ -1494,82 +1473,6 @@ class IPCHandlers {
       vadEnabled: resolveContextSileroEnabled(settings, context),
       vadConfig,
     };
-  }
-
-  // Note writes are journaled by SQLite triggers (pending_vector_changes); this
-  // only wakes an active semantic index to drain them.
-  notifyVectorChanges() {
-    this.getSemanticSearch?.()?.notifyChanges();
-  }
-
-  get noteFiles() {
-    this._noteFilesSync ??= createNoteFilesSync({
-      getDatabase: () => this.databaseManager,
-      getSpeakerMappings: (noteId) => mirrorSpeakerMappings(this.databaseManager.db, noteId),
-    });
-    return this._noteFilesSync;
-  }
-
-  _asyncMirrorWrite(note) {
-    this.noteFiles.writeNote(note);
-  }
-
-  _flushAccountRepairMirrors() {
-    const { noteFiles } = this;
-    if (!noteFiles.enabled) return;
-    noteFiles.queueAccountRepairNotes();
-    noteFiles.containersChanged();
-  }
-
-  _captureMirrorDeletionNotes(filter) {
-    if (!this.noteFiles.enabled) return new Map();
-    const notes =
-      filter.id !== undefined
-        ? this.databaseManager.getNotesForMirror([filter.id])
-        : this.databaseManager.getNotesForMirrorDeletion(filter);
-    return new Map(
-      notes.map((note) => [
-        note.id,
-        {
-          note,
-          speakerMappings: filter.remoteDeletionConfirmed
-            ? mirrorSpeakerMappings(this.databaseManager.db, note.id)
-            : this._buildSpeakerMappings(note.id),
-        },
-      ])
-    );
-  }
-
-  _asyncMirrorDelete(noteId, snapshots) {
-    const snapshot = snapshots?.get(noteId);
-    this.noteFiles.deleteNote(noteId, snapshot?.note, snapshot?.speakerMappings);
-  }
-
-  // A deleted folder's files go by note id, not with its directory: another
-  // account's folder can share that directory, and so can files of the user's.
-  // Other accounts' notes were released to the space root, so they're rewritten.
-  _mirrorRemovedFolder({ noteIds = [], relocatedNotes = [] }, snapshots) {
-    const removedIds = new Set(noteIds);
-    // Local folder deletes also erase tombstones omitted from the live-note result.
-    const otherIds = [...(snapshots?.keys() ?? [])].filter((noteId) => !removedIds.has(noteId));
-    if (otherIds.length > 0) {
-      const existingIds = new Set(this.databaseManager.getExistingNoteIds(otherIds));
-      for (const noteId of otherIds) if (!existingIds.has(noteId)) removedIds.add(noteId);
-    }
-    for (const noteId of removedIds) this._asyncMirrorDelete(noteId, snapshots);
-    for (const note of relocatedNotes) {
-      if (!note.deleted_at) this._asyncMirrorWrite(note);
-    }
-    this.noteFiles.containersChanged();
-  }
-
-  // Deleting a folder deletes its subfolders, and their notes, with it.
-  _captureSubfolderDeletionNotes(folderId, snapshots) {
-    if (!this.noteFiles.enabled) return;
-    for (const subfolder of this.databaseManager.getSubfolders(folderId)) {
-      const subfolderSnapshots = this._captureMirrorDeletionNotes({ folder_id: subfolder.id });
-      for (const [noteId, snapshot] of subfolderSnapshots) snapshots.set(noteId, snapshot);
-    }
   }
 
   _buildSpeakerMappings(noteId) {
@@ -1974,7 +1877,6 @@ class IPCHandlers {
     this._remoteProductRetirement?.abort();
     this._remoteProductRetirement = new AbortController();
     for (const controller of this.enterpriseStreamAborts?.values() ?? []) controller.abort();
-    for (const controller of this.activeUrlDownloads?.values() ?? []) controller.abort();
     abortDisallowedRequests(this, this.effectivePolicyManager.getCurrent(), true);
     cancelWindowRequests(this._enterpriseReasoningRequests);
     cancelWindowRequests(this._anthropicReasoningRequests);
@@ -2433,15 +2335,6 @@ class IPCHandlers {
           ))
       );
     };
-    // Each handler takes at most one renderer argument, so the job's signal
-    // always lands after it and can't be supplied by the renderer. onRefused
-    // hears a refusal of work that did not go ahead, with that argument.
-    const handleAudioFeature = (channel, purpose, handler, onRefused) =>
-      ipcMain.handle(channel, (event, options) =>
-        this._audioFeaturePolicy.run(event, purpose, (signal) => handler(event, options, signal), {
-          onRefused: onRefused && ((failure) => onRefused(failure, options)),
-        })
-      );
     // Runs a job under the audio policy and the caller's own cancellation
     // ({ signal, release }); the handler gets one signal for both.
     const runAudioJob = (event, purpose, { signal, release }, handler) =>
@@ -3435,8 +3328,6 @@ class IPCHandlers {
         );
         if (result?.success && result?.note) {
           setImmediate(() => broadcastToWindows("note-added", result.note));
-          this.notifyVectorChanges();
-          this._asyncMirrorWrite(result.note);
         }
         return result;
       }
@@ -3450,10 +3341,6 @@ class IPCHandlers {
       return this.databaseManager.getNotes(noteType, limit, folderId, spaceId, spaceIds);
     });
 
-    ipcMain.handle("db-get-space-notes", async (event, spaceId, limit) => {
-      return this.databaseManager.getNotesForSpace(spaceId, limit);
-    });
-
     ipcMain.handle("db-get-note-undos", () => this.databaseManager.getNoteUndos());
     ipcMain.handle("db-claim-note-undo", (_event, token) =>
       this.databaseManager.claimNoteUndo(token)
@@ -3465,8 +3352,6 @@ class IPCHandlers {
       const result = this.databaseManager.undoNoteUpdate(token);
       if (result?.success && result?.note) {
         setImmediate(() => broadcastToWindows("note-updated", result.note));
-        this.notifyVectorChanges();
-        this._asyncMirrorWrite(result.note);
       }
       return result;
     });
@@ -3477,8 +3362,6 @@ class IPCHandlers {
       const result = this.databaseManager.updateNote(id, updates, options);
       if (result?.success && result?.note) {
         setImmediate(() => broadcastToWindows("note-updated", result.note));
-        this.notifyVectorChanges();
-        this._asyncMirrorWrite(result.note);
       }
       return result;
     });
@@ -3504,64 +3387,8 @@ class IPCHandlers {
         // malformed list reads nothing rather than everything.
         const spaceIds = spaceIdsArgument(requestedSpaceIds);
         if (spaceIds?.length === 0) return [];
-        try {
-          // Qdrant payload updates are best-effort. Use its space filter to
-          // reduce the candidate set, then validate every scoped vector hit
-          // against SQLite before it can enter the fused ranking.
-          const overFetch = folderId != null ? limit * 4 : limit * 2;
-          const must = [];
-          if (spaceId != null) must.push({ key: "space_id", match: { value: spaceId } });
-          if (spaceIds) must.push({ key: "space_id", match: { any: spaceIds } });
-          const vectorFilter = must.length > 0 ? { must } : undefined;
-          const [ftsResults, vectorResults] = await Promise.all([
-            this.databaseManager.searchNotes(query, overFetch, spaceId, folderId, spaceIds),
-            this.getSemanticSearch?.()?.search(query, overFetch, vectorFilter),
-          ]);
-          if (vectorResults == null) return ftsResults.slice(0, limit);
-          const scopedIds = new Set(
-            this.databaseManager.getNoteIdsInScope(
-              spaceId,
-              folderId,
-              vectorResults.map(({ noteId }) => noteId),
-              spaceIds
-            )
-          );
-
-          // Filter low-confidence semantic matches before RRF
-          const filteredVectorResults = vectorResults.filter(
-            ({ noteId, score }) => score > 0.3 && scopedIds.has(noteId)
-          );
-
-          // Reciprocal Rank Fusion (K=60, matching cloud implementation)
-          const scores = new Map();
-          ftsResults.forEach((note, i) => {
-            scores.set(note.id, (scores.get(note.id) || 0) + 1 / (60 + i));
-          });
-          filteredVectorResults.forEach(({ noteId }, i) => {
-            scores.set(noteId, (scores.get(noteId) || 0) + 1 / (60 + i));
-          });
-
-          const rankedIds = [...scores.entries()]
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, limit)
-            .map(([id]) => id);
-
-          const noteMap = new Map();
-          ftsResults.forEach((n) => noteMap.set(n.id, n));
-          for (const id of rankedIds) {
-            if (!noteMap.has(id)) {
-              const note = this.databaseManager.getNote(id);
-              if (note) noteMap.set(id, note);
-            }
-          }
-
-          return rankedIds.map((id) => noteMap.get(id)).filter(Boolean);
-        } catch (error) {
-          debugLogger.error("Semantic search failed, falling back to FTS5", {
-            error: error.message,
-          });
-          return this.databaseManager.searchNotes(query, limit, spaceId, folderId, spaceIds);
-        }
+        // Keyword search only: the local vector index is gone.
+        return this.databaseManager.searchNotes(query, limit, spaceId, folderId, spaceIds);
       }
     );
 
@@ -3581,11 +3408,9 @@ class IPCHandlers {
       return this.databaseManager.getFolders(spaceId);
     });
 
-    // Notes that left the device-only list are filed, indexed and visible in
-    // every window, and the list itself changed.
+    // Notes that left the device-only list are filed and visible in every
+    // window, and the list itself changed.
     const publishDeviceNoteChange = (movedNotes) => {
-      this.notifyVectorChanges();
-      this.noteFiles.notesMoved();
       setImmediate(() => {
         // A claimed tombstone syncs but must not appear in the renderer's list.
         for (const note of movedNotes) {
@@ -3600,33 +3425,6 @@ class IPCHandlers {
     ipcMain.handle("db-get-device-note", async (_event, id) =>
       isRowIdArgument(id) ? this.databaseManager.getDeviceNote(id) : null
     );
-
-    ipcMain.handle("db-move-device-notes", async (_event, request) => {
-      const { noteIds, folderId, workspaceId = null, targetFolderId, accountId } = request ?? {};
-      const namesNotes = Array.isArray(noteIds) && noteIds.length > 0;
-      // The database reads a request naming neither as "move everything".
-      if (
-        !(namesNotes || isRowIdArgument(folderId)) ||
-        (noteIds !== undefined && !(namesNotes && noteIds.every(isRowIdArgument))) ||
-        (folderId !== undefined && !isRowIdArgument(folderId)) ||
-        (targetFolderId !== undefined && !isRowIdArgument(targetFolderId)) ||
-        !isWorkspaceIdArgument(workspaceId)
-      ) {
-        return INVALID_DEVICE_NOTES_REQUEST;
-      }
-      if (isForOtherAccount(accountId, this.databaseManager.activeAccountId)) {
-        return ACCOUNT_CHANGED_RESULT;
-      }
-      const { moved, skipped, code } = this.databaseManager.moveDeviceNotesToPrivate({
-        noteIds,
-        folderId,
-        workspaceId,
-        targetFolderId,
-      });
-      if (code) return { success: false, code, error: "The folder is no longer available" };
-      if (moved.length > 0) publishDeviceNoteChange(moved);
-      return { success: true, moved, skipped };
-    });
 
     ipcMain.handle("db-get-stand-in-ownership-candidates", async () =>
       this.databaseManager.getStandInOwnershipCandidates()
@@ -3661,12 +3459,8 @@ class IPCHandlers {
     );
 
     ipcMain.handle("db-delete-folder", async (event, id) => {
-      const snapshots = this._captureMirrorDeletionNotes({ folder_id: id });
-      this._captureSubfolderDeletionNotes(id, snapshots);
       const result = this.databaseManager.deleteFolder(id);
       if (result?.success) {
-        this.notifyVectorChanges();
-        this._mirrorRemovedFolder(result, snapshots);
         // Subfolders first, as the database deleted them. Each event names every
         // note the delete took, so a recording in one of them hears of it.
         const noteIds = result.noteIds ?? [];
@@ -3682,7 +3476,6 @@ class IPCHandlers {
     ipcMain.handle("db-rename-folder", async (event, id, name) => {
       const result = this.databaseManager.renameFolder(id, name);
       if (result?.success && result?.folder) {
-        this.noteFiles.containersChanged();
         setImmediate(() => broadcastToWindows("folder-renamed", result.folder));
       }
       return result;
@@ -3691,9 +3484,6 @@ class IPCHandlers {
     ipcMain.handle("db-move-folder-to-space", async (event, id, spaceId) => {
       const result = this.databaseManager.moveFolderToSpace(id, spaceId);
       if (result?.success) {
-        // Qdrant payloads carry space_id — the triggers journaled the moved notes.
-        this.notifyVectorChanges();
-        this.noteFiles.containersChanged();
         if (result.folder) {
           setImmediate(() => broadcastToWindows("folder-synced", result.folder));
         }
@@ -3705,7 +3495,6 @@ class IPCHandlers {
       if (isStaleNoteWrite(writeGuard)) return { success: false, error: "Account changed" };
       const result = this.databaseManager.setFolderParent(id, parentFolderId ?? null);
       if (result?.success && result?.folder) {
-        this.noteFiles.containersChanged();
         setImmediate(() => broadcastToWindows("folder-synced", result.folder));
       }
       return result;
@@ -3769,13 +3558,10 @@ class IPCHandlers {
         return { success: false, code: "SIGNED_OUT", error: "No account is signed in" };
       }
       this.databaseManager.bindDefaultPrivateSpace(defaultWorkspaceId);
-      this.noteFiles.containersChanged();
       broadcastToWindows(
         "space-synced",
         this.databaseManager.getSpace(this.databaseManager.getDefaultPrivateSpaceId())
       );
-      // Moved notes carry their space in Qdrant payloads; the triggers journaled them.
-      this.notifyVectorChanges();
       return { success: true };
     });
 
@@ -3790,8 +3576,6 @@ class IPCHandlers {
       const note = this.databaseManager.copyNoteToSpace(noteId, targetSpaceId, folderId);
       if (note) {
         setImmediate(() => broadcastToWindows("note-added", note));
-        this.notifyVectorChanges();
-        this._asyncMirrorWrite(note);
       }
       return note;
     });
@@ -3813,7 +3597,6 @@ class IPCHandlers {
           return { success: false, code: "SIGNED_OUT", error: "No account is signed in" };
         }
         const moved = this.databaseManager.relocatePrivateSpace(fromWorkspaceId, toWorkspaceId);
-        this.noteFiles.containersChanged();
         if (moved.notes > 0 || moved.folders > 0) {
           const targetId =
             toWorkspaceId == null
@@ -3821,8 +3604,6 @@ class IPCHandlers {
               : this.databaseManager.getPrivateSpaceId(toWorkspaceId);
           broadcastToWindows("space-synced", this.databaseManager.getSpace(targetId));
         }
-        // Moved notes carry their space in Qdrant payloads; the triggers journaled them.
-        if (moved.notes > 0) this.notifyVectorChanges();
         return { success: true, ...moved };
       }
     );
@@ -3984,7 +3765,6 @@ class IPCHandlers {
       }
       if (accountChanged) {
         this._activeAccountSessionStartGeneration = tokenStore.getState().generation;
-        this._noteFilesSync?.flushSync();
       }
       this.databaseManager.setActiveAccountId(accountId);
       this.databaseManager.claimSignedOutLocalRows();
@@ -3993,9 +3773,6 @@ class IPCHandlers {
       // out of the stand-in along with the notes.
       const privateNotesClaimed = this._claimSignedOutPrivateNotes();
       this.databaseManager.ensureAccountDefaultFolders();
-      this._flushAccountRepairMirrors();
-      // After the claims, so the new account's notes include the ones it took over.
-      if (accountChanged) this.noteFiles.accountChanged();
       if (accountChanged) {
         if (this._dictionaryHotwordHints?.accountId === accountId) {
           this.parakeetManager.refreshHotwordsSoon();
@@ -4092,10 +3869,6 @@ class IPCHandlers {
             accountId
           );
           fence.assertCurrent();
-          const snapshots = this._captureMirrorDeletionNotes({
-            account_id: accountId,
-            remoteDeletionConfirmed,
-          });
           const result = this.databaseManager.deleteAccountData(accountId, {
             remoteDeletionConfirmed,
           });
@@ -4108,14 +3881,6 @@ class IPCHandlers {
           }
           this.audioStorageManager.deleteAudioForTranscriptions(result.deletedTranscriptionIds);
           this.metaActivation?.purge(accountId);
-          this.notifyVectorChanges();
-          for (const noteId of result.deletedNoteIds) {
-            this._asyncMirrorDelete(noteId, snapshots);
-          }
-          for (const note of result.relocatedNotes) {
-            if (!note.deleted_at) this._asyncMirrorWrite(note);
-          }
-          this.noteFiles.containersChanged();
           // The account's rows are already gone, so a vault that won't delete
           // must not report the deletion as failed; a later deletion retries it.
           try {
@@ -4143,7 +3908,6 @@ class IPCHandlers {
     ipcMain.handle("db-update-space", async (event, id, updates) => {
       const result = this.databaseManager.updateSpace(id, updates);
       if (result?.success && result.space) {
-        this.noteFiles.containersChanged();
         setImmediate(() => broadcastToWindows("space-synced", result.space));
       }
       return result;
@@ -4160,60 +3924,9 @@ class IPCHandlers {
           };
         }
       }
-      const snapshots = this._captureMirrorDeletionNotes({ space_id: id });
       const result = this.databaseManager.purgeSpace(id, options);
       if (result?.success) {
-        if (!result.preservedForOtherAccounts) {
-          // The purge row and the relocated notes' trigger rows drain together.
-          this.databaseManager.addPendingVectorPurge(result.spaceId);
-          this.notifyVectorChanges();
-          for (const note of result.relocatedNotes ?? []) {
-            this._asyncMirrorWrite(note);
-          }
-          for (const noteId of result.noteIds ?? []) {
-            this._asyncMirrorDelete(noteId, snapshots);
-          }
-        }
-        this.noteFiles.containersChanged();
         setImmediate(() => broadcastToWindows("space-purged", { spaceId: result.spaceId }));
-      }
-      return result;
-    });
-
-    ipcMain.handle("db-get-actions", async () => {
-      return this.databaseManager.getActions();
-    });
-
-    ipcMain.handle("db-get-action", async (event, id) => {
-      return this.databaseManager.getAction(id);
-    });
-
-    ipcMain.handle("db-create-action", async (event, name, description, prompt, icon, fields) => {
-      const result = this.databaseManager.createAction(name, description, prompt, icon, fields);
-      if (result?.success && result?.action) {
-        setImmediate(() => {
-          broadcastToWindows("action-created", result.action);
-        });
-      }
-      return result;
-    });
-
-    ipcMain.handle("db-update-action", async (event, id, updates) => {
-      const result = this.databaseManager.updateAction(id, updates);
-      if (result?.success && result?.action) {
-        setImmediate(() => {
-          broadcastToWindows("action-updated", result.action);
-        });
-      }
-      return result;
-    });
-
-    ipcMain.handle("db-delete-action", async (event, id) => {
-      const result = this.databaseManager.deleteAction(id);
-      if (result?.success) {
-        setImmediate(() => {
-          broadcastToWindows("action-deleted", { id });
-        });
       }
       return result;
     });
@@ -4302,11 +4015,7 @@ class IPCHandlers {
     });
 
     ipcMain.handle("db-delete-agent-conversation", async (event, id) => {
-      const result = this.databaseManager.deleteAgentConversation(id);
-      if (this.vectorIndex?.isReady?.()) {
-        this.vectorIndex.deleteConversationChunks(id).catch(() => {});
-      }
-      return result;
+      return this.databaseManager.deleteAgentConversation(id);
     });
 
     ipcMain.handle("db-update-agent-conversation-title", async (event, id, title) => {
@@ -4316,21 +4025,7 @@ class IPCHandlers {
     ipcMain.handle(
       "db-add-agent-message",
       async (event, conversationId, role, content, metadata) => {
-        const result = this.databaseManager.addAgentMessage(
-          conversationId,
-          role,
-          content,
-          metadata
-        );
-        if (result && this.vectorIndex?.isReady?.()) {
-          const conv = this.databaseManager.getAgentConversation(conversationId);
-          if (conv && conv.messages?.length % 3 === 0) {
-            this.vectorIndex
-              .upsertConversationChunks(conversationId, conv.title, conv.messages)
-              .catch(() => {});
-          }
-        }
-        return result;
+        return this.databaseManager.addAgentMessage(conversationId, role, content, metadata);
       }
     );
 
@@ -4394,34 +4089,6 @@ class IPCHandlers {
         const scopeSpaceIds = spaceIdsArgument(spaceIds);
         const allowedIds = this.databaseManager.getConversationIdsInScope(scopeSpaceIds);
         if (allowedIds.length === 0) return [];
-        if (this.vectorIndex?.isReady?.()) {
-          try {
-            const vectorResults = await this.vectorIndex.searchConversations(
-              query,
-              limit,
-              allowedIds
-            );
-            if (vectorResults?.length > 0) {
-              const currentIds = new Set(
-                this.databaseManager.getConversationIdsInScope(scopeSpaceIds)
-              );
-              const ids = vectorResults
-                .map((r) => r.conversationId)
-                .filter((id) => currentIds.has(id));
-              const previews = ids
-                .map((id) => this.databaseManager.getAgentConversation(id))
-                .filter(Boolean)
-                .map((c) => ({
-                  ...c,
-                  message_count: c.messages?.length ?? 0,
-                  last_message: c.messages?.[c.messages.length - 1]?.content,
-                }));
-              if (previews.length > 0) return previews;
-            }
-          } catch {
-            // fall through to keyword search
-          }
-        }
         return this.databaseManager.searchAgentConversations(query, limit, scopeSpaceIds);
       }
     );
@@ -4455,8 +4122,6 @@ class IPCHandlers {
         );
         if (note) {
           setImmediate(() => broadcastToWindows("note-synced", note));
-          this.notifyVectorChanges();
-          this.noteFiles.queueNote(note.id);
         }
         return note;
       }
@@ -4540,8 +4205,6 @@ class IPCHandlers {
         );
         if (result.note) {
           setImmediate(() => broadcastToWindows("note-synced", result.note));
-          this.notifyVectorChanges();
-          this.noteFiles.queueNote(result.note.id);
         }
         return result;
       }
@@ -4573,8 +4236,6 @@ class IPCHandlers {
         // The ack took the server's copy of a field: refresh open editors.
         if (result.note) {
           setImmediate(() => broadcastToWindows("note-synced", result.note));
-          this.notifyVectorChanges();
-          this.noteFiles.queueNote(result.note.id);
         }
         return result;
       }
@@ -4603,8 +4264,6 @@ class IPCHandlers {
     });
     ipcMain.handle("db-restore-note-after-denied-delete", (_, id) => {
       const result = this.databaseManager.restoreNoteAfterDeniedDelete(id);
-      // Its files went when the delete was made locally.
-      if (result?.success) this.noteFiles.queueNote(id);
       // A synced restore reaches its windows with the snapshot pull that replaces
       // it. A pending one keeps its own text, which that pull leaves alone.
       const restored = result?.pending ? this.databaseManager.getNote(id) : null;
@@ -4618,11 +4277,8 @@ class IPCHandlers {
         return STALE_SYNC_ACK;
       const expected =
         options?.expected && typeof options.expected === "object" ? options.expected : undefined;
-      const snapshots = this._captureMirrorDeletionNotes({ id });
       const result = this.databaseManager.hardDeleteNote(id, { expected });
       if (result?.success) {
-        this.notifyVectorChanges();
-        this._asyncMirrorDelete(id, snapshots);
         setImmediate(() => broadcastToWindows("note-deleted", { id }));
       }
       return result;
@@ -4653,7 +4309,6 @@ class IPCHandlers {
           newKeyIfTaken: options?.newKeyIfTaken === true,
         });
         if (folder) {
-          this.noteFiles.containersChanged();
           setImmediate(() => broadcastToWindows("folder-synced", folder));
         }
         return folder;
@@ -4700,7 +4355,6 @@ class IPCHandlers {
           ? foreignCloudIds.filter((cloudId) => typeof cloudId === "string")
           : []
       );
-      this._flushAccountRepairMirrors();
       // A folder proved to be another account's is gone from this scope.
       const kept = new Set(this.databaseManager.getFolders().map((folder) => folder.id));
       setImmediate(() => {
@@ -4714,7 +4368,6 @@ class IPCHandlers {
       if (expectedAuthGeneration !== undefined && isStaleSyncAck(expectedAuthGeneration))
         return STALE_SYNC_ACK;
       const changed = this.databaseManager.applyCloudFolderParents(links);
-      if (changed.length > 0) this.noteFiles.containersChanged();
       setImmediate(() => {
         for (const folder of changed) {
           broadcastToWindows("folder-synced", folder);
@@ -4727,11 +4380,6 @@ class IPCHandlers {
     ipcMain.handle("db-restore-folder-after-denied-delete", (_, id) => {
       const result = this.databaseManager.restoreFolderAfterDeniedDelete(id);
       if (!result?.success) return result;
-      this.notifyVectorChanges();
-      this.noteFiles.containersChanged();
-      for (const note of result.notes ?? []) {
-        this._asyncMirrorWrite(note);
-      }
       // A stand-in folder also brings back the signed-out notes it holds; only
       // the account's own reach its windows.
       const notes = (result.notes ?? []).filter((note) => this.databaseManager.getNote(note.id));
@@ -4749,13 +4397,8 @@ class IPCHandlers {
     ipcMain.handle("db-hard-delete-folder", (_, id, expectedAuthGeneration, options) => {
       if (expectedAuthGeneration !== undefined && isStaleSyncAck(expectedAuthGeneration))
         return STALE_SYNC_ACK;
-      const snapshots = this._captureMirrorDeletionNotes({ folder_id: id });
       const result = this.databaseManager.hardDeleteFolder(id, options);
       if (result?.success) {
-        this.notifyVectorChanges();
-        // Notes a pulled delete unfiled to their space's top level are among the
-        // relocated notes, so _mirrorRemovedFolder writes them.
-        this._mirrorRemovedFolder(result, snapshots);
         setImmediate(() => {
           // Before the folder goes, so a window showing one of them keeps it open.
           for (const note of [...(result.preservedNotes ?? []), ...(result.unfiledNotes ?? [])]) {
@@ -4772,24 +4415,9 @@ class IPCHandlers {
       this.databaseManager.forkFolderIdentity(id)
     );
     ipcMain.handle("db-relocate-revoked-folder", (_, id, privateSpaceId, preserveFolder) => {
-      const snapshots = this._captureMirrorDeletionNotes({ folder_id: id });
       const result = this.databaseManager.relocateRevokedFolder(id, privateSpaceId, preserveFolder);
       if (result?.success) {
-        // The triggers journaled the relocated and deleted notes. Mirror files live by
-        // folder, so rewrite the relocated notes and drop the server-owned ones.
-        this.notifyVectorChanges();
-        this.noteFiles.containersChanged();
         const movedNotes = [...(result.relocatedNotes ?? []), ...(result.unfiledNotes ?? [])];
-        for (const note of movedNotes) {
-          this._asyncMirrorWrite(note);
-        }
-        for (const noteId of result.deletedNoteIds ?? []) {
-          this._asyncMirrorDelete(noteId, snapshots);
-        }
-        // Other accounts' notes released to their space's top level.
-        for (const note of result.releasedNotes ?? []) {
-          if (!note.deleted_at) this._asyncMirrorWrite(note);
-        }
         setImmediate(() => {
           if (result.folder) broadcastToWindows("folder-synced", result.folder);
           else broadcastToWindows("folder-deleted", { id });
@@ -4815,7 +4443,6 @@ class IPCHandlers {
     ipcMain.handle("db-upsert-space-from-cloud", (_, cloudSpace) => {
       const space = this.databaseManager.upsertSpaceFromCloud(cloudSpace);
       if (space) {
-        this.noteFiles.containersChanged();
         setImmediate(() => broadcastToWindows("space-synced", space));
       }
       return space;
@@ -4948,45 +4575,6 @@ class IPCHandlers {
       return result;
     });
 
-    ipcMain.handle("export-note", async (event, noteId, format) => {
-      try {
-        const note = this.databaseManager.getNote(noteId);
-        if (!note) return { success: false, error: "Note not found" };
-
-        const { dialog } = require("electron");
-        const fs = require("fs");
-        const exportFormat =
-          format === "txt"
-            ? { name: "Text", extension: "txt" }
-            : { name: "Markdown", extension: "md" };
-        const safeName = (note.title || "Untitled").replace(/[/\\?%*:|"<>]/g, "-");
-
-        const result = await dialog.showSaveDialog({
-          defaultPath: `${safeName}.${exportFormat.extension}`,
-          filters: [{ name: exportFormat.name, extensions: [exportFormat.extension] }],
-        });
-
-        if (result.canceled || !result.filePath) return { success: false };
-
-        let exportContent;
-        if (format === "txt") {
-          const { markdownToPlainText } = await import("./markdownToPlainText.ts");
-          exportContent = markdownToPlainText(note.content || "");
-          if (!exportContent.trim() && note.enhanced_content) {
-            exportContent = markdownToPlainText(note.enhanced_content);
-          }
-        } else {
-          exportContent = note.enhanced_content || note.content;
-        }
-
-        fs.writeFileSync(result.filePath, exportContent, "utf-8");
-        return { success: true };
-      } catch (error) {
-        debugLogger.error("Error exporting note", { error: error.message }, "notes");
-        return { success: false, error: error.message };
-      }
-    });
-
     ipcMain.handle("export-transcript", async (event, noteId, format, options) => {
       try {
         const note = this.databaseManager.getNote(noteId);
@@ -5080,144 +4668,14 @@ class IPCHandlers {
       }
     });
 
-    handleAudioFeature("select-audio-file", "upload", async (event, options = {}) => {
-      const { dialog } = require("electron");
-      const properties = ["openFile"];
-      if (options.multiple === true) properties.push("multiSelections");
-      const result = await dialog.showOpenDialog({
-        properties,
-        filters: [{ name: "Audio and Video Files", extensions: UPLOAD_AUDIO_EXTENSIONS }],
-      });
-      if (result.canceled || !result.filePaths.length) {
-        return { canceled: true };
-      }
-      result.filePaths.forEach(approveAudioPath);
-      if (options.multiple === true) {
-        return { canceled: false, filePaths: result.filePaths };
-      }
-      return { canceled: false, filePath: result.filePaths[0] };
-    });
-
     // Fired by the preload's getPathForFile for real drag-dropped files; a
     // renderer-constructed File yields "" there, so this can't be forged.
     ipcMain.on("approve-audio-path", (_event, filePath) => {
       approveAudioPath(filePath);
     });
 
-    ipcMain.handle("get-file-size", async (_event, filePath) => {
-      const fs = require("fs");
-      try {
-        if (typeof filePath !== "string") return 0;
-        const real = resolveAllowedAudioPath(filePath);
-        if (!real) return 0;
-        const stats = fs.statSync(real);
-        return stats.size;
-      } catch {
-        return 0;
-      }
-    });
-
-    const activeUrlDownloads = new Map();
-    this.activeUrlDownloads = activeUrlDownloads;
-    let urlDownloadSeq = 0;
-
-    // Clean up audio left by interrupted downloads, meetings and voice drafts.
-    require("./urlAudioDownloader").sweepStaleTempArtifacts();
-
-    handleRemoteProduct("download-url-audio", async (event, url, downloadId) => {
-      const id =
-        typeof downloadId === "string" && downloadId ? downloadId : `dl-${++urlDownloadSeq}`;
-      const abortController = new AbortController();
-      activeUrlDownloads.set(id, abortController);
-
-      const cancel = {
-        signal: abortController.signal,
-        release: () => {
-          if (activeUrlDownloads.get(id) === abortController) {
-            activeUrlDownloads.delete(id);
-          }
-        },
-      };
-      return runAudioJob(event, "upload", cancel, async (signal) => {
-        try {
-          signal.throwIfAborted();
-          if (typeof url !== "string" || url.length > 2048) {
-            return { success: false, error: "Invalid URL", code: "INVALID_URL" };
-          }
-          const { download } = require("./urlAudioDownloader");
-          const policySnapshot = this.effectivePolicyManager?.getCurrent?.();
-          const allowSelfUpdate =
-            !(policySnapshot?.managed && policySnapshot?.policy?.updates?.mode === "it_managed") &&
-            this.updateManager?.updateMode !== "it_managed";
-          const result = await download(
-            url,
-            (progress) => {
-              if (!event.sender.isDestroyed()) {
-                event.sender.send("url-download-progress", { ...progress, downloadId: id });
-              }
-            },
-            signal,
-            { allowSelfUpdate }
-          );
-          return { success: true, ...result };
-        } catch (error) {
-          if (signal.aborted) {
-            return {
-              success: false,
-              error: i18nMain.t("notes.upload.batchCancelled"),
-              code: "DOWNLOAD_CANCELLED",
-            };
-          }
-          debugLogger.error("URL audio download error", {
-            error: error.message,
-            code: error.code,
-          });
-          return { success: false, error: error.message, code: error.code || "DOWNLOAD_FAILED" };
-        }
-      });
-    });
-
-    // With an id, cancels that download; without, cancels all (unmount cleanup).
-    ipcMain.handle("cancel-url-download", async (_event, downloadId) => {
-      if (typeof downloadId === "string" && downloadId) {
-        const controller = activeUrlDownloads.get(downloadId);
-        if (!controller) return { success: false };
-        controller.abort();
-        activeUrlDownloads.delete(downloadId);
-        return { success: true };
-      }
-      if (activeUrlDownloads.size === 0) return { success: false };
-      for (const controller of activeUrlDownloads.values()) controller.abort();
-      activeUrlDownloads.clear();
-      return { success: true };
-    });
-
-    ipcMain.handle("delete-temp-file", async (event, filePath) => {
-      try {
-        if (typeof filePath !== "string") {
-          return { success: false, error: "Invalid file path" };
-        }
-        const resolved = path.resolve(filePath);
-        const basename = path.basename(resolved);
-        if (!basename.startsWith("ow-url-") && !basename.startsWith("ow-diarize-")) {
-          return { success: false, error: "Not an OpenWhispr temp file" };
-        }
-        const real = fs.realpathSync(resolved);
-        let tempDir = getSafeTempDir();
-        try {
-          tempDir = fs.realpathSync(tempDir);
-        } catch {}
-        const rel = path.relative(tempDir, real);
-        if (rel.startsWith("..") || path.isAbsolute(rel)) {
-          return { success: false, error: "Not an OpenWhispr temp file" };
-        }
-        fs.unlinkSync(real);
-        return { success: true };
-      } catch (error) {
-        debugLogger.warn("Failed to delete temp file", { error: error.message });
-        return { success: false, error: error.message };
-      }
-    });
+    // Clean up audio left by interrupted meetings and voice drafts.
+    require("./tempArtifactSweep").sweepStaleTempArtifacts();
 
     ipcMain.handle("transcribe-audio-file", async (event, filePath, options = {}) => {
       const purpose = audioFilePurpose(filePath, options.purpose);
@@ -6134,11 +5592,6 @@ class IPCHandlers {
         errors.push(`Whisper stop: ${e.message}`);
       }
       try {
-        await this.getSemanticSearch?.()?.stop();
-      } catch (e) {
-        errors.push(`Vector index stop: ${e.message}`);
-      }
-      try {
         const onnxWorkerClient = require("./onnxWorkerClient");
         await onnxWorkerClient.stop();
       } catch (e) {
@@ -6212,17 +5665,6 @@ class IPCHandlers {
         await modelManager.deleteAllModels();
       } catch (e) {
         errors.push(`LLM models: ${e.message}`);
-      }
-
-      // These caches are not owned by one account. Remove them only through
-      // the explicit device-erasure path, never during normal account deletion.
-      const homeCacheRoot = path.join(os.homedir(), ".cache", "prompt-engine");
-      for (const cacheName of ["embedding-models", "qdrant-data", "qdrant-data-dev", "yt-dlp"]) {
-        try {
-          fs.rmSync(path.join(homeCacheRoot, cacheName), { recursive: true, force: true });
-        } catch (e) {
-          errors.push(`${cacheName} cache: ${e.message}`);
-        }
       }
 
       // Delete database file + WAL/SHM
@@ -14694,295 +14136,6 @@ class IPCHandlers {
       }
     });
 
-    ipcMain.handle("get-pending-note-navigation", async () => {
-      return this.windowManager?.consumePendingNoteNavigation() ?? null;
-    });
-
-    // Note files (markdown mirror) handlers
-    let awaitingNoteFilesStartup = true;
-    let pendingNoteFilesPath;
-    const finishNoteFilesSetup = () => {
-      this._noteFilesSync?.deleteMergedNotes(this.databaseManager.mergedNotes);
-      this._flushAccountRepairMirrors();
-    };
-    ipcMain.handle("note-files-set-enabled", async (event, enabled, customPath, options) => {
-      const startup = options?.startup === true;
-      const fromDictation = startup && isFromWindow(event, this.windowManager?.mainWindow);
-      if (
-        startup &&
-        !fromDictation &&
-        !isFromWindow(event, this.windowManager?.controlPanelWindow)
-      ) {
-        return { success: true };
-      }
-      try {
-        if (startup && (!fromDictation || !awaitingNoteFilesStartup)) {
-          if (await this._noteFilesSync?.retryInitialization()) finishNoteFilesSetup();
-          return { success: true };
-        }
-        // Later window requests can retry the current destination using main's settings.
-        awaitingNoteFilesStartup = false;
-        if (!enabled) {
-          if (!startup) this.noteFiles.disable();
-          return { success: true };
-        }
-        const requestedPath = startup ? (pendingNoteFilesPath ?? customPath) : customPath;
-        const basePath = requestedPath || path.join(app.getPath("userData"), "notes");
-        await this.noteFiles.enable(basePath, {
-          skipRebuild: startup ? pendingNoteFilesPath === undefined : Boolean(options?.skipRebuild),
-        });
-        finishNoteFilesSetup();
-        return { success: true };
-      } catch (error) {
-        debugLogger.error(
-          "Failed to set note-files enabled",
-          { error: error.message },
-          "note-files"
-        );
-        return { success: false, error: error.message };
-      }
-    });
-
-    ipcMain.handle("note-files-set-path", async (_event, newPath) => {
-      try {
-        // A folder selection can arrive while the dictation renderer is still starting.
-        if (awaitingNoteFilesStartup) {
-          pendingNoteFilesPath = newPath;
-          return { success: true };
-        }
-        if (!this.noteFiles.enabled) return { success: false, error: "Note files not enabled" };
-        await this.noteFiles.setPath(newPath);
-        finishNoteFilesSetup();
-        return { success: true };
-      } catch (error) {
-        debugLogger.error("Failed to set note-files path", { error: error.message }, "note-files");
-        return { success: false, error: error.message };
-      }
-    });
-
-    ipcMain.handle("note-files-rebuild", async () => {
-      try {
-        if (!this.noteFiles.enabled) return { success: false, error: "Note files not enabled" };
-        await this.noteFiles.rebuild();
-        finishNoteFilesSetup();
-        return { success: true };
-      } catch (error) {
-        debugLogger.error("Failed to rebuild note files", { error: error.message }, "note-files");
-        return { success: false, error: error.message };
-      }
-    });
-
-    // Workspace names live on the server; the mirror's directories need them offline too.
-    ipcMain.handle("note-files-set-workspace-names", async (_event, workspaces) => {
-      try {
-        const rows = (Array.isArray(workspaces) ? workspaces : []).filter(
-          (workspace) =>
-            typeof workspace?.id === "string" &&
-            workspace.id &&
-            typeof workspace.name === "string" &&
-            workspace.name.trim()
-        );
-        if (this.databaseManager.setWorkspaceNames(rows) > 0) this.noteFiles.containersChanged();
-        return { success: true };
-      } catch (error) {
-        debugLogger.error("Failed to save workspace names", { error: error.message }, "note-files");
-        return { success: false };
-      }
-    });
-
-    ipcMain.handle("note-files-get-default-path", async () => {
-      return path.join(app.getPath("userData"), "notes");
-    });
-
-    ipcMain.handle("show-note-file", async (_event, noteId) => {
-      try {
-        const filePath = this.noteFiles.notePath(noteId);
-        if (!filePath) return { success: false };
-        shell.showItemInFolder(filePath);
-        return { success: true };
-      } catch (error) {
-        debugLogger.error(
-          "Failed to show note file",
-          { noteId, error: error.message },
-          "note-files"
-        );
-        return { success: false };
-      }
-    });
-
-    ipcMain.handle("show-folder-in-explorer", async (_event, folderId) => {
-      try {
-        const dirPath = this.noteFiles.folderPath(folderId);
-        if (!dirPath) return { success: false };
-        await shell.openPath(dirPath);
-        return { success: true };
-      } catch (error) {
-        debugLogger.error(
-          "Failed to show folder",
-          { folderId, error: error.message },
-          "note-files"
-        );
-        return { success: false };
-      }
-    });
-
-    ipcMain.handle("note-files-pick-folder", async () => {
-      try {
-        const { dialog } = require("electron");
-        const result = await dialog.showOpenDialog({ properties: ["openDirectory"] });
-        if (result.canceled || !result.filePaths.length) {
-          return { canceled: true };
-        }
-        return { canceled: false, path: result.filePaths[0] };
-      } catch (error) {
-        debugLogger.error("Failed to pick folder", { error: error.message }, "note-files");
-        return { canceled: true };
-      }
-    });
-
-    const clearGranolaImportPending = () => {
-      const existing = this._granolaImportPending;
-      if (!existing) return;
-      this._granolaImportPending = null;
-      existing.dispose?.();
-    };
-
-    ipcMain.handle("granola-import-pick-and-preview", async (event) => {
-      // A canceled or superseded picker must not leave an earlier preview runnable.
-      const request = (this._granolaImportRequest = (this._granolaImportRequest || 0) + 1);
-      clearGranolaImportPending();
-      const isStale = () =>
-        request !== this._granolaImportRequest || Boolean(event.sender?.isDestroyed?.());
-      try {
-        const { dialog } = require("electron");
-        // Parent the dialog so it opens as a sheet on the settings window —
-        // a parentless panel can land invisible on another display/Space.
-        const parentWindow = BrowserWindow.fromWebContents(event.sender);
-        // Granola chunks large exports into numbered files (…-000.csv, -001, …),
-        // so let the user grab the whole set in one pick.
-        const dialogOptions = {
-          properties: ["openFile", "multiSelections"],
-          filters: [{ name: "CSV", extensions: ["csv"] }],
-        };
-        const result = parentWindow
-          ? await dialog.showOpenDialog(parentWindow, dialogOptions)
-          : await dialog.showOpenDialog(dialogOptions);
-        if (isStale()) return { canceled: true };
-        if (result.canceled || !result.filePaths.length) {
-          return { canceled: true };
-        }
-        const filePaths = [...result.filePaths].sort();
-        const MAX_IMPORT_BYTES = 200 * 1024 * 1024;
-        const { createGranolaNoteKeyAllocator, parseGranolaCsv } =
-          await import("./granolaImport.js");
-        if (isStale()) return { canceled: true };
-        const allocateNoteKey = createGranolaNoteKeyAllocator();
-        const notes = [];
-        const seenIds = new Set();
-        let rowIssueCount = 0;
-        for (const filePath of filePaths) {
-          if (fs.statSync(filePath).size > MAX_IMPORT_BYTES) {
-            return { canceled: false, success: false, error: "FILE_TOO_LARGE" };
-          }
-          const parsed = parseGranolaCsv(fs.readFileSync(filePath, "utf8"), {
-            allocateNoteKey,
-          });
-          if (!parsed.ok) {
-            return { canceled: false, success: false, error: parsed.error.code };
-          }
-          // File-level warnings (e.g. ignored columns) are expected on every
-          // real export; only row-scoped problems belong in the issue count.
-          rowIssueCount += parsed.warnings.filter((warning) => warning.row != null).length;
-          for (const note of parsed.notes) {
-            if (!seenIds.has(note.clientNoteId)) {
-              seenIds.add(note.clientNoteId);
-              notes.push(note);
-            }
-          }
-        }
-        const existing = new Set(this.databaseManager.getImportedClientNoteIds(notes));
-        const freshNotes = notes.filter((n) => !existing.has(n.clientNoteId));
-        // The run handler only ever imports what this preview parsed — the
-        // renderer never sends a file path across the bridge.
-        if (isStale()) return { canceled: true };
-        const sender = event.sender;
-        const onDestroyed = () => {
-          if (this._granolaImportPending?.sender === sender) {
-            this._granolaImportPending = null;
-          }
-        };
-        sender?.once?.("destroyed", onDestroyed);
-        this._granolaImportPending = {
-          notes,
-          sender,
-          dispose: () => sender?.removeListener?.("destroyed", onDestroyed),
-        };
-        return {
-          canceled: false,
-          success: true,
-          fileName: filePaths.map((p) => path.basename(p)).join(", "),
-          total: notes.length,
-          newCount: freshNotes.length,
-          duplicateCount: notes.length - freshNotes.length,
-          sampleTitles: freshNotes.slice(0, 5).map((n) => n.title),
-          rowIssueCount,
-        };
-      } catch (error) {
-        if (isStale()) return { canceled: true };
-        debugLogger.error(
-          "Granola import preview failed",
-          { error: error.message },
-          "granola-import"
-        );
-        return { canceled: false, success: false, error: "READ_FAILED" };
-      }
-    });
-
-    ipcMain.handle("granola-import-run", async (event) => {
-      const pending = this._granolaImportPending;
-      if (!pending || pending.sender !== event.sender) {
-        return { success: false, error: "NO_PENDING_IMPORT" };
-      }
-      clearGranolaImportPending();
-      try {
-        const result = this.databaseManager.importNotes(pending.notes);
-        if (result.imported > 0) {
-          // One-shot side effects: a single index wake-up (the SQLite triggers
-          // already journaled every imported note) and a single mirror rebuild —
-          // never per-note work (sync storm / O(notes × files) mirror scans).
-          setImmediate(() => {
-            try {
-              this.notifyVectorChanges();
-              if (this.noteFiles.enabled) {
-                this.noteFiles.rebuild().catch((error) => {
-                  debugLogger.error(
-                    "Note file rebuild failed after Granola import",
-                    { error: error.message },
-                    "granola-import"
-                  );
-                });
-              }
-            } catch (sideEffectError) {
-              debugLogger.error(
-                "Granola import side effects failed",
-                { error: sideEffectError.message },
-                "granola-import"
-              );
-            }
-          });
-        }
-        return {
-          success: true,
-          imported: result.imported,
-          skipped: result.skipped,
-          errors: result.errors,
-        };
-      } catch (error) {
-        debugLogger.error("Granola import failed", { error: error.message }, "granola-import");
-        return { success: false, error: "IMPORT_FAILED" };
-      }
-    });
-
     ipcMain.handle("dragon-import-pick-file", async (event) => {
       try {
         const { dialog } = require("electron");
@@ -15036,12 +14189,9 @@ class IPCHandlers {
   }
 
   deleteNoteInternal(id) {
-    const snapshots = this._captureMirrorDeletionNotes({ id });
     const result = this.databaseManager.deleteNote(id);
     if (result?.success) {
       setImmediate(() => broadcastToWindows("note-deleted", { id }));
-      this.notifyVectorChanges();
-      this._asyncMirrorDelete(id, snapshots);
     }
     return result;
   }

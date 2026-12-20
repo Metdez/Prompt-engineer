@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { useTranslation } from "react-i18next";
-import { Mic, Upload } from "../icons";
+import { Mic } from "../icons";
 import { ProviderTabs } from "../ui/ProviderTabs";
 import { SectionHeader } from "../ui/SettingsSection";
 import type { SettingsNavigationStore, SpeechTab } from "../../stores/settingsNavigationStore";
@@ -11,11 +11,9 @@ import { LocalOffInstalledModels } from "./LocalOffInstalledModels";
 export default function SpeechToTextTabs({
   navigation,
   dictation,
-  upload,
 }: {
   navigation: SettingsNavigationStore;
   dictation: ReactNode;
-  upload: ReactNode;
 }) {
   const { t } = useTranslation();
   const tab = useStore(navigation, (state) => state.speechTab ?? "dictation");
@@ -25,10 +23,7 @@ export default function SpeechToTextTabs({
 
   // A new list would make ProviderTabs re-measure its indicator on every render.
   const subTabs = useMemo(
-    () => [
-      { id: "dictation", name: t("settingsPage.speechToText.tabs.dictation") },
-      { id: "upload", name: t("settingsPage.speechToText.tabs.upload") },
-    ],
+    () => [{ id: "dictation", name: t("settingsPage.speechToText.tabs.dictation") }],
     [t]
   );
 
@@ -42,15 +37,10 @@ export default function SpeechToTextTabs({
         providers={subTabs}
         selectedId={tab}
         onSelect={setTab}
-        renderIcon={(id) =>
-          id === "dictation" ? <Mic className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />
-        }
+        renderIcon={() => <Mic className="w-3.5 h-3.5" />}
       />
       {(tab === "dictation" || visitedTabs.has("dictation")) && (
         <TabPanel active={tab === "dictation"}>{dictation}</TabPanel>
-      )}
-      {(tab === "upload" || visitedTabs.has("upload")) && (
-        <TabPanel active={tab === "upload"}>{upload}</TabPanel>
       )}
       <LocalOffInstalledModels scope="transcription" />
     </div>

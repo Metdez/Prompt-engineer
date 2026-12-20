@@ -61,32 +61,17 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
     "real SettingsPage scopes routine reads to its visible Speech tab"
   );
   await React.act(async () => observed.pickers.dictation.setDraft("unsaved"));
-  await render("speechToText", "upload");
-  assert.equal(observed.mounted, 2, "visiting Upload mounts its picker lazily");
-  assert.deepEqual(observed.activity, { dictation: false, upload: true });
   await render("workspace");
   assert.deepEqual(
     observed.activity,
-    { dictation: false, upload: false },
+    { dictation: false },
     "real section exit pauses all retained routine readers"
   );
   await update({ customDictionary: ["OpenWhispr"] });
   await update({ notificationsEnabled: true });
   await update({ whisperModel: "small" });
   assert.equal(observed.pickers.dictation.props.selectedLocalModel, "small");
-  await update({ uploadWhisperModel: "tiny" });
-  assert.equal(observed.pickers.upload.props.selectedLocalModel, "tiny");
-  await update({ uploadTranscriptionMode: "providers" });
-  assert.deepEqual(
-    {
-      context: observed.pickers.upload.props.transcriptionContext,
-      mode: observed.pickers.upload.props.mode,
-    },
-    { context: "upload", mode: "cloud" },
-    "Upload BYOK uses a cloud picker in the upload context, independently of local Dictation"
-  );
-  await update({ uploadTranscriptionMode: "local" });
-  const disposalsAfterUploadModeChange = observed.disposed;
+  const disposalsAfterModelChange = observed.disposed;
   await React.act(async () => observed.pickers.dictation.setProgress(42));
   assert.equal(observed.pickers.dictation.draft, "unsaved");
   assert.equal(observed.pickers.dictation.progress, 42, "hidden child work stays live");
@@ -105,21 +90,18 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
   assert.equal(observed.modes.at(-1).modes.find((mode) => mode.id === "openwhispr").disabled, true);
   await React.act(async () => observed.locale.setState({ t: (key) => "translated:" + key }));
   assert.match(container.textContent, /translated:settingsPage.transcription.vad.title/);
-  await render("speechToText", "upload");
-  assert.equal(observed.tabs.selectedId, "upload");
-  assert.deepEqual(observed.activity, { dictation: false, upload: true });
   await render("speechToText", "dictation");
   assert.equal(observed.tabs.selectedId, "dictation");
   assert.equal(observed.pickers.dictation.draft, "unsaved");
   assert.equal(
     observed.disposed,
-    disposalsAfterUploadModeChange,
+    disposalsAfterModelChange,
     "section and subtab changes retain picker lifetimes"
   );
   await React.act(async () => observed.policy.setState({ forcedMode: "openwhispr" }));
   assert.equal(
     observed.disposed,
-    disposalsAfterUploadModeChange + 2,
+    disposalsAfterModelChange + 1,
     "a policy mode change still reaches retained children"
   );
   await React.act(async () => observed.policy.setState({ forcedMode: undefined }));
@@ -187,16 +169,14 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
         root = null;
       });
       observed.locale.setState({ t: (key) => key });
-      await update({ dictationKey: "F8", noteFilesEnabled: true, noteFilesPath: "" });
+      await update({ dictationKey: "F8" });
       const api = globalThis.window.electronAPI;
       const startup = [];
-      const paths = [];
       const diagnostics = [];
       const defaults = [];
       const pending = (queue) => new Promise((resolve, reject) => queue.push({ resolve, reject }));
       api.getAutoStartEnabled = () => pending(startup);
       api.setAutoStartEnabled = async () => ({ success: true });
-      api.noteFilesGetDefaultPath = () => pending(paths);
       api.getYdotoolStatus = () => pending(diagnostics);
       api.getEffectiveDefaultHotkey = () => pending(defaults);
       const toggle = () =>
@@ -204,8 +184,8 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
       root = createRoot(container);
       await render("workspace");
       assert.deepEqual(
-        [startup.length, paths.length, diagnostics.length, defaults.length],
-        [0, 0, 0, 0]
+        [startup.length, diagnostics.length, defaults.length],
+        [0, 0, 0]
       );
       await render("general");
       assert.equal(defaults.length, 0, "General does not read the Hotkeys default");
@@ -222,7 +202,6 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
       await render("general");
       await React.act(async () => {
         startup[2].resolve({ enabled: false, requiresApproval: false });
-        paths[2].resolve("/fresh-notes");
         diagnostics[2].resolve({
           isLinux: true,
           isWayland: true,
@@ -241,15 +220,10 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
       await React.act(async () => startup[3].resolve({ enabled: true, requiresApproval: true }));
       await React.act(async () => {
         startup[1].resolve({ enabled: false, requiresApproval: false });
-        paths[1].resolve("/obsolete-notes");
         diagnostics[1].resolve({ isLinux: false, isWayland: false });
       });
       assert.equal(toggle().getAttribute("aria-checked"), "true");
       assert.equal(toggle().disabled, false);
-      const pathHint = () =>
-        observed.rows.findLast((row) => row.label === "settings.noteFiles.path").description.props
-          .children;
-      assert.equal(pathHint(), "/fresh-notes");
       assert.ok(container.textContent.includes("settingsPage.general.waylandPaste.title"));
       assert.ok(
         container.querySelector('[aria-label="settingsPage.general.waylandPaste.recheck"]')
@@ -267,7 +241,6 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
       await render("general");
       await React.act(async () => {
         startup.at(-1).reject(new Error("unavailable"));
-        paths.at(-1).reject(new Error("unavailable"));
         diagnostics.at(-1).reject(new Error("unavailable"));
       });
       assert.equal(
@@ -276,7 +249,6 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
         "failed reads retain valid state"
       );
       assert.equal(toggle().disabled, false);
-      assert.equal(pathHint(), "/fresh-notes");
       let finishWrite;
       api.setAutoStartEnabled = () =>
         new Promise((resolve) => {
@@ -305,16 +277,13 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
       await React.act(async () => finishWrite({ success: true }));
       assert.equal(startup.length, readsAtClose, "closed owner cannot start a late read-back");
       await React.act(async () => {
-        paths[0].resolve("/closed-notes");
         diagnostics[0].resolve({ isLinux: false, isWayland: false });
       });
       api.getAutoStartEnabled = async () => ({ enabled: false, requiresApproval: false });
-      api.noteFilesGetDefaultPath = async () => "/reopened-notes";
       api.getYdotoolStatus = async () => ({ isLinux: false, isWayland: false });
       root = createRoot(container);
       await render("general");
       assert.equal(toggle().getAttribute("aria-checked"), "false");
-      assert.equal(pathHint(), "/reopened-notes");
       await React.act(async () => root.unmount());
       root = null;
     }
