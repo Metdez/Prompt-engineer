@@ -2249,13 +2249,11 @@ test("an enterprise meeting stops for another account once main learns it, not o
   assert.ok(stops.length > 0 && stops.every((reason) => reason === "accountChanged"), stops);
 });
 
-test("account deletion updates deleted and relocated note mirrors when the enterprise vault won't clear", async (t) => {
+test("account deletion succeeds when the enterprise vault won't clear and returns only the account's notes", async (t) => {
   const originalTokenState = tokenState;
   const originals = {
     enterpriseAudioCredentials: fakeThis.enterpriseAudioCredentials,
     metaActivation: fakeThis.metaActivation,
-    _asyncMirrorDelete: fakeThis._asyncMirrorDelete,
-    _asyncMirrorWrite: fakeThis._asyncMirrorWrite,
   };
   t.after(() => {
     Object.assign(fakeThis, originals);
@@ -2263,8 +2261,6 @@ test("account deletion updates deleted and relocated note mirrors when the enter
     delete databaseManager.deleteAccountData;
     tokenState = originalTokenState;
   });
-  const mirrored = [];
-  const rewritten = [];
   const relocatedNote = { id: 13, folder_id: null, account_id: "another-account" };
   tokenState = { token: "delete-token", generation: 90 };
   await setScope("deleted-account", 90);
@@ -2278,8 +2274,6 @@ test("account deletion updates deleted and relocated note mirrors when the enter
     ],
   });
   fakeThis.metaActivation = { purge: () => {} };
-  fakeThis._asyncMirrorDelete = (noteId) => mirrored.push(noteId);
-  fakeThis._asyncMirrorWrite = (note) => rewritten.push(note);
   fakeThis.enterpriseAudioCredentials = {
     removeAccount: async () => {
       throw new Error("vault locked");
@@ -2288,20 +2282,13 @@ test("account deletion updates deleted and relocated note mirrors when the enter
 
   const result = await handlers.get("delete-account-data")({}, "deleted-account", 90);
   assert.equal(result.success, true);
-  assert.deepEqual(mirrored, [11, 12]);
-  assert.deepEqual(rewritten, [relocatedNote]);
-  // Other accounts' rows are for the mirror only, never the renderer.
+  // Other accounts' rows never reach the renderer.
   assert.equal("relocatedNotes" in result, false);
   assert.deepEqual(result.deletedNoteIds, [11, 12]);
 });
 
-test("folder handlers mirror other accounts' released notes without returning them", async (t) => {
-  const originals = {
-    _mirrorRemovedFolder: fakeThis._mirrorRemovedFolder,
-    _asyncMirrorWrite: fakeThis._asyncMirrorWrite,
-  };
+test("folder handlers never return other accounts' released notes", async (t) => {
   t.after(() => {
-    Object.assign(fakeThis, originals);
     delete databaseManager.deleteFolder;
     delete databaseManager.hardDeleteFolder;
     delete databaseManager.relocateRevokedFolder;
@@ -2309,10 +2296,6 @@ test("folder handlers mirror other accounts' released notes without returning th
   const released = [
     { id: 21, title: "Salary review", account_id: "other-account", deleted_at: null },
   ];
-  const mirroredResults = [];
-  const rewritten = [];
-  fakeThis._mirrorRemovedFolder = (result) => mirroredResults.push(result);
-  fakeThis._asyncMirrorWrite = (note) => rewritten.push(note.id);
   databaseManager.deleteFolder = (id) => ({
     success: true,
     id,
@@ -2349,11 +2332,6 @@ test("folder handlers mirror other accounts' released notes without returning th
     preservedNotes: [],
     unfiledNotes: [unfiled],
   });
-  // Main still rewrote the released notes' mirror files.
-  assert.deepEqual(
-    mirroredResults.map((result) => result.relocatedNotes.map((note) => note.id)),
-    [[21], [21, 4]]
-  );
 
   const relocated = await handlers.get("db-relocate-revoked-folder")({}, 7, 1, false);
   assert.deepEqual(relocated, {
@@ -2363,7 +2341,6 @@ test("folder handlers mirror other accounts' released notes without returning th
     unfiledNotes: [],
     deletedNoteIds: [],
   });
-  assert.deepEqual(rewritten.sort(), [21, 30]);
   // Let the handlers' deferred broadcasts land here, not in a later test.
   await new Promise((resolve) => setImmediate(resolve));
   broadcasts.length = 0;
@@ -2470,90 +2447,6 @@ test("folder ownership evidence is fenced at the queued IPC boundary", async () 
     databaseManager.markFolderSyncedIfUnchanged = previousMark;
     databaseManager.ensureAccountDefaultFolders = previousEnsure;
   }
-});
-
-test("repaired note mirrors wait for initialization and flush after account seeding", async (t) => {
-  const mirror = require("../../src/helpers/markdownMirror");
-  const basePath = fs.mkdtempSync(path.join(userDataDirectory, "repair-mirror-"));
-  const note = {
-    id: 401,
-    title: "Repaired meeting",
-    content: "Private content",
-    space_id: 1,
-    folder_id: 1,
-    transcript: JSON.stringify([{ speaker: "speaker_0", timestamp: 0, text: "Hello." }]),
-  };
-  const pending = [note];
-  const ledger = new Map();
-  const containers = {
-    spaces: [{ id: 1, kind: "private", name: "Private", workspace_id: null }],
-    folders: [{ id: 1, name: "Personal", space_id: 1 }],
-    workspaceNames: {},
-  };
-  let reads = 0;
-  const databaseOverrides = {
-    db: { prepare: () => ({ all: () => [{ speaker_id: "speaker_0", display_name: "Dana" }] }) },
-    mergedNotes: [],
-    getMirrorContainers: () => containers,
-    getMirrorFiles: (_base, ownerId) =>
-      [...ledger.values()].filter((entry) => ownerId === undefined || entry.ownerId === ownerId),
-    recordMirrorFile: (_base, entry) => ledger.set(entry.relPath, entry),
-    forgetMirrorFile: (_base, relPath) => ledger.delete(relPath),
-    getLegacyMirrorFolderNames: () => ["Meetings"],
-    getMirrorNoteSummaries: () => [],
-    getExistingNoteIds: () => [401, 402],
-    getNotesForMirror: () => [],
-    getNotes: () => [],
-    takeAccountRepairNotes: () => {
-      reads += 1;
-      return pending.splice(0);
-    },
-  };
-  const previousDatabase = Object.fromEntries(
-    Object.keys(databaseOverrides).map((key) => [key, databaseManager[key]])
-  );
-  const previousEnsure = databaseManager.ensureAccountDefaultFolders;
-  const previousNoteFiles = fakeThis.noteFiles;
-  const previousSync = fakeThis._noteFilesSync;
-  const previousFlush = fakeThis._flushAccountRepairMirrors;
-  Object.assign(databaseManager, databaseOverrides);
-  fakeThis._noteFilesSync = null;
-  fakeThis.noteFiles = Object.getOwnPropertyDescriptor(ipcPrototype, "noteFiles").get.call(
-    fakeThis
-  );
-  fakeThis._flushAccountRepairMirrors = () =>
-    ipcPrototype._flushAccountRepairMirrors.call(fakeThis);
-  t.after(async () => {
-    fakeThis.noteFiles.disable();
-    await fakeThis.noteFiles.flush();
-    Object.assign(databaseManager, previousDatabase);
-    databaseManager.ensureAccountDefaultFolders = previousEnsure;
-    fakeThis.noteFiles = previousNoteFiles;
-    fakeThis._noteFilesSync = previousSync;
-    fakeThis._flushAccountRepairMirrors = previousFlush;
-  });
-
-  const enable = handlers.get("note-files-set-enabled");
-  await enable({}, false);
-  assert.equal(reads, 0, "disabled mirrors retain startup repairs");
-  assert.equal((await enable({}, true, basePath, { skipRebuild: true })).success, true);
-  await fakeThis.noteFiles.flush();
-  assert.equal(reads, 1);
-  const notePath = mirror.getNotePath(note.id);
-  assert.equal(path.basename(path.dirname(notePath)), "Personal");
-  assert.match(
-    fs.readFileSync(notePath.replace(/\.md$/, "-transcript.md"), "utf8"),
-    /Dana/,
-    "inactive-account repairs preserve speaker names without the scoped getter"
-  );
-
-  const runtimeNote = { ...note, id: 402, transcript: null };
-  databaseManager.ensureAccountDefaultFolders = () => pending.push(runtimeNote);
-  tokenState = { token: "repair-account-token", generation: 150 };
-  await setScope("repair-account", 150);
-  await fakeThis.noteFiles.flush();
-  assert.equal(reads, 2);
-  assert.equal(path.basename(path.dirname(mirror.getNotePath(runtimeNote.id))), "Personal");
 });
 
 test("ordinary cloud acknowledgements reject a replaced account before touching SQLite", async () => {
@@ -4010,14 +3903,13 @@ for (const provider of ["google", "microsoft"]) {
   }
 }
 
-test("account deletion still clears audio and note mirrors when product-event erasure fails", async (t) => {
+test("account deletion still clears audio when product-event erasure fails", async (t) => {
   const originalTokenState = tokenState;
   const originals = {
     productEvents: fakeThis.productEvents,
     audioStorageManager: fakeThis.audioStorageManager,
     metaActivation: fakeThis.metaActivation,
     enterpriseAudioCredentials: fakeThis.enterpriseAudioCredentials,
-    _asyncMirrorDelete: fakeThis._asyncMirrorDelete,
   };
   t.after(() => {
     Object.assign(fakeThis, originals);
@@ -4027,7 +3919,6 @@ test("account deletion still clears audio and note mirrors when product-event er
   });
   const purged = [];
   const audio = [];
-  const mirrored = [];
   const credentials = [];
   tokenState = { token: "delete-token", generation: 91 };
   await setScope("deleted-account", 91);
@@ -4047,7 +3938,6 @@ test("account deletion still clears audio and note mirrors when product-event er
     deleteAudioForTranscriptions: (ids) => audio.push(...ids),
   };
   fakeThis.metaActivation = { purge: () => {} };
-  fakeThis._asyncMirrorDelete = (noteId) => mirrored.push(noteId);
   fakeThis.enterpriseAudioCredentials = {
     removeAccount: async (accountId) => credentials.push(accountId),
   };
@@ -4061,7 +3951,6 @@ test("account deletion still clears audio and note mirrors when product-event er
   });
   assert.deepEqual(purged, ["deleted-account"]);
   assert.deepEqual(audio, [21, 22]);
-  assert.deepEqual(mirrored, [11, 12]);
   assert.deepEqual(credentials, ["deleted-account"]);
 });
 

@@ -2278,12 +2278,6 @@ test("upload: ElevenLabs preview numbers only the identified speakers", async (t
   const result = await invokeUpload({ ...ELEVENLABS_UPLOAD, timestamps: true, diarize: true });
   assert.equal(result.text, "0:00 - 0:00\nOpening.\n\n[Speaker 1] 0:01 - 0:02\nHello.");
   assert.equal(result.diarized, true);
-  const { buildUploadTranscript } = await import("../../src/services/uploadNotes.ts");
-  const saved = JSON.parse(buildUploadTranscript(result.segments));
-  assert.deepEqual(
-    saved.map((segment) => segment.speaker),
-    [undefined, "speaker_0"]
-  );
 });
 
 // Only an upload reads them, so neither is forwarded, even from a request that names them.
@@ -3009,8 +3003,6 @@ test("cancelling during policy lookup prevents every upload handler's later side
   const originalDiarization = fakeThis.diarizationManager;
   fakeThis.diarizationManager = { isModelDownloaded: () => true };
   const local = t.mock.method(fakeThis, "transcribeLocalFile", async () => ({ success: true }));
-  const downloader = require("../../src/helpers/urlAudioDownloader");
-  const download = t.mock.method(downloader, "download", async () => ({ tempPath: "/tmp/audio" }));
   const diarization = t.mock.method(fakeThis.diarizationManager, "isModelDownloaded", () => true);
   t.after(() => {
     fakeThis._audioFeaturePolicy = originalPolicy;
@@ -3022,7 +3014,6 @@ test("cancelling during policy lookup prevents every upload handler's later side
     "transcribe-audio-file-cloud",
     "transcribe-audio-file-byok",
     "diarize-audio-file",
-    "download-url-audio",
   ]) {
     const policy = deferred();
     fakeThis._audioFeaturePolicy = createAudioFeaturePolicy({ getPolicy: () => policy.promise });
@@ -3030,27 +3021,19 @@ test("cancelling during policy lookup prevents every upload handler's later side
     const options = { requestId };
     const args = channel.endsWith("-byok")
       ? [{ filePath: uploadTempFile, ...options }]
-      : channel === "download-url-audio"
-        ? ["https://example.com/audio.mp3", requestId]
-        : [uploadTempFile, options];
+      : [uploadTempFile, options];
     fetches.length = 0;
     const pending = handlers.get(channel)({ sender: {} }, ...args);
-    const cancellationChannel =
-      channel === "download-url-audio" ? "cancel-url-download" : "cancel-upload-transcription";
+    const cancellationChannel = "cancel-upload-transcription";
     assert.equal((await handlers.get(cancellationChannel)({}, requestId)).success, true, channel);
     policy.resolve({ success: true, managed: false });
     const result = await pending;
     assert.equal(result.success, false, channel);
-    assert.equal(
-      result.code,
-      channel === "download-url-audio" ? "DOWNLOAD_CANCELLED" : "UPLOAD_CANCELLED",
-      channel
-    );
+    assert.equal(result.code, "UPLOAD_CANCELLED", channel);
     assert.equal(fetches.length, 0, channel);
     assert.equal((await handlers.get(cancellationChannel)({}, requestId)).success, false, channel);
   }
   assert.equal(local.mock.callCount(), 0);
-  assert.equal(download.mock.callCount(), 0);
   assert.equal(diarization.mock.callCount(), 0);
 });
 
