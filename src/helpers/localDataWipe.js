@@ -53,6 +53,7 @@ const USER_DATA_ENTRIES = [
   ".whisper-gpu-retry-version",
   ".linux-system-audio-restore-token.json",
   ".gnome-cancel-shortcut-approval",
+  "update-check.json",
 ];
 
 // Preserved across wipes: audit trail, wipe token/notice state, and Globe key
@@ -95,7 +96,7 @@ const samePath = (a, b) =>
 function defaultRoots({ includeModels = false } = {}) {
   const { app } = require("electron");
   const { getBridgeFilePath } = require("./cliBridge");
-  const homeCache = path.join(os.homedir(), ".cache", "openwhispr");
+  const homeCache = path.join(os.homedir(), ".cache", "prompt-engine");
   let sharedTemp = [];
   if (process.platform === "win32") {
     const safeTemp = require("./safeTempDir").getSafeTempDir();
@@ -114,7 +115,7 @@ function defaultRoots({ includeModels = false } = {}) {
     cliConfigFile: path.join(os.homedir(), ".openwhispr", "cli-config.json"),
     portalTokenFile: path.join(
       process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"),
-      "openwhispr",
+      "prompt-engine",
       "portal-paste-token"
     ),
   };

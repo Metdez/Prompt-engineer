@@ -8227,6 +8227,7 @@
       "modesGroup": "Modos",
       "snippetsGroup": "Trechos",
       "unavailable": "A câmera não está disponível. Verifique se outro app não a está usando.",
+      "recording": "Uma gravação está em andamento. Tente novamente quando ela terminar.",
       "hint": {
         "frames": "Mantenha a mão inteira à vista.",
         "still": "Mantenha a mão parada.",

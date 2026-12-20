@@ -32,7 +32,12 @@ function sanitize(tl: SignalTimeline, r: Rules): Frame[] {
       handVel: cam ? f.handVel ?? null : null, motion: cam ? f.motion : null,
     });
   }
-  return out;
+  // Roll is measured from this recording's resting roll: the median over its first second of face frames.
+  // A camera mounted at an angle then reads as level; a tilt held later still counts (a whole-recording median would hide it).
+  const faces = out.filter((f) => f.face);
+  const rest = faces.filter((f) => f.t < faces[0]?.t + 1000).map((f) => f.face!.headPose.roll);
+  const level = rest.length ? quantile(rest, 0.5) : 0;
+  return level ? out.map((f) => (f.face ? { ...f, face: { ...f.face, headPose: { ...f.face.headPose, roll: f.face.headPose.roll - level } } } : f)) : out;
 }
 
 function aggregate(a: AggDef, ts: number[], xs: number[]): Agg | null {

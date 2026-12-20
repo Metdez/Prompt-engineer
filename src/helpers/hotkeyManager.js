@@ -102,8 +102,7 @@ function modeOf(hotkey) {
     : "toggle";
 }
 
-// Prompt Engine defaults: hold key first (getHoldFailure checks the first key), then the toggle.
-const PLATFORM_DEFAULT_HOTKEYS = { darwin: "RightOption,Alt+Space", win32: "RightAlt,Alt+Space" };
+const { PLATFORM_DEFAULT_HOTKEYS } = require("./defaultHotkeys"); // shared with the renderer
 
 function isIntlBackslashHotkey(hotkey) {
   return hotkey === "<" || (typeof hotkey === "string" && hotkey.endsWith("+<"));
