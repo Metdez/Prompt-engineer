@@ -615,7 +615,6 @@ export function initializeTranscriptionPreviewDefault() {
 initializeTranscriptionPreviewDefault();
 
 const BOOLEAN_SETTINGS = new Set([
-  "promptEngineEnabled",
   "useLocalWhisper",
   "meetingUseLocalWhisper",
   "uploadUseLocalWhisper",
@@ -1363,7 +1362,6 @@ export interface SettingsState
   showTranscriptionPreview: boolean;
   autoPasteEnabled: boolean;
   keepTranscriptionInClipboard: boolean;
-  promptEngineEnabled: boolean;
   noteFilesEnabled: boolean;
   noteFilesPath: string;
 
@@ -2266,7 +2264,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   showTranscriptionPreview: readBoolean("showTranscriptionPreview", false),
   autoPasteEnabled: readBoolean("autoPasteEnabled", true),
   keepTranscriptionInClipboard: readBoolean("keepTranscriptionInClipboard", false),
-  promptEngineEnabled: readBoolean("promptEngineEnabled", false),
   noteFilesEnabled: readBoolean("noteFilesEnabled", false),
   noteFilesPath: readString("noteFilesPath", ""),
   isSignedIn: readBoolean("isSignedIn", false),

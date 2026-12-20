@@ -1,194 +1,162 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
-import { createHost, type HostParts } from '../../../src/promptengine/host.ts';
-import type { FrameFeatures } from '../../../src/promptengine/contracts.ts';
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { createHost, type HostParts } from "../../../src/promptengine/host.ts";
+import type { ModeDecision, SignalTimeline } from "../../../src/promptengine/contracts.ts";
 
 // Upstream text that must reach paste unchanged when Prompt Engine is off or broken.
 const TRANSCRIPTS = [
-  '',
-  ' ',
-  '   leading and trailing   ',
-  'fix the login bug',
-  'line one\nline two\n',
-  '\n\n',
-  'tabs\tand\r\nCRLF',
-  'unicode: naïve café 日本語 🚀',
-  'numbers 3.14 and paths /usr/local/bin and https://example.com?a=1&b=2',
-  '<transcript>echo</transcript>',
-  'x'.repeat(20000),
+  "",
+  " ",
+  "   leading and trailing   ",
+  "fix the login bug",
+  "line one\nline two\n",
+  "\n\n",
+  "tabs\tand\r\nCRLF",
+  "unicode: naïve café 日本語 🚀",
+  "numbers 3.14 and paths /usr/local/bin and https://example.com?a=1&b=2",
+  "<transcript>echo</transcript>",
+  "x".repeat(20000),
 ];
 
-const boom = () => {
-  throw new Error('part failed');
+const boom = (): never => {
+  throw new Error("part failed");
 };
+
+const ON = () => ({ enabled: true });
+const SWARM: ModeDecision = { mode: "swarm", confidence: 1, evidence: [], sensitivity: 0.6 };
 
 const throwingParts: HostParts = {
-  isEnabled: () => true,
+  settings: ON,
   capture: { start: boom, stop: boom },
   decide: boom,
-  modeBlock: boom,
-  finalize: async () => boom(),
+  prompt: { modeBlock: boom, finalize: boom },
 };
 
-const frame = { t: 0, rms: 0.2, handMotion: 0.1 } as unknown as FrameFeatures;
-
-function exerciseAll(host: ReturnType<typeof createHost>) {
-  host.beginSession({ sessionId: 's1', language: 'en' });
-  host.setCameraState('running');
-  host.onFrame(frame);
-  host.endSession();
-  host.cancelSession();
-  host.endSession();
+async function assertPassthrough(host: ReturnType<typeof createHost>) {
+  host.begin({ source: "toggle" });
+  host.end();
+  host.end();
+  assert.equal(await host.modeBlock(), null);
+  for (const raw of TRANSCRIPTS) {
+    const cleaned = `${raw} (cleaned)`;
+    const a = await host.finalize({ rawTranscript: raw, llmText: cleaned });
+    assert.equal(a.text, cleaned);
+    assert.equal(a.via, "passthrough");
+    const b = await host.finalize({ rawTranscript: raw, llmText: null });
+    assert.equal(b.text, raw);
+  }
 }
 
-describe('host: pass-through when disabled', () => {
-  it('finalize returns the exact transcript for every case', async () => {
-    const host = createHost({ isEnabled: () => false });
-    for (const transcript of TRANSCRIPTS) {
-      const out = await host.finalize({ transcript, cleanupEnabled: true });
-      assert.equal(out.text, transcript);
-      assert.equal(out.kind, 'raw-transcript');
-    }
-  });
-
-  it('modeBlock is empty and the mode is null', () => {
-    const host = createHost({ isEnabled: () => false, decide: () => ({ mode: 'swarm', evidence: [], firedFromGesture: true }) });
-    exerciseAll(host);
-    assert.equal(host.currentMode(), null);
-    assert.equal(host.modeBlock('swarm'), '');
-  });
-
-  it('defaults to disabled with no parts given', async () => {
-    const host = createHost();
-    exerciseAll(host);
-    assert.equal(host.currentMode(), null);
-    assert.equal(host.modeBlock(host.currentMode()), '');
-    assert.equal((await host.finalize({ transcript: 'hello there', cleanupEnabled: false })).text, 'hello there');
-  });
-
-  it('a throwing isEnabled counts as disabled', async () => {
-    const host = createHost({ isEnabled: boom });
-    assert.equal((await host.finalize({ transcript: 'abc', cleanupEnabled: true })).text, 'abc');
-  });
+describe("host: pass-through when disabled", () => {
+  it("with no parts given (default, nothing stored)", () => assertPassthrough(createHost()));
+  it("with settings saying disabled, even if parts would act", () =>
+    assertPassthrough(
+      createHost({
+        settings: () => ({ enabled: false }),
+        decide: () => SWARM,
+        prompt: { modeBlock: () => "BLOCK", finalize: () => ({ text: "changed", via: "llm" }) },
+      })
+    ));
+  it("with a throwing settings reader", () => assertPassthrough(createHost({ settings: boom })));
 });
 
-describe('host: never throws when every part throws', () => {
-  it('session methods do not throw', () => {
-    const host = createHost(throwingParts);
-    assert.doesNotThrow(() => exerciseAll(host));
-    assert.equal(host.currentMode(), null);
-  });
+describe("host: never throws when every part throws", () => {
+  it("returns the upstream text for every transcript", () =>
+    assertPassthrough(createHost(throwingParts)));
 
-  it('finalize returns the exact transcript for every case', async () => {
-    const host = createHost({ ...throwingParts, decide: () => ({ mode: 'swarm', evidence: [], firedFromGesture: true }) });
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.endSession();
-    assert.equal(host.currentMode(), 'swarm');
-    assert.equal(host.modeBlock('swarm'), '');
-    for (const transcript of TRANSCRIPTS) {
-      const out = await host.finalize({ transcript, cleanupEnabled: true });
-      assert.equal(out.text, transcript);
-    }
-  });
-
-  it('a finalize part that returns junk falls back to the transcript', async () => {
+  it("a prompt layer that returns junk falls back to the upstream text", async () => {
     const host = createHost({
-      isEnabled: () => true,
-      decide: () => ({ mode: 'swarm', evidence: [], firedFromGesture: false }),
-      finalize: async () => ({ kind: 'rewritten', text: undefined }) as never,
+      settings: ON,
+      prompt: { modeBlock: () => 42 as never, finalize: () => ({}) as never },
     });
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.endSession();
-    assert.equal((await host.finalize({ transcript: 'keep me', cleanupEnabled: true })).text, 'keep me');
+    assert.equal(await host.modeBlock(), null);
+    assert.equal(
+      (await host.finalize({ rawTranscript: "raw", llmText: "keep me" })).text,
+      "keep me"
+    );
   });
 });
 
-describe('host: enabled wiring', () => {
-  it('opens capture on begin, closes it on end, decides on the collected frames', () => {
+describe("host: enabled wiring", () => {
+  it("starts capture once, stops it once, decides on its timeline with config from settings", () => {
     const calls: string[] = [];
-    let seen = -1;
+    const timeline: SignalTimeline = { camera: "live", durationMs: 1200, frames: [] };
+    let seen: unknown[] = [];
     const host = createHost({
-      isEnabled: () => true,
-      capture: { start: () => calls.push('start'), stop: () => calls.push('stop') },
-      decide: (timeline) => {
-        seen = timeline.frames.length;
-        return { mode: 'plan_first', evidence: [], firedFromGesture: true };
+      settings: () => ({ enabled: true, sensitivity: 0.3, disabled: ["grill_me"] }),
+      capture: { start: () => calls.push("start"), stop: () => (calls.push("stop"), timeline) },
+      decide: (t, config) => ((seen = [t, config]), SWARM),
+    });
+    host.begin({ source: "pushToTalk" });
+    host.begin({ source: "pushToTalk" });
+    host.end();
+    host.end();
+    assert.deepEqual(calls, ["start", "stop"]);
+    assert.equal(seen[0], timeline);
+    assert.deepEqual(seen[1], {
+      sensitivity: 0.3,
+      gestureMap: {
+        Victory: "swarm",
+        "gesture:l": "research_first",
+        "gesture:ok": "keep_going",
+        Thumb_Up: "keep_going",
+        Open_Palm: "plan_first",
+        "gesture:call_me": "grill_me",
+        Thumb_Down: "review_it",
+      },
+      disabled: ["grill_me"],
+      priority: ["research_first", "swarm", "keep_going"],
+    });
+  });
+
+  it("modeBlock and finalize go through the prompt layer with the decision and overrides", async () => {
+    const host = createHost({
+      settings: () => ({ enabled: true, snippets: { swarm: "custom" } }),
+      decide: () => SWARM,
+      prompt: {
+        modeBlock: (d, o) => `BLOCK ${d.mode} ${o.swarm}`,
+        finalize: ({ rawTranscript, llmText, decision }) => ({
+          text: `${llmText ?? rawTranscript} + ${decision.mode}`,
+          via: "snippet",
+        }),
       },
     });
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.onFrame(frame);
-    host.onFrame(frame);
-    host.endSession();
-    host.endSession();
-    assert.deepEqual(calls, ['start', 'stop']);
-    assert.equal(seen, 2);
-    assert.equal(host.currentMode(), 'plan_first');
+    host.begin({ source: "toggle" });
+    host.end();
+    assert.equal(await host.modeBlock(), "BLOCK swarm custom");
+    const out = await host.finalize({ rawTranscript: "raw", llmText: null });
+    assert.equal(out.text, "raw + swarm");
+    assert.equal(out.via, "snippet");
+    assert.equal(out.rawTranscript, "raw");
+    assert.equal(out.decision.mode, "swarm");
+    assert.equal(host.lastResult(), out);
   });
 
-  it('cancel closes capture and clears the mode', () => {
-    const calls: string[] = [];
-    const host = createHost({
-      isEnabled: () => true,
-      capture: { start: () => calls.push('start'), stop: () => calls.push('stop') },
-      decide: () => ({ mode: 'swarm', evidence: [], firedFromGesture: false }),
-    });
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.cancelSession();
-    host.endSession();
-    assert.deepEqual(calls, ['start', 'stop']);
-    assert.equal(host.currentMode(), null);
+  it("the next begin clears the decision and the last result", async () => {
+    let decision = SWARM;
+    const host = createHost({ settings: ON, decide: () => decision });
+    host.begin({ source: "toggle" });
+    host.end();
+    await host.finalize({ rawTranscript: "a", llmText: null });
+    assert.notEqual(host.lastResult(), null);
+    decision = { ...SWARM, mode: "none" };
+    host.begin({ source: "toggle" });
+    assert.equal(host.lastResult(), null);
+    assert.equal(
+      (await host.finalize({ rawTranscript: "b", llmText: null })).decision.mode,
+      "none"
+    );
   });
 
-  it('a new session clears the previous mode', () => {
-    let mode: string | null = 'swarm';
-    const host = createHost({ isEnabled: () => true, decide: () => ({ mode, evidence: [], firedFromGesture: false }) });
-    host.beginSession({ sessionId: 'a', language: 'en' });
-    host.endSession();
-    assert.equal(host.currentMode(), 'swarm');
-    mode = null;
-    host.beginSession({ sessionId: 'b', language: 'en' });
-    assert.equal(host.currentMode(), null);
-  });
-
-  it('modeBlock and finalize go through the prompt parts', async () => {
-    const host = createHost({
-      isEnabled: () => true,
-      decide: () => ({ mode: 'review_it', evidence: [], firedFromGesture: true }),
-      modeBlock: (mode) => `INSTRUCTION ${mode}`,
-      finalize: async ({ transcript, mode, cleanupEnabled }) => ({
-        kind: 'snippet-appended',
-        text: `${transcript} + ${mode} + ${cleanupEnabled}`,
-        snippet: 'S',
-      }),
-    });
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.endSession();
-    assert.equal(host.modeBlock(host.currentMode()), 'INSTRUCTION review_it');
-    assert.equal(host.modeBlock(null), '');
-    const out = await host.finalize({ transcript: 'go', cleanupEnabled: false });
-    assert.equal(out.text, 'go + review_it + false');
-  });
-
-  it('with no mode decided, finalize passes the transcript through', async () => {
-    const host = createHost({
-      isEnabled: () => true,
-      finalize: async () => ({ kind: 'rewritten', text: 'changed' }),
-    });
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.endSession();
-    assert.equal((await host.finalize({ transcript: 'same', cleanupEnabled: true })).text, 'same');
-  });
-
-  it('live updates reach subscribers until they unsubscribe; a throwing subscriber is contained', () => {
-    const host = createHost({ isEnabled: () => true });
-    const seen: boolean[] = [];
-    host.onLiveUpdate(boom);
-    const off = host.onLiveUpdate((s) => seen.push(s.recording));
-    host.beginSession({ sessionId: 's', language: 'en' });
-    host.endSession();
+  it("subscribers hear begin and end until they unsubscribe; a throwing subscriber is contained", () => {
+    const host = createHost({ settings: ON });
+    let count = 0;
+    host.subscribe(boom);
+    const off = host.subscribe(() => count++);
+    host.begin({ source: "toggle" });
+    host.end();
     off();
-    host.beginSession({ sessionId: 's', language: 'en' });
-    assert.deepEqual(seen, [true, false]);
+    host.begin({ source: "toggle" });
+    assert.equal(count, 2);
   });
 });

@@ -981,8 +981,10 @@ export const useAudioRecording = (toast, options = {}) => {
         }
         // PE-SEAM S1
         if (isRecording && !wasRecordingRef.current)
-          promptEngine.beginSession({ sessionId: "", language: "" });
-        if (!isRecording && wasRecordingRef.current) promptEngine.endSession();
+          promptEngine.begin({
+            source: getSettings().activationMode === "push" ? "pushToTalk" : "toggle",
+          });
+        if (!isRecording && wasRecordingRef.current) promptEngine.end();
         wasRecordingRef.current = isRecording;
         setIsRecording(isRecording);
         setIsProcessing(isProcessing);
@@ -1142,8 +1144,8 @@ export const useAudioRecording = (toast, options = {}) => {
           if (!result.selectionEdit?.sessionId && !result.assistantConversation)
             result.text = (
               await promptEngine.finalize({
-                transcript: result.text,
-                cleanupEnabled: !!getSettings().useCleanupModel,
+                rawTranscript: result.rawText ?? result.text,
+                llmText: result.text,
               })
             ).text;
 
@@ -1936,7 +1938,7 @@ export const useAudioRecording = (toast, options = {}) => {
       // cleanup() ends recording without a state report, so release these here.
       if (wasRecordingRef.current) {
         wasRecordingRef.current = false;
-        promptEngine.cancelSession(); // PE-SEAM S1
+        promptEngine.end(); // PE-SEAM S1
         window.electronAPI?.unregisterCancelHotkey?.();
       }
       endMediaPauseSession();

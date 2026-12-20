@@ -1,22 +1,17 @@
-import { describe, it, after } from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
-// S3 boundary: the cleanup system prompt is byte-identical to upstream's.
-describe('PE-SEAM S3: cleanup system prompt', () => {
-  const store = new Map<string, string>();
-  (globalThis as any).localStorage = {
-    getItem: (k: string) => store.get(k) ?? null,
-    setItem: (k: string, v: string) => store.set(k, v),
-  };
-  after(() => delete (globalThis as any).localStorage);
-
+// S2/S3 boundary: with no instruction the cleanup system prompt is byte-identical to upstream's.
+describe("PE-SEAM S3: cleanup system prompt", () => {
   // Upstream modules are not strict-clean, so keep them out of this project's typecheck.
   const upstream = (path: string): Promise<any> => import(path);
   const load = async () => {
-    const { BaseReasoningService } = await upstream('../../../src/services/BaseReasoningService.ts');
-    const { getCleanupSystemPrompt } = await upstream('../../../src/config/prompts.ts');
+    const { BaseReasoningService } = await upstream(
+      "../../../src/services/BaseReasoningService.ts"
+    );
+    const { getCleanupSystemPrompt } = await upstream("../../../src/config/prompts.ts");
     class Probe extends BaseReasoningService {
       prompt(config: object) {
         return (this as any).getSystemPrompt(null, config);
@@ -25,20 +20,28 @@ describe('PE-SEAM S3: cleanup system prompt', () => {
     return { probe: new Probe() as any, getCleanupSystemPrompt };
   };
 
-  for (const enabled of ['false', 'true']) {
-    it(`unchanged for every scope with promptEngineEnabled=${enabled} and no parts`, async () => {
-      store.set('promptEngineEnabled', enabled);
-      const { probe, getCleanupSystemPrompt } = await load();
-      for (const inferenceScope of ['dictationCleanup', undefined]) {
-        for (const language of ['en', 'fr']) {
-          const got = probe.prompt({ inferenceScope, language });
-          const upstream = getCleanupSystemPrompt(null, [], language, 'en', undefined, undefined, undefined, undefined);
-          assert.equal(got, upstream);
-          assert.ok(got.length > 0);
-        }
+  it("is unchanged for a missing, null or empty instruction", async () => {
+    const { probe, getCleanupSystemPrompt } = await load();
+    for (const language of ["en", "fr"]) {
+      const upstreamPrompt = getCleanupSystemPrompt(null, [], language, "en");
+      assert.ok(upstreamPrompt.length > 0);
+      for (const modeInstruction of [undefined, null, ""]) {
+        assert.equal(
+          probe.prompt({ inferenceScope: "dictationCleanup", language, modeInstruction }),
+          upstreamPrompt
+        );
       }
-    });
-  }
+    }
+  });
+
+  it("appends an instruction after a blank line", async () => {
+    const { probe, getCleanupSystemPrompt } = await load();
+    const upstreamPrompt = getCleanupSystemPrompt(null, [], "en", "en");
+    assert.equal(
+      probe.prompt({ language: "en", modeInstruction: "Plan first." }),
+      `${upstreamPrompt}\n\nPlan first.`
+    );
+  });
 });
 
 // Upstream code may import only the facade (and contract types) from src/promptengine.
@@ -49,22 +52,28 @@ export function badPromptEngineImports(source: string): string[] {
   return [...source.matchAll(PE_IMPORT)].map((m) => m[1]).filter((spec) => !ALLOWED.test(spec));
 }
 
-describe('upstream import boundary', () => {
-  it('the checker flags a deep import and allows host/contracts', () => {
+describe("upstream import boundary", () => {
+  it("the checker flags a deep import and allows host/contracts", () => {
     assert.deepEqual(
       badPromptEngineImports(
-        'import { a } from "../promptengine/host";\nimport type { K } from "../promptengine/contracts.ts";\nconst e = require("../promptengine/engine/index.ts");',
+        'import { a } from "../promptengine/host";\nimport type { K } from "../promptengine/contracts.ts";\nconst e = require("../promptengine/engine/index.ts");'
       ),
-      ['../promptengine/engine/index.ts'],
+      ["../promptengine/engine/index.ts"]
     );
   });
 
-  it('no upstream file imports a Prompt Engine internal', () => {
-    const files = execFileSync('git', ['ls-files', '*.js', '*.jsx', '*.ts', '*.tsx', '*.cjs', '*.mjs'], { encoding: 'utf8' })
-      .split('\n')
-      .filter((f) => f && !f.startsWith('src/promptengine/') && !f.startsWith('test/'));
+  it("no upstream file imports a Prompt Engine internal", () => {
+    const files = execFileSync(
+      "git",
+      ["ls-files", "*.js", "*.jsx", "*.ts", "*.tsx", "*.cjs", "*.mjs"],
+      { encoding: "utf8" }
+    )
+      .split("\n")
+      .filter((f) => f && !f.startsWith("src/promptengine/") && !f.startsWith("test/"));
     assert.ok(files.length > 100);
-    const offenders = files.flatMap((f) => badPromptEngineImports(readFileSync(f, 'utf8')).map((spec) => `${f}: ${spec}`));
+    const offenders = files.flatMap((f) =>
+      badPromptEngineImports(readFileSync(f, "utf8")).map((spec) => `${f}: ${spec}`)
+    );
     assert.deepEqual(offenders, []);
   });
 });

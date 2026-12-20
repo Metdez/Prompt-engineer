@@ -1,58 +1,66 @@
 // K4 facade: the ONLY Prompt Engine module upstream code imports.
-// Every method catches its own failures and falls back to the pass-through
-// value, so upstream dictation and paste behave exactly as before.
-import type {
-  CameraState,
-  FinalPrompt,
-  FrameFeatures,
-  LiveState,
-  ModeDecision,
-  PromptEngineHost,
-  SignalTimeline,
-} from './contracts.ts';
+// Every method catches its own failures and returns the pass-through value,
+// so upstream dictation, cleanup and paste behave exactly as before.
+import {
+  DEFAULT_GESTURE_MAP,
+  DEFAULT_PRIORITY,
+  type DecideMode,
+  type LiveState,
+  type ModeDecision,
+  type PESettings,
+  type PromptEngineHost,
+  type PromptLayer,
+  type PromptResult,
+  type SignalTimeline,
+} from "./contracts.ts";
 
 export interface HostParts {
-  isEnabled: () => boolean;
-  // Signal capture: opens the camera and meters on start, releases them on stop.
-  capture: { start: () => void; stop: () => void };
-  // Mode engine: one decision per recording, from the frames collected.
-  decide: (timeline: SignalTimeline) => ModeDecision;
-  // Prompt layer: hidden instruction for the cleanup prompt, and the text to paste.
-  modeBlock: (mode: string) => string;
-  finalize: (input: { transcript: string; mode: string; cleanupEnabled: boolean }) => Promise<FinalPrompt>;
+  /** Current K5 settings, or null when none are stored. */
+  settings: () => Partial<PESettings> | null;
+  /** Signal capture: opens camera and meters on start; stop releases them and returns the recording's timeline. */
+  capture: { start: (settings: Partial<PESettings>) => void; stop: () => SignalTimeline };
+  decide: DecideMode;
+  prompt: PromptLayer;
 }
 
-export type Host = PromptEngineHost & { currentMode(): string | null };
-
-const NO_MODE: ModeDecision = { mode: null, evidence: [], firedFromGesture: false };
+const NONE: ModeDecision = { mode: "none", confidence: 0, evidence: [], sensitivity: 0.6 };
+const EMPTY_TIMELINE: SignalTimeline = { camera: "off", durationMs: 0, frames: [] };
+const SETTINGS_KEY = "pe.settings.v1";
 
 const DEFAULT_PARTS: HostParts = {
-  isEnabled: () => false,
-  capture: { start() {}, stop() {} },
-  decide: () => NO_MODE,
-  modeBlock: () => '',
-  finalize: async ({ transcript }) => ({ kind: 'raw-transcript', text: transcript, reason: 'no-prompt-layer' }),
+  settings: () => JSON.parse(globalThis.localStorage?.getItem(SETTINGS_KEY) ?? "null"),
+  capture: { start() {}, stop: () => EMPTY_TIMELINE },
+  decide: () => NONE,
+  prompt: {
+    modeBlock: () => null,
+    finalize: ({ rawTranscript, llmText }) => ({
+      text: llmText ?? rawTranscript,
+      via: "passthrough",
+    }),
+  },
 };
 
 function skipped(step: string, error: unknown) {
-  console.warn(`Prompt Engine: ${step} skipped, upstream text kept`, (error as Error)?.message ?? error);
+  console.warn(
+    `Prompt Engine: ${step} skipped, upstream text kept:`,
+    (error as Error)?.message ?? error
+  );
 }
 
-export function createHost(given: Partial<HostParts> = {}): Host {
+export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
   const parts = { ...DEFAULT_PARTS, ...given };
   const listeners = new Set<(state: LiveState) => void>();
   let active = false;
-  let started = 0;
-  let frames: FrameFeatures[] = [];
-  let decision: ModeDecision | null = null;
-  let cameraState: CameraState = 'idle';
+  let decision = NONE;
+  let last: PromptResult | null = null;
 
-  const enabled = () => {
+  const settings = (): Partial<PESettings> | null => {
     try {
-      return parts.isEnabled() === true;
+      const s = parts.settings();
+      return s?.enabled === true ? s : null;
     } catch (error) {
-      skipped('isEnabled', error);
-      return false;
+      skipped("settings", error);
+      return null;
     }
   };
 
@@ -64,101 +72,88 @@ export function createHost(given: Partial<HostParts> = {}): Host {
     }
   };
 
+  // shortcut: reports camera off / "none" only; capture feeds live state when it lands.
   const emit = () => {
-    const last = frames[frames.length - 1];
-    // shortcut: no live leader yet (null); the UI phase adds one from the engine.
-    const state: LiveState = {
-      recording: active,
-      cameraState,
-      leading: null,
-      currentRms: last?.rms ?? 0,
-      currentMotion: last?.handMotion ?? 0,
-    };
-    for (const cb of listeners) guard('live update', () => cb(state));
-  };
-
-  const currentMode = () => (enabled() ? (decision?.mode ?? null) : null);
-
-  const stopCapture = () => {
-    active = false;
-    guard('capture stop', () => parts.capture.stop());
+    const state: LiveState = { camera: "off", armed: "none" };
+    for (const cb of listeners) guard("subscriber", () => cb(state));
   };
 
   return {
-    beginSession() {
-      decision = null;
-      if (active || !enabled()) return;
-      frames = [];
-      started = Date.now();
+    begin() {
+      last = null;
+      decision = NONE;
+      const s = settings();
+      if (active || !s) return;
       active = true;
-      guard('capture start', () => parts.capture.start());
+      guard("capture start", () => parts.capture.start(s));
       emit();
     },
 
-    endSession() {
+    end() {
       if (!active) return;
-      stopCapture();
-      guard('decide', () => {
-        decision = parts.decide({ frames, durationMs: Date.now() - started });
+      active = false;
+      let timeline = EMPTY_TIMELINE;
+      guard("capture stop", () => {
+        timeline = parts.capture.stop() ?? EMPTY_TIMELINE;
       });
-      frames = [];
+      const s = settings();
+      if (s) {
+        guard("decide", () => {
+          decision =
+            parts.decide(timeline, {
+              sensitivity: s.sensitivity ?? 0.6,
+              gestureMap: s.gestureMap ?? { ...DEFAULT_GESTURE_MAP },
+              disabled: s.disabled ?? [],
+              priority: [...DEFAULT_PRIORITY],
+            }) ?? NONE;
+        });
+      }
       emit();
     },
 
-    cancelSession() {
-      decision = null;
-      if (!active) return;
-      stopCapture();
-      frames = [];
-      emit();
-    },
-
-    setCameraState(state) {
-      cameraState = state;
-      emit();
-    },
-
-    onFrame(features) {
-      if (!active) return;
-      frames.push(features);
-      emit();
-    },
-
-    currentMode,
-
-    modeBlock(mode) {
-      if (!mode || !enabled()) return '';
+    async modeBlock() {
+      const s = settings();
+      if (!s) return null;
       try {
-        const block = parts.modeBlock(mode);
-        return typeof block === 'string' ? block : '';
+        const block = parts.prompt.modeBlock(decision, s.snippets ?? {});
+        return typeof block === "string" && block ? block : null;
       } catch (error) {
-        skipped('modeBlock', error);
-        return '';
+        skipped("modeBlock", error);
+        return null;
       }
     },
 
-    async finalize({ transcript, cleanupEnabled }) {
-      const mode = currentMode();
-      if (!mode) return { kind: 'raw-transcript', text: transcript, reason: 'no-mode' };
+    async finalize({ rawTranscript, llmText }) {
+      const result = (text: string, via: PromptResult["via"]): PromptResult =>
+        (last = { text, rawTranscript, decision, via, at: Date.now() });
+      const passthrough = () => result(llmText ?? rawTranscript, "passthrough");
+      const s = settings();
+      if (!s) return passthrough();
       try {
-        const final = await parts.finalize({ transcript, mode, cleanupEnabled });
-        if (typeof final?.text === 'string') return final;
-        throw new Error('finalize returned no text');
+        const final = parts.prompt.finalize({
+          rawTranscript,
+          llmText,
+          decision,
+          overrides: s.snippets ?? {},
+        });
+        if (typeof final?.text !== "string") throw new Error("prompt layer returned no text");
+        return result(final.text, final.via);
       } catch (error) {
-        skipped('finalize', error);
-        return { kind: 'raw-transcript', text: transcript, reason: 'error' };
+        skipped("finalize", error);
+        return passthrough();
       }
     },
 
-    onLiveUpdate(cb) {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
+    lastResult: () => last,
+
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
   };
 }
 
-// The app's instance. Reads the same localStorage key as settingsStore's
-// `promptEngineEnabled` (default false). Real parts are injected by later phases.
-export const promptEngine = createHost({
-  isEnabled: () => globalThis.localStorage?.getItem('promptEngineEnabled') === 'true',
-});
+// The app's instance; later phases inject the real capture, engine and prompt layer.
+export const promptEngine = createHost();

@@ -6,7 +6,6 @@ import { getLlmDictionaryWords } from "../utils/snippets";
 import type { InferenceScope } from "../config/inferenceScopes";
 import type { DictationToneStyle } from "../config/toneStyle";
 import type { ScreenContextImage } from "../types/electron";
-import { promptEngine } from "../promptengine/host";
 
 export interface ReasoningConfig {
   maxTokens?: number;
@@ -73,7 +72,7 @@ export abstract class BaseReasoningService {
   }
 
   protected getSystemPrompt(agentName: string | null, config: ReasoningConfig): string {
-    const prompt = getCleanupSystemPrompt(
+    return getCleanupSystemPrompt(
       agentName,
       this.getCustomDictionary(),
       config.language ?? this.getPreferredLanguage(),
@@ -84,12 +83,6 @@ export abstract class BaseReasoningService {
       config.cleanupEnglishVariant,
       config.modeInstruction
     );
-    // PE-SEAM S3
-    const block =
-      config.inferenceScope === "dictationCleanup"
-        ? promptEngine.modeBlock(promptEngine.currentMode())
-        : "";
-    return block ? `${prompt}\n\n${block}` : prompt;
   }
 
   protected calculateMaxTokens(
