@@ -17,10 +17,6 @@ function openLog() {
 
 openLog();
 
-const { computeFbank, FBANK_SAMPLE_RATE, FBANK_NUM_MELS } = require("./speakerFbank");
-
-const SPEAKER_MAX_SAMPLES = FBANK_SAMPLE_RATE * 8;
-
 const TEXT_EMBED_MAX_TOKENS = 256;
 const TEXT_EMBED_DIM = 384;
 
@@ -28,12 +24,10 @@ const intraOpNumThreads = Math.min(4, Math.max(2, Math.floor((os.cpus()?.length 
 
 let port = null;
 let ort = null;
-let speakerSession = null;
-let speakerInputName = null;
 let textSession = null;
 let textTokenizer = null;
-// One queue per session, keyed by method prefix ("text.", "speaker.").
-const sessionQueues = { text: Promise.resolve(), speaker: Promise.resolve() };
+// One queue per session, keyed by method prefix ("text.").
+const sessionQueues = { text: Promise.resolve() };
 
 function log(level, message, extra) {
   if (!logStream) return;
@@ -58,74 +52,6 @@ function loadOrt() {
 }
 
 const SESSION_OPTIONS = { intraOpNumThreads, executionMode: "sequential" };
-
-async function speakerLoad({ modelPath }) {
-  if (speakerSession) return { ok: true };
-  loadOrt();
-  speakerSession = await ort.InferenceSession.create(modelPath, SESSION_OPTIONS);
-  speakerInputName = speakerSession.inputNames[0];
-  log("info", "speaker session loaded", { modelPath });
-  return { ok: true };
-}
-
-function l2Normalize(vec) {
-  let sumSq = 0;
-  for (let i = 0; i < vec.length; i++) {
-    sumSq += vec[i] * vec[i];
-  }
-  const norm = Math.sqrt(sumSq);
-  if (!(norm > 0 && Number.isFinite(norm))) {
-    return null;
-  }
-  for (let i = 0; i < vec.length; i++) {
-    vec[i] /= norm;
-  }
-  return vec;
-}
-
-async function speakerExtract({ samplesBuffer }) {
-  if (!speakerSession) throw new Error("speaker session not loaded");
-
-  const allSamples = new Float32Array(samplesBuffer);
-  const samples =
-    allSamples.length > SPEAKER_MAX_SAMPLES
-      ? allSamples.subarray(allSamples.length - SPEAKER_MAX_SAMPLES)
-      : allSamples;
-
-  const fbank = computeFbank(samples);
-  if (!fbank) return { embeddingBuffer: null };
-
-  const inputTensor = new ort.Tensor("float32", fbank.features, [
-    1,
-    fbank.numFrames,
-    FBANK_NUM_MELS,
-  ]);
-  let results = null;
-  try {
-    results = await speakerSession.run({ [speakerInputName]: inputTensor });
-    const output = results[Object.keys(results)[0]];
-    const data = l2Normalize(new Float32Array(output.data));
-    return { embeddingBuffer: data ? data.buffer : null };
-  } finally {
-    inputTensor.dispose?.();
-    if (results) {
-      for (const tensor of Object.values(results)) {
-        tensor?.dispose?.();
-      }
-    }
-  }
-}
-
-// Unloads clear the session before releasing it, so a release that throws can't leave ping
-// reporting a loaded session and keep releaseIfIdle from ever exiting the worker.
-async function speakerUnload() {
-  const session = speakerSession;
-  speakerSession = null;
-  speakerInputName = null;
-  if (session) await session.release();
-  log("info", "speaker session unloaded");
-  return { ok: true };
-}
 
 function buildTextTokenizer(tokenizerData) {
   const tokenToId = new Map();
@@ -267,10 +193,7 @@ async function textUnload() {
 }
 
 const handlers = {
-  ping: () => ({ ok: true, sessions: { speaker: !!speakerSession, text: !!textSession } }),
-  "speaker.load": speakerLoad,
-  "speaker.extract": speakerExtract,
-  "speaker.unload": speakerUnload,
+  ping: () => ({ ok: true, sessions: { text: !!textSession } }),
   "text.load": textLoad,
   "text.embed": textEmbed,
   "text.unload": textUnload,

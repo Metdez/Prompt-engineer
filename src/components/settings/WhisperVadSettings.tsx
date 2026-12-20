@@ -29,11 +29,9 @@ function VADLabelWithInfo({ label, description }: { label: string; description: 
   );
 }
 
-export default function WhisperVadSettings({ context }: { context: "dictation" | "meeting" }) {
-  const visible = useSettingsStore((s) =>
-    context === "dictation"
-      ? s.transcriptionMode === "local" && s.localTranscriptionProvider === "whisper"
-      : s.meetingTranscriptionMode === "local" && s.meetingLocalTranscriptionProvider === "whisper"
+export default function WhisperVadSettings() {
+  const visible = useSettingsStore(
+    (s) => s.transcriptionMode === "local" && s.localTranscriptionProvider === "whisper"
   );
   return visible ? <WhisperVadControls /> : null;
 }
@@ -43,10 +41,6 @@ function WhisperVadControls() {
   const {
     dictationSileroEnabled,
     setDictationSileroEnabled,
-    noteRecordingSileroEnabled,
-    setNoteRecordingSileroEnabled,
-    meetingSileroEnabled,
-    setMeetingSileroEnabled,
     whisperVadThreshold,
     setWhisperVadThreshold,
     whisperVadMinSpeechDurationMs,
@@ -63,10 +57,6 @@ function WhisperVadControls() {
     useShallow((s) => ({
       dictationSileroEnabled: s.dictationSileroEnabled,
       setDictationSileroEnabled: s.setDictationSileroEnabled,
-      noteRecordingSileroEnabled: s.noteRecordingSileroEnabled,
-      setNoteRecordingSileroEnabled: s.setNoteRecordingSileroEnabled,
-      meetingSileroEnabled: s.meetingSileroEnabled,
-      setMeetingSileroEnabled: s.setMeetingSileroEnabled,
       whisperVadThreshold: s.whisperVadThreshold,
       setWhisperVadThreshold: s.setWhisperVadThreshold,
       whisperVadMinSpeechDurationMs: s.whisperVadMinSpeechDurationMs,
@@ -98,30 +88,6 @@ function WhisperVadControls() {
               ariaLabel={t("settingsPage.transcription.vad.toggles.dictation.title")}
               checked={dictationSileroEnabled}
               onChange={setDictationSileroEnabled}
-            />
-          </SettingsRow>
-        </SettingsPanelRow>
-        <SettingsPanelRow>
-          <SettingsRow
-            label={t("settingsPage.transcription.vad.toggles.noteRecording.title")}
-            description={t("settingsPage.transcription.vad.toggles.noteRecording.description")}
-          >
-            <Toggle
-              ariaLabel={t("settingsPage.transcription.vad.toggles.noteRecording.title")}
-              checked={noteRecordingSileroEnabled}
-              onChange={setNoteRecordingSileroEnabled}
-            />
-          </SettingsRow>
-        </SettingsPanelRow>
-        <SettingsPanelRow>
-          <SettingsRow
-            label={t("settingsPage.transcription.vad.toggles.meeting.title")}
-            description={t("settingsPage.transcription.vad.toggles.meeting.description")}
-          >
-            <Toggle
-              ariaLabel={t("settingsPage.transcription.vad.toggles.meeting.title")}
-              checked={meetingSileroEnabled}
-              onChange={setMeetingSileroEnabled}
             />
           </SettingsRow>
         </SettingsPanelRow>

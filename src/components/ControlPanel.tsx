@@ -18,7 +18,6 @@ import { useHotkey } from "../hooks/useHotkey";
 import { useToast } from "./ui/useToast";
 import { useUpdater } from "../hooks/useUpdater";
 import { updatePolicyMessageKey } from "../utils/updatePolicyMessage";
-import { recordingRecorderName } from "../utils/noteRecorder";
 import { useAuth } from "../hooks/useAuth";
 import { useJoinableWorkspaces } from "../hooks/useJoinableWorkspaces";
 import { workEmailDomain } from "../utils/personalEmailDomains";
@@ -68,8 +67,6 @@ import {
   hasEnabledAppRules,
   resolveDictationToneStyle,
 } from "../config/toneStyle";
-import { handleMeetingRecordingRequest } from "../helpers/meetingRecordingRequest";
-import { useMeetingNoteSession } from "../hooks/useMeetingNoteSession";
 import {
   isAgentAllowed,
   isAudioFeatureAllowed,
@@ -86,14 +83,11 @@ import {
   getManagedTranscriptionResolution,
 } from "../services/managedTranscription";
 import {
-  cancelPreparedTranscription,
   getActiveRecordingSessionId,
-  prepareTranscription,
   useIsMeetingMode,
   useIsNarrowWindow,
   useMeetingRecordingStore,
 } from "../stores/meetingRecordingStore";
-import { extractAttendeeKeytermNames } from "../utils/noteAttendees";
 import {
   captureInferenceOwner,
   DICTATION_INFERENCE_SCOPES,
@@ -106,29 +100,20 @@ import {
   DEFAULT_INTEGRATIONS_SECTION,
   type IntegrationsSection,
 } from "./integrations/integrationsSections";
-import {
-  navigateAndLoadMeetingNote,
-  navigateMeetingNotification,
-} from "./meetingNotificationNavigation";
-import MeetingRecordingMount from "./MeetingRecordingMount";
-import MeetingRecordingPill from "./notes/MeetingRecordingPill";
 import NewNoteMenu from "./notes/NewNoteMenu";
 import ProfileMenu from "./ProfileMenu";
 
 import { getCachedPlatform } from "../utils/platform";
 import { isAccessibilitySkipped } from "../utils/permissions";
-import { startRecordingForNote, useCreateNote } from "../hooks/useCreateNote";
+import { useCreateNote } from "../hooks/useCreateNote";
 import { useSignInCloudNudge } from "../hooks/useSignInCloudNudge";
 import {
   setActiveNoteId,
   setActiveFolderId,
   navigateToContainer,
   ensureNoteLoaded,
-  getActiveNoteIdValue,
-  getNoteFromStore,
   useActiveNoteId,
   initializeNotes,
-  subscribeMeetingNotificationFolders,
 } from "../stores/noteStore";
 import { fetchProviders as fetchStreamingProviders } from "../stores/streamingProvidersStore";
 import {
@@ -190,7 +175,6 @@ export default function ControlPanel({
   settingsNavigation: SettingsNavigationStore;
 }) {
   const { t } = useTranslation();
-  useEffect(subscribeMeetingNotificationFolders, []);
   const history = useTranscriptions();
   const [isLoading, setIsLoading] = useState(true);
   const openSettings = useStore(settingsNavigation, (state) => state.openSettings);
@@ -226,10 +210,6 @@ export default function ControlPanel({
     id: number;
     tab: WritingTab;
   } | null>(null);
-  const openCalendarIntegrations = useCallback(() => {
-    setIntegrationsSection("calendars");
-    setActiveView("integrations");
-  }, []);
   const navItems = useControlPanelNavItems();
   const {
     collapsed: sidebarCollapsed,
@@ -244,8 +224,6 @@ export default function ControlPanel({
   const activeNoteId = useActiveNoteId();
   const isSidePanelLayout =
     isMeetingMode || (isNarrowWindow && activeView === "personal-notes" && activeNoteId != null);
-  const recordingNoteId = useMeetingRecordingStore((s) => s.recordingNoteId);
-  const recordingFolderId = useMeetingRecordingStore((s) => s.recordingFolderId);
   const [meetingRecordingRequest, setMeetingRecordingRequest] = useState<{
     noteId: number;
     folderId: number | null;
@@ -531,129 +509,11 @@ export default function ControlPanel({
     }
   }, [authLoaded, isSignedIn]);
 
-  // A ref, not a per-run flag: StrictMode's remount must not cancel the first drain.
-  const meetingNavigationMounted = useRef(false);
   const closeOverlays = useCallback(() => {
     settingsNavigation.getState().setSettingsOpen(false);
     setShowSearch(false);
     setShowReferrals(false);
   }, [settingsNavigation]);
-  const meetingNoteSession = useMeetingNoteSession(activeView, activeNoteId);
-  const recordingIdentityRef = useRef({ user, t });
-  recordingIdentityRef.current = { user, t };
-  useEffect(() => {
-    meetingNavigationMounted.current = true;
-    const isCurrent = () => meetingNavigationMounted.current;
-    const drain = async () => {
-      const data = await window.electronAPI?.getPendingMeetingNoteNavigation?.();
-      if (!data) return;
-      if (data.navigationId) {
-        if (!isCurrent() || data.spaceId == null) {
-          await window.electronAPI.confirmMeetingNoteNavigation(data.navigationId, "cancel");
-          return;
-        }
-        closeOverlays();
-        setActiveView("personal-notes");
-        await navigateMeetingNotification(
-          { ...data, navigationId: data.navigationId, spaceId: data.spaceId },
-          isCurrent,
-          () => import("./notes/PersonalNotesView"),
-          (note) => {
-            const { user: recordingUser, t: translate } = recordingIdentityRef.current;
-            if (data.noteSessionId)
-              meetingNoteSession.current = { id: data.noteSessionId, noteId: note.id };
-            void handleMeetingRecordingRequest({
-              args: {
-                noteId: note.id,
-                noteTitle: note.title,
-                folderId: note.folder_id,
-                autoEndEligible: true,
-              },
-              canAutoStart: canAutoStartMeeting,
-              startRecording: (args) =>
-                startRecordingForNote(
-                  note,
-                  recordingRecorderName(note, recordingUser, translate),
-                  "prompt",
-                  args.canAutoStart,
-                  data.noteSessionId
-                ),
-              restoreFromMeetingMode: () => window.electronAPI?.restoreFromMeetingMode?.(),
-              onSuppressed: () =>
-                data.noteSessionId
-                  ? window.electronAPI?.meetingNoteOpenedWithoutRecording?.(data.noteSessionId)
-                  : undefined,
-              onHandled: () => {},
-            }).catch((error) =>
-              logger.warn(
-                "Failed to start notification recording",
-                { error: String(error) },
-                "meeting"
-              )
-            );
-          }
-        );
-        return;
-      }
-      if (!isCurrent()) {
-        // Main already gave this navigation away, so nothing else can end its session.
-        if (data.noteSessionId) void window.electronAPI?.meetingNoteClosed?.(data.noteSessionId);
-        return;
-      }
-      if (data.noteSessionId)
-        meetingNoteSession.current = { id: data.noteSessionId, noteId: data.noteId };
-      const prewarming = !useMeetingRecordingStore.getState().isRecording;
-      let prepareGen: number | null = null;
-      if (prewarming) {
-        const attendeeNames = extractAttendeeKeytermNames(
-          getNoteFromStore(data.noteId)?.participants ?? data.event?.attendees
-        );
-        prepareGen = prepareTranscription(attendeeNames)?.generation ?? null;
-      }
-      closeOverlays();
-      setActiveView("personal-notes");
-      await navigateAndLoadMeetingNote(data.noteId, data.spaceId, data.folderId);
-      if (
-        !isCurrent() ||
-        getActiveNoteIdValue() !== data.noteId ||
-        !getNoteFromStore(data.noteId) ||
-        (data.noteSessionId && meetingNoteSession.current?.id !== data.noteSessionId)
-      ) {
-        if (prewarming && isCurrent() && prepareGen !== null) {
-          cancelPreparedTranscription(prepareGen);
-        }
-        if (data.noteSessionId) void window.electronAPI?.meetingNoteClosed?.(data.noteSessionId);
-        return;
-      }
-      setMeetingRecordingRequest({
-        noteId: data.noteId,
-        folderId: data.folderId,
-        event: data.event,
-        startSource: data.startSource,
-        trigger: data.trigger,
-        noteSessionId: data.noteSessionId,
-      });
-      const recordingState = useMeetingRecordingStore.getState();
-      if (
-        data.trigger === "hotkey" &&
-        useSettingsStore.getState().meetingHotkeyLayoutMode === "side-panel" &&
-        !(recordingState.isRecording && recordingState.recordingNoteId !== data.noteId)
-      ) {
-        window.electronAPI?.snapToMeetingMode?.();
-      }
-    };
-    const safeDrain = () => {
-      void drain().catch((error) =>
-        logger.warn("Failed to open meeting note", { error: String(error) }, "meeting")
-      );
-    };
-    safeDrain();
-    const cleanup = window.electronAPI?.onMeetingNoteNavigationPending?.(safeDrain);
-    return () => {
-      meetingNavigationMounted.current = false;
-      cleanup?.();
-    };
-  }, [canAutoStartMeeting, closeOverlays, meetingNoteSession]);
 
   useEffect(() => {
     const drain = async () => {
@@ -1363,16 +1223,6 @@ export default function ControlPanel({
 
   return (
     <div className="h-screen bg-surface-secondary flex flex-col">
-      <MeetingRecordingMount />
-      <MeetingRecordingPill
-        activeView={activeView}
-        activeNoteId={activeNoteId}
-        onReturnToNote={() => {
-          setActiveView("personal-notes");
-          setActiveFolderId(recordingFolderId);
-          setActiveNoteId(recordingNoteId);
-        }}
-      />
       <ConfirmDialog
         open={confirmDialog.open}
         onOpenChange={hideConfirmDialog}
@@ -1633,7 +1483,6 @@ export default function ControlPanel({
                   onToggleDiscarded={toggleShowDiscarded}
                   userName={user?.name}
                   onOpenSettings={openSettings}
-                  onOpenIntegrations={openCalendarIntegrations}
                 />
               )}
               {activeView === "insights" && (

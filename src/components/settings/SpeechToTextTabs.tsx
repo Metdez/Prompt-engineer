@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { useTranslation } from "react-i18next";
-import { FileAudio, Mic, Upload } from "../icons";
+import { Mic, Upload } from "../icons";
 import { ProviderTabs } from "../ui/ProviderTabs";
 import { SectionHeader } from "../ui/SettingsSection";
 import type { SettingsNavigationStore, SpeechTab } from "../../stores/settingsNavigationStore";
@@ -11,12 +11,10 @@ import { LocalOffInstalledModels } from "./LocalOffInstalledModels";
 export default function SpeechToTextTabs({
   navigation,
   dictation,
-  noteRecording,
   upload,
 }: {
   navigation: SettingsNavigationStore;
   dictation: ReactNode;
-  noteRecording: ReactNode;
   upload: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -29,7 +27,6 @@ export default function SpeechToTextTabs({
   const subTabs = useMemo(
     () => [
       { id: "dictation", name: t("settingsPage.speechToText.tabs.dictation") },
-      { id: "noteRecording", name: t("settingsPage.speechToText.tabs.noteRecording") },
       { id: "upload", name: t("settingsPage.speechToText.tabs.upload") },
     ],
     [t]
@@ -46,20 +43,11 @@ export default function SpeechToTextTabs({
         selectedId={tab}
         onSelect={setTab}
         renderIcon={(id) =>
-          id === "dictation" ? (
-            <Mic className="w-3.5 h-3.5" />
-          ) : id === "upload" ? (
-            <Upload className="w-3.5 h-3.5" />
-          ) : (
-            <FileAudio className="w-3.5 h-3.5" />
-          )
+          id === "dictation" ? <Mic className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />
         }
       />
       {(tab === "dictation" || visitedTabs.has("dictation")) && (
         <TabPanel active={tab === "dictation"}>{dictation}</TabPanel>
-      )}
-      {(tab === "noteRecording" || visitedTabs.has("noteRecording")) && (
-        <TabPanel active={tab === "noteRecording"}>{noteRecording}</TabPanel>
       )}
       {(tab === "upload" || visitedTabs.has("upload")) && (
         <TabPanel active={tab === "upload"}>{upload}</TabPanel>

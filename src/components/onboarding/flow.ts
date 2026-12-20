@@ -28,6 +28,8 @@ export type OnboardingStepId =
   | "dictation-demo"
   | "assistant-hotkey"
   | "assistant-demo"
+  /** No longer routed — the meeting recorder and its calendar connections are
+      gone. Kept so a session saved on it still parses and reconciles onto its neighbour. */
   | "notes"
   | "setup-choice"
   | "byok-dictation"
@@ -106,9 +108,7 @@ export interface OnboardingRouteContext {
   skipSetupChoice?: boolean;
 }
 
-// Dictation first, then Notes (the meeting recorder and its calendar
-// connections), then the assistant: the assistant demo suggests meeting times
-// from whatever calendar the Notes step connected.
+// Dictation first, then the assistant.
 const ACCOUNT_ROUTE: OnboardingStepId[] = [
   "auth",
   "permissions",
@@ -117,7 +117,6 @@ const ACCOUNT_ROUTE: OnboardingStepId[] = [
   "dictation-hotkey",
   "camera", // PE-SEAM UI5
   "dictation-demo",
-  "notes",
 ];
 
 const SETUP_ROUTES: Record<Exclude<OnboardingSetupMode, null | "cloud">, OnboardingStepId[]> = {
@@ -294,24 +293,6 @@ export function canLeaveRequiredModels({
   refused: string[];
 }): boolean {
   return !loading && missing.every((modelId) => refused.includes(modelId));
-}
-
-/**
- * The Notes step's forward action. Calendar connections are optional, so the step
- * offers Skip until one connects and Continue afterwards. "loading" is its own
- * state rather than an absence: while the setup decision is pending there is
- * nothing to commit yet, but the step still has to show a disabled Continue —
- * dropping the action entirely leaves the footer with only Back and no explanation.
- */
-export function getNotesFooterAction({
-  setupDecisionPending,
-  hasConnectedCalendar,
-}: {
-  setupDecisionPending: boolean;
-  hasConnectedCalendar: boolean;
-}): "skip" | "continue" | "loading" {
-  if (setupDecisionPending) return "loading";
-  return hasConnectedCalendar ? "continue" : "skip";
 }
 
 /**

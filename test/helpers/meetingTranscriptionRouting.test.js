@@ -1,21 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 
 const load = () => import("../../src/helpers/meetingTranscriptionRouting.js");
 const modelRegistryData = require("../../src/models/modelRegistryData.json");
 const { transcriptionModelsForContext } = require("../../src/models/appTranscriptionProviders.js");
-
-// Sentinels this module throws, paired with the MEETING_ERROR_KEYS translation
-// key that MeetingRecordingMount looks up. A healed legacy profile can reach
-// any of them, so an untranslated one would show a bare sentinel in the toast.
-const SENTINEL_KEYS = {
-  missingSelfHostedUrl: "notes.actions.errors.noEndpoint",
-  invalidSelfHostedUrl: "hooks.audioRecording.errorDescriptions.customEndpointInvalid",
-  unsupportedProvider: "notes.meeting.unsupportedProvider",
-  noProviderSelected: "notes.meeting.noProviderSelected",
-};
 
 const byokProviders = [
   {
@@ -249,8 +237,7 @@ test("Corti keeps the meeting-specific connection settings", async () => {
 test("unknown and custom providers fail closed", async () => {
   const { resolveMeetingTranscriptionOptions } = await load();
 
-  // Sentinels, translated at display time by MeetingRecordingMount. The named
-  // provider rides after the colon so the toast can say which one failed.
+  // The named provider rides after the colon so the caller can say which one failed.
   for (const [selectedProvider, message] of [
     ["custom", "unsupportedProvider:custom"],
     ["groq", "unsupportedProvider:groq"],
@@ -267,31 +254,6 @@ test("unknown and custom providers fail closed", async () => {
       `provider ${JSON.stringify(selectedProvider)}`
     );
   }
-});
-
-test("every thrown sentinel is translated and rendered by the mount", () => {
-  const translation = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../../src/locales/en/translation.json"), "utf8")
-  );
-  const mount = fs.readFileSync(
-    path.join(__dirname, "../../src/components/MeetingRecordingMount.tsx"),
-    "utf8"
-  );
-
-  const readKey = (obj, dotted) => dotted.split(".").reduce((cur, part) => cur?.[part], obj);
-
-  for (const [sentinel, key] of Object.entries(SENTINEL_KEYS)) {
-    assert.equal(
-      typeof readKey(translation, key),
-      "string",
-      `${key} missing from en/translation.json`
-    );
-    assert.ok(mount.includes(`${sentinel}: "${key}"`), `MEETING_ERROR_KEYS is missing ${sentinel}`);
-  }
-
-  // The provider sentinel carries its argument after a colon, so its copy has to
-  // have somewhere to put it.
-  assert.match(translation.notes.meeting.unsupportedProvider, /\{\{provider\}\}/);
 });
 
 test("gpt-live-transcribe routes Note Recording through BYOK OpenAI Realtime", async () => {

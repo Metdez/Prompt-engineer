@@ -27,7 +27,6 @@ async function createOnboardingRenderer(t, platform = "linux") {
       "onboarding-bg-dark.svg": `export default "background-dark.svg";`,
       "onboarding-permission-microphone.webp": `export default "microphone.webp";`,
       "onboarding-permission-accessibility.webp": `export default "accessibility.webp";`,
-      "onboarding-permission-system-audio.webp": `export default "system-audio.webp";`,
       "/utils/platform": `
         export function getPlatform() { return "${platform}"; }
         export function getCachedPlatform() { return "${platform}"; }
