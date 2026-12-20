@@ -1,0 +1,405 @@
+import Carbon
+import Cocoa
+import Foundation
+import Darwin
+
+let TIMEOUT_SECONDS: Double = 30.0
+let MAX_OUTPUT_BYTES = 10240
+let MAX_BASE64_SOURCE_CHARS = 7000
+
+var monitoredElement: AXUIElement?
+var observer: AXObserver?
+var monitoredPid: pid_t = 0
+
+func writeOutput(_ message: String) {
+    FileHandle.standardOutput.write((message + "\n").data(using: .utf8)!)
+    fflush(stdout)
+}
+
+func writeError(_ message: String) {
+    FileHandle.standardError.write((message + "\n").data(using: .utf8)!)
+}
+
+func writeTextOutput(_ prefix: String, _ value: String) {
+    let truncated = String(value.prefix(MAX_OUTPUT_BYTES))
+    if truncated.contains("\n") || truncated.contains("\r") {
+        let capped = String(truncated.prefix(MAX_BASE64_SOURCE_CHARS))
+        let encoded = Data(capped.utf8).base64EncodedString()
+        writeOutput("\(prefix)_B64:\(encoded)")
+        return
+    }
+
+    writeOutput("\(prefix):\(truncated)")
+}
+
+func elementRole(_ element: AXUIElement) -> String? {
+    var roleValue: AnyObject?
+    guard AXUIElementCopyAttributeValue(
+        element,
+        kAXRoleAttribute as CFString,
+        &roleValue
+    ) == .success else { return nil }
+    return roleValue as? String
+}
+
+func isEditableTextElement(_ element: AXUIElement) -> Bool {
+    // A live selection means an editable verdict would let generated text
+    // paste over the user's highlighted text (--editable-target mode probes
+    // an element whose selection state the caller could not read itself).
+    var selectedTextValue: AnyObject?
+    if AXUIElementCopyAttributeValue(
+        element,
+        kAXSelectedTextAttribute as CFString,
+        &selectedTextValue
+    ) == .success, let selectedText = selectedTextValue as? String, !selectedText.isEmpty {
+        return false
+    }
+
+    var enabledValue: AnyObject?
+    if AXUIElementCopyAttributeValue(
+        element,
+        kAXEnabledAttribute as CFString,
+        &enabledValue
+    ) == .success, let enabled = enabledValue as? Bool, !enabled {
+        return false
+    }
+
+    var subroleValue: AnyObject?
+    if AXUIElementCopyAttributeValue(
+        element,
+        kAXSubroleAttribute as CFString,
+        &subroleValue
+    ) == .success, subroleValue as? String == "AXSecureTextField" {
+        return false
+    }
+
+    guard let role = elementRole(element),
+          ["AXTextField", "AXTextArea", "AXComboBox"].contains(role)
+    else {
+        return false
+    }
+
+    var settable = DarwinBoolean(false)
+    if AXUIElementIsAttributeSettable(
+        element,
+        kAXValueAttribute as CFString,
+        &settable
+    ) == .success, settable.boolValue {
+        return true
+    }
+
+    settable = DarwinBoolean(false)
+    return AXUIElementIsAttributeSettable(
+        element,
+        kAXSelectedTextAttribute as CFString,
+        &settable
+    ) == .success && settable.boolValue
+}
+
+func readCurrentValue() -> String? {
+    guard let element = monitoredElement else { return nil }
+    var value: AnyObject?
+    let result = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &value)
+    guard result == .success, let str = value as? String else { return nil }
+    return str
+}
+
+func observerCallback(
+    _ observer: AXObserver,
+    _ element: AXUIElement,
+    _ notification: CFString,
+    _ refcon: UnsafeMutableRawPointer?
+) {
+    if let value = readCurrentValue() {
+        writeTextOutput("CHANGED", value)
+    }
+}
+
+// Usage: macos-text-monitor <pid>
+//        macos-text-monitor --selected-text <pid>
+//        macos-text-monitor --editable-target <pid>
+//        macos-text-monitor --window-bounds <pid>
+//        macos-text-monitor --app-context <pid>
+let selectionReadMode = CommandLine.arguments.count >= 3 &&
+    CommandLine.arguments[1] == "--selected-text"
+let editableTargetMode = CommandLine.arguments.count >= 3 &&
+    CommandLine.arguments[1] == "--editable-target"
+let windowBoundsMode = CommandLine.arguments.count >= 3 &&
+    CommandLine.arguments[1] == "--window-bounds"
+let appContextMode = CommandLine.arguments.count >= 3 &&
+    CommandLine.arguments[1] == "--app-context"
+let pidArgumentIndex =
+    selectionReadMode || editableTargetMode || windowBoundsMode || appContextMode ? 2 : 1
+
+guard CommandLine.arguments.count > pidArgumentIndex,
+      let targetPid = Int32(CommandLine.arguments[pidArgumentIndex]),
+      targetPid > 0 else {
+    writeError(
+        "Usage: macos-text-monitor [--selected-text|--editable-target|--window-bounds|--app-context] <pid>"
+    )
+    writeOutput("NO_ELEMENT")
+    exit(1)
+}
+
+monitoredPid = targetPid
+
+// Reports the target's frontmost window rect so the caller can tell which
+// display the user is working on. Asks the window server rather than
+// accessibility on purpose: AXFocusedWindow is unavailable in exactly the apps
+// whose accessibility tree stays dormant (Chromium), and window bounds need no
+// Screen Recording permission — only window *titles* do.
+if windowBoundsMode {
+    let minimumContentWindowSide = 120.0
+    let minimumVisibleAlpha = 0.01
+    let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+    let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
+    // CGWindowListCopyWindowInfo is front-to-back; pick the frontmost visible
+    // content window (>= 120pt) and skip invisible helper or toolbar strips.
+    var frontmostContent: (x: Int, y: Int, width: Int, height: Int)?
+    var fallbackLargest: (x: Int, y: Int, width: Int, height: Int, area: Double)?
+    for window in windows {
+        guard let ownerPid = window[kCGWindowOwnerPID as String] as? pid_t, ownerPid == targetPid,
+              let layer = window[kCGWindowLayer as String] as? Int, layer == 0,
+              let bounds = window[kCGWindowBounds as String] as? [String: Any],
+              let x = bounds["X"] as? Double, let y = bounds["Y"] as? Double,
+              let width = bounds["Width"] as? Double, let height = bounds["Height"] as? Double,
+              x.isFinite, y.isFinite, width.isFinite, height.isFinite, width >= 1, height >= 1
+        else { continue }
+        let alpha = window[kCGWindowAlpha as String] as? Double ?? 1.0
+        guard alpha > minimumVisibleAlpha else { continue }
+
+        let candidate = (Int(x), Int(y), Int(width), Int(height))
+        if width >= minimumContentWindowSide && height >= minimumContentWindowSide {
+            frontmostContent = candidate
+            break
+        }
+        let area = width * height
+        if area > (fallbackLargest?.area ?? 0) {
+            fallbackLargest = (candidate.0, candidate.1, candidate.2, candidate.3, area)
+        }
+    }
+
+    guard let window = frontmostContent ?? fallbackLargest.map({ ($0.x, $0.y, $0.width, $0.height) }) else {
+        writeOutput("NO_WINDOW")
+        exit(1)
+    }
+    writeOutput("BOUNDS:\(window.x),\(window.y),\(window.width),\(window.height)")
+    exit(0)
+}
+
+// Names the target app and the page a browser shows, so dictation cleanup can
+// match the tone to where the text goes. The window title comes from
+// accessibility, which needs no Screen Recording permission (only window
+// server titles do). The page URL comes from the window, which Chromium names
+// even while its tree is dormant, else from the focused element's web area.
+// Only the URL's host is printed. Anything unreadable is left out.
+if appContextMode {
+    let runningApp = NSRunningApplication(processIdentifier: targetPid)
+    if let name = runningApp?.localizedName { writeTextOutput("APP_NAME", name) }
+    if let bundleId = runningApp?.bundleIdentifier { writeTextOutput("BUNDLE_ID", bundleId) }
+
+    // Set on the system-wide element, the timeout covers every element read
+    // below, so a busy app can't hold the dictation for the 6 s default.
+    AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
+    let app = AXUIElementCreateApplication(targetPid)
+    func attribute(_ element: AXUIElement, _ name: String) -> AnyObject? {
+        var value: AnyObject?
+        return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success
+            ? value : nil
+    }
+
+    let window = attribute(app, kAXFocusedWindowAttribute).map { $0 as! AXUIElement }
+    if let title = window.flatMap({ attribute($0, kAXTitleAttribute) }) as? String,
+       !title.isEmpty {
+        writeTextOutput("WINDOW_TITLE", title)
+    }
+
+    // Document apps put a file URL here.
+    if let document = window.flatMap({ attribute($0, kAXDocumentAttribute) }) as? String,
+       let url = URL(string: document), url.scheme == "http" || url.scheme == "https",
+       let host = url.host {
+        writeOutput("URL_HOST:\(host)")
+        exit(0)
+    }
+
+    // The first read after Safari opens gets no answer but wakes it. Other apps
+    // may never answer, and waiting on them would hold up the dictation.
+    var focused = attribute(app, kAXFocusedUIElementAttribute)
+    if runningApp?.bundleIdentifier?.hasPrefix("com.apple.Safari") == true {
+        for _ in 0..<5 where focused == nil {
+            usleep(30_000)
+            focused = attribute(app, kAXFocusedUIElementAttribute)
+        }
+    }
+
+    var element = focused.map { $0 as! AXUIElement }
+    for _ in 0..<40 {
+        guard let current = element else { break }
+        if elementRole(current) == "AXWebArea" {
+            if let host = (attribute(current, "AXURL") as? URL)?.host {
+                writeOutput("URL_HOST:\(host)")
+            }
+            break
+        }
+        element = attribute(current, kAXParentAttribute).map { $0 as! AXUIElement }
+    }
+    exit(0)
+}
+
+// Read original text from stdin (monitoring mode only). Selection reads are
+// spawned via execFile, which keeps stdin open without writing — blocking on
+// readLine there would hang until the caller's timeout kills the process.
+var originalText = ""
+if !selectionReadMode && !editableTargetMode, let line = readLine(strippingNewline: true) {
+    originalText = line
+}
+
+// Target the specific application by PID (passed from the Electron host
+// which captures it BEFORE the overlay steals focus).
+let appElement = AXUIElementCreateApplication(monitoredPid)
+let maxRetries = 5
+var focusedElement: AXUIElement? = nil
+
+for attempt in 1...maxRetries {
+    var elementValue: AnyObject?
+    let elementResult = AXUIElementCopyAttributeValue(
+        appElement,
+        kAXFocusedUIElementAttribute as CFString,
+        &elementValue
+    )
+
+    if elementResult == .success, let element = elementValue {
+        focusedElement = (element as! AXUIElement)
+        if attempt > 1 {
+            writeError("Got focused element on attempt \(attempt)")
+        }
+        break
+    } else {
+        writeError("Attempt \(attempt)/\(maxRetries): Cannot get focused element for PID \(monitoredPid) (error: \(elementResult.rawValue))")
+    }
+
+    if attempt < maxRetries {
+        Thread.sleep(forTimeInterval: 0.3)
+    }
+}
+
+// The editable probe answers in three states: UNKNOWN is the dormant-tree
+// signature (Chromium-family apps never resolve a focused element, or resolve
+// only the bare window), telling the caller accessibility cannot see the field
+// — distinct from a resolved non-text element, a confirmed NOT_EDITABLE.
+if editableTargetMode {
+    // Secure input is a session-global flag set while a password field holds
+    // keyboard focus, covering the fields a dormant tree hides from the
+    // AXSecureTextField subrole check.
+    if IsSecureEventInputEnabled() {
+        writeOutput("NOT_EDITABLE")
+        exit(0)
+    }
+    guard let element = focusedElement else {
+        writeOutput("UNKNOWN")
+        exit(0)
+    }
+    if isEditableTextElement(element) {
+        writeOutput("EDITABLE")
+    } else {
+        writeOutput(elementRole(element) == "AXWindow" ? "UNKNOWN" : "NOT_EDITABLE")
+    }
+    exit(0)
+}
+
+guard let resolvedElement = focusedElement else {
+    writeOutput("NO_ELEMENT")
+    exit(1)
+}
+
+// Selection capture is a short-lived, read-only mode used before an AI edit.
+// It deliberately uses the same AX client as the monitor so a packaged app's
+// trusted native helper does not need to rely on System Events automation.
+if selectionReadMode {
+    var selectionValue: AnyObject?
+    let selectionResult = AXUIElementCopyAttributeValue(
+        resolvedElement,
+        kAXSelectedTextAttribute as CFString,
+        &selectionValue
+    )
+
+    if selectionResult == .success, let selection = selectionValue as? String {
+        if selection.isEmpty {
+            writeOutput(isEditableTextElement(resolvedElement) ? "EDITABLE_NONE:" : "NONE:")
+        } else {
+            writeTextOutput("SELECTED", selection)
+        }
+        exit(0)
+    }
+
+    if selectionResult == .noValue || selectionResult == .attributeUnsupported {
+        // A dormant Chromium tree reports the window itself as the focused
+        // element; its unsupported AXSelectedText is not evidence of an empty
+        // selection, so surface it as UNKNOWN and let the synthetic-copy path
+        // read the real selection state.
+        writeOutput(elementRole(resolvedElement) == "AXWindow" ? "UNKNOWN:" : "NONE:")
+        exit(0)
+    }
+
+    writeError("Cannot read selected text for PID \(monitoredPid) (error: \(selectionResult.rawValue))")
+    writeOutput("UNAVAILABLE:")
+    exit(1)
+}
+
+monitoredElement = resolvedElement
+writeError("Monitoring element in PID \(monitoredPid)")
+
+// Read initial value
+guard let initialValue = readCurrentValue() else {
+    writeError("Focused element has no text value")
+    writeOutput("NO_VALUE")
+    exit(0)
+}
+
+writeTextOutput("INITIAL_VALUE", initialValue)
+
+// Create AXObserver for the target application's PID
+var createdObserver: AXObserver?
+let observerResult = AXObserverCreate(monitoredPid, observerCallback, &createdObserver)
+
+guard observerResult == .success, let obs = createdObserver else {
+    writeError("Failed to create AXObserver (error: \(observerResult.rawValue))")
+    exit(1)
+}
+
+observer = obs
+
+// Watch for value changes
+let addResult = AXObserverAddNotification(
+    obs,
+    monitoredElement!,
+    kAXValueChangedNotification as CFString,
+    nil
+)
+
+if addResult != .success {
+    writeError("Failed to add notification (error: \(addResult.rawValue))")
+    exit(1)
+}
+
+// Add observer to run loop
+CFRunLoopAddSource(
+    CFRunLoopGetCurrent(),
+    AXObserverGetRunLoopSource(obs),
+    .commonModes
+)
+
+// Schedule auto-exit after timeout
+DispatchQueue.main.asyncAfter(deadline: .now() + TIMEOUT_SECONDS) {
+    CFRunLoopStop(CFRunLoopGetCurrent())
+}
+
+// Handle SIGTERM for clean exit
+let signalSource = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+signal(SIGTERM, SIG_IGN)
+signalSource.setEventHandler {
+    CFRunLoopStop(CFRunLoopGetCurrent())
+}
+signalSource.resume()
+
+CFRunLoopRun()

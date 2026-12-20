@@ -1,0 +1,9 @@
+Prompt Engine
+Copyright (c) 2026 Prompt Engine contributors
+
+This product is a fork of OpenWhispr (https://github.com/OpenWhispr/openwhispr),
+imported at commit 34ff0ff1f924b51e448237483fc3c46e6e3b1b23 (version 1.12.7).
+OpenWhispr is licensed under the MIT License; see LICENSE for the full text and
+the original copyright notice, which is retained.
+
+The upstream README and CLAUDE.md are kept unchanged in docs/upstream/.
