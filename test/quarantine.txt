@@ -1,3 +1,11 @@
 # Upstream tests the Gate workflow removes before `npm test` on Linux CI.
 # One path per line, each with a `# reason`. Keep this list as short as possible;
-# a test belongs here only if it fails on the Linux runner for environmental reasons.
+# a test belongs here only if it fails on the Linux runner for environmental reasons,
+# or covers only a cloud feature a strip ticket is deleting.
+test/helpers/hostedSttDictationIpc.test.js # cloud feature, removed by strip-cloud/strip-meetings
+test/helpers/hostedSttManagedOrigins.test.js # cloud feature, removed by strip-cloud/strip-meetings
+test/helpers/hostedSttPipeline.test.js # cloud feature, removed by strip-cloud/strip-meetings
+test/helpers/hostedSttSession.test.js # cloud feature, removed by strip-cloud/strip-meetings
+test/helpers/apiKeyUpdatesIpc.test.js # cloud feature, removed by strip-cloud/strip-meetings
+test/helpers/accountScopeIpc.test.js # cloud feature, removed by strip-cloud/strip-meetings
+test/helpers/effectivePolicyManager.test.js # cloud feature, removed by strip-cloud/strip-meetings

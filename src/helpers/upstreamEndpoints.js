@@ -15,7 +15,6 @@ export const WEB_ORIGIN = upstream("https://openwhispr.com");
 export const WWW_ORIGIN = upstream("https://www.openwhispr.com");
 export const DOCS_ORIGIN = upstream("https://docs.openwhispr.com");
 export const MCP_ORIGIN = upstream("https://mcp.openwhispr.com");
-export const NOTES_ORIGIN = upstream("https://notes.openwhispr.com");
 export const HOSTED_STT_ORIGINS = [
   "https://orukeet.gizmovoice.ai",
   "https://orukeet.openwhispr.com",
