@@ -752,12 +752,14 @@ function migrateProviderSettings() {
   if (localStorage.getItem("_providerSettingsMigrated") === "1") return;
 
   const cloudMode = localStorage.getItem("cloudTranscriptionMode");
-  // A fresh install has no stored value and takes the local default.
-  const useLocal = (localStorage.getItem("useLocalWhisper") ?? "true") === "true";
+  const useLocal = localStorage.getItem("useLocalWhisper") === "true";
   const provider = localStorage.getItem("cloudTranscriptionProvider");
 
-  const transcriptionMode = deriveTranscriptionMode(useLocal, cloudMode, provider);
-  localStorage.setItem("transcriptionMode", transcriptionMode);
+  // A fresh install has nothing to migrate; it keeps the store's local defaults.
+  if (cloudMode !== null || localStorage.getItem("useLocalWhisper") !== null || provider !== null) {
+    const transcriptionMode = deriveTranscriptionMode(useLocal, cloudMode, provider);
+    localStorage.setItem("transcriptionMode", transcriptionMode);
+  }
 
   if (provider === "custom" && cloudMode === "byok") {
     localStorage.setItem("remoteTranscriptionType", "openai-compatible");
@@ -770,13 +772,12 @@ function migrateProviderSettings() {
 
   const reasoningMode = localStorage.getItem("cloudReasoningMode");
   const reasoningProvider = localStorage.getItem("reasoningProvider");
-  localStorage.setItem(
-    "reasoningMode",
-    // A fresh install has nothing to migrate and takes the local default.
-    reasoningMode === null && reasoningProvider === null
-      ? "local"
-      : deriveLegacyReasoningMode(reasoningMode, reasoningProvider)
-  );
+  if (reasoningMode !== null || reasoningProvider !== null) {
+    localStorage.setItem(
+      "reasoningMode",
+      deriveLegacyReasoningMode(reasoningMode, reasoningProvider)
+    );
+  }
 
   if (reasoningProvider === "custom" && reasoningMode === "byok") {
     localStorage.setItem("remoteReasoningType", "openai-compatible");

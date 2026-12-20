@@ -469,7 +469,7 @@ test("a free plan still sees MCP's setup steps, with Create API key disabled", a
   const { container } = await renderView(t, { isPaid: false, section: "mcp" });
 
   assert.match(container.textContent, /integrations\.mcp\.proRequired/);
-  assert.match(container.textContent, /https:\/\/mcp\.openwhispr\.com\/mcp/);
+  assert.match(container.textContent, /http:\/\/127\.0\.0\.1:9\/mcp/);
   assert.notEqual(
     buttonWithText(container, "apiKeysSection.createButton").getAttribute("disabled"),
     null
@@ -498,7 +498,7 @@ test("revoking API access closes the open dialog and keeps only revoking in both
   assert.doesNotMatch(container.textContent, /apiKeysSection\.create|integrations\.api\.useWith/);
   await React.act(async () => click(navButton(container, "mcp")));
   assert.match(shownText(container), /integrations\.apiAccessDisabled/);
-  assert.doesNotMatch(container.textContent, /mcp\.openwhispr\.com|integrations\.mcp\.oauthTitle/);
+  assert.doesNotMatch(container.textContent, /127\.0\.0\.1:9\/mcp|integrations\.mcp\.oauthTitle/);
 
   await setApiAccess(true);
   assert.match(shownText(container), /integrations\.mcp\.oauthTitle/);
@@ -618,9 +618,9 @@ test("a managed restriction takes precedence over both free-plan upsells", async
 test("API, MCP and CLI use one docs label and open their own documentation", async (t) => {
   const { container, openedUrls } = await renderView(t, { section: "api" });
   for (const [section, url] of [
-    ["api", "https://docs.openwhispr.com/api/overview"],
-    ["mcp", "https://docs.openwhispr.com/integrations/mcp"],
-    ["cli", "https://docs.openwhispr.com/cli/install"],
+    ["api", "http://127.0.0.1:9/api/overview"],
+    ["mcp", "http://127.0.0.1:9/integrations/mcp"],
+    ["cli", "http://127.0.0.1:9/cli/install"],
   ]) {
     await React.act(async () => click(navButton(container, section)));
     const pane = heading(container, `integrations.nav.sections.${section}`).parentNode.parentNode

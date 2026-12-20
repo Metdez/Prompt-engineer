@@ -1455,7 +1455,7 @@ for (const provider of ["Cloud", "BYOK"]) {
               {
                 title: "Hotkeys",
                 path: "/help/dictation/hotkeys",
-                url: "https://docs.openwhispr.com/help/dictation/hotkeys",
+                url: "http://127.0.0.1:9/help/dictation/hotkeys",
                 text: "ARTICLE_BODY_SENTINEL: use Settings to change hotkeys.",
               },
             ],
@@ -1503,7 +1503,7 @@ for (const provider of ["Cloud", "BYOK"]) {
     const saved = getMessages().find((message) => message.role === "assistant").toolCalls;
     assert.match(
       JSON.stringify(saved),
-      /https:\/\/docs\.openwhispr\.com\/help\/dictation\/hotkeys/
+      /http:\/\/127\.0\.0\.1:9\/help\/dictation\/hotkeys/
     );
     assert.doesNotMatch(
       JSON.stringify(saved),

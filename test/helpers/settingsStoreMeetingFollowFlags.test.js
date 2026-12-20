@@ -236,21 +236,22 @@ test("Note Recording modes survive the follow-flag migration", async (t) => {
     assert.equal(countWrites("meetingTranscriptionMode"), 1);
   });
 
-  // migrateProviderSettings derives the modes even on empty storage, so the
-  // copy now persists the defaults. Same values the store read before.
+  // Prompt Engine: migrateProviderSettings derives nothing on empty storage, so
+  // the copy persists no mode and each scope keeps its store default.
   await t.test(
-    "a fresh install gets the default modes from the copy and nothing else",
+    "a fresh install copies no mode and keeps the store defaults",
     async () => {
       const { state } = await load({});
-      assert.equal(storage.getItem("meetingTranscriptionMode"), "openwhispr");
-      assert.equal(storage.getItem("noteFormattingMode"), "openwhispr");
+      assert.equal(storage.getItem("meetingTranscriptionMode"), null);
+      assert.equal(storage.getItem("noteFormattingMode"), null);
       assert.equal(storage.getItem("meetingUseLocalWhisper"), null);
       assert.equal(storage.getItem("meetingCloudTranscriptionMode"), null);
       assert.equal(storage.getItem("noteFormattingCloudMode"), null);
       assert.equal(storage.getItem("meetingFollowsTranscription"), "false", "latched empty");
       assert.equal(state.meetingTranscriptionMode, "openwhispr");
-      assert.equal(countWrites("meetingTranscriptionMode"), 1, "the copy, nothing after it");
-      assert.equal(countWrites("noteFormattingMode"), 1);
+      assert.equal(state.transcriptionMode, "local");
+      assert.equal(countWrites("meetingTranscriptionMode"), 0);
+      assert.equal(countWrites("noteFormattingMode"), 0);
     }
   );
 

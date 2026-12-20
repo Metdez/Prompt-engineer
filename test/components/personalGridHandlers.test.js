@@ -48,7 +48,7 @@ const usage = (overrides = {}) => ({
 });
 
 test("the contact-sales URL is the one the old grid opened", () => {
-  assert.equal(CONTACT_SALES_URL, "https://openwhispr.com/contact-sales");
+  assert.equal(CONTACT_SALES_URL, "http://127.0.0.1:9/contact-sales");
 });
 
 test("Pro card: signed out asks to sign in, whatever the state says", () => {
@@ -198,7 +198,7 @@ test("Enterprise: Upgrade a workspace switches the view and contact sales opens 
   runEnterpriseTileAction({ kind: "checkout" }, handlers);
   assert.deepEqual(calls, [
     ["viewWorkspace", "ws-3"],
-    ["openExternal", "https://openwhispr.com/contact-sales"],
+    ["openExternal", "http://127.0.0.1:9/contact-sales"],
   ]);
 });
 

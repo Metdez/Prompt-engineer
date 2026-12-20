@@ -46,7 +46,7 @@ test("signInWithSocial and signInWithSSO arm PKCE sign-in and pass code_challeng
   const socialCallback = new URL(socialUrl.searchParams.get("callbackURL"));
   assert.equal(
     `${socialCallback.origin}${socialCallback.pathname}`,
-    "https://openwhispr.com/auth/desktop-callback"
+    "http://127.0.0.1:9/auth/desktop-callback"
   );
   assert.equal(socialCallback.searchParams.get("protocol"), "openwhispr-dev");
   assert.equal(socialCallback.searchParams.get("code_challenge"), `${CHALLENGE.slice(0, 42)}1`);
@@ -61,7 +61,7 @@ test("signInWithSocial and signInWithSSO arm PKCE sign-in and pass code_challeng
   const ssoCallback = new URL(ssoUrl.searchParams.get("callbackURL"));
   assert.equal(
     `${ssoCallback.origin}${ssoCallback.pathname}`,
-    "https://openwhispr.com/auth/desktop-callback"
+    "http://127.0.0.1:9/auth/desktop-callback"
   );
   assert.equal(ssoCallback.searchParams.get("protocol"), "openwhispr-dev");
   assert.equal(ssoCallback.searchParams.get("code_challenge"), `${CHALLENGE.slice(0, 42)}2`);

@@ -209,7 +209,10 @@ for (const initiallyManaged of [false, true]) {
     } = require("../../src/helpers/managedDevicePolicy");
     const { createEffectivePolicyManager } = require("../../src/helpers/effectivePolicyManager");
     let scope = { accountId: "member", authGeneration: 1, authenticated: true };
-    let device = normalizeDeviceValues(initiallyManaged ? { RequireSignIn: true } : {});
+    // Upstream's unmanaged device: Prompt Engine's absent snapshot is local-only.
+    let device = initiallyManaged
+      ? normalizeDeviceValues({ RequireSignIn: true })
+      : { ...normalizeDeviceValues({}), localOnly: false };
     let deviceChanged;
     let broadcast;
     let finishWorkspace;

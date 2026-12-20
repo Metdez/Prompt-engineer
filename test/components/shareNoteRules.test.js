@@ -48,7 +48,7 @@ test("an invite-only note copies the invitation link, which needs no raw token",
 
   assert.deepEqual(resolveShareLink({ visibility: "invited", token_prefix: PREFIX }, []), {
     kind: "copy",
-    url: `https://notes.openwhispr.com/invite/${PREFIX}`,
+    url: `http://127.0.0.1:9/invite/${PREFIX}`,
   });
 });
 
@@ -58,7 +58,7 @@ test("an invite-only note copies the invitation link even when the raw token is 
 
   assert.deepEqual(resolveShareLink({ visibility: "invited", token_prefix: PREFIX }, [TOKEN]), {
     kind: "copy",
-    url: `https://notes.openwhispr.com/invite/${PREFIX}`,
+    url: `http://127.0.0.1:9/invite/${PREFIX}`,
   });
 });
 
@@ -68,7 +68,7 @@ test("a link share copies the viewer URL for a current token", async () => {
   for (const visibility of ["link", "domain"]) {
     assert.deepEqual(resolveShareLink({ visibility, token_prefix: PREFIX }, [TOKEN]), {
       kind: "copy",
-      url: `https://notes.openwhispr.com/n/${TOKEN}`,
+      url: `http://127.0.0.1:9/n/${TOKEN}`,
     });
   }
 });
@@ -78,7 +78,7 @@ test("a token rotated away elsewhere is skipped in favor of a current one", asyn
 
   assert.deepEqual(
     resolveShareLink({ visibility: "link", token_prefix: PREFIX }, [ROTATED_AWAY_TOKEN, TOKEN]),
-    { kind: "copy", url: `https://notes.openwhispr.com/n/${TOKEN}` }
+    { kind: "copy", url: `http://127.0.0.1:9/n/${TOKEN}` }
   );
 });
 
