@@ -57,6 +57,7 @@ const EXCEPTIONS = new Set([
   "src/hooks/useAudioRecording.js: ../promptengine/ui/overlay",
   "src/components/SettingsPage.tsx: ../promptengine/ui/PromptEngineSettings",
   "src/components/ui/TranscriptionItem.tsx: ../../promptengine/ui/HistoryMode",
+  "src/components/OnboardingFlow.tsx: ../promptengine/ui/CameraStep",
 ]);
 
 export function badPromptEngineImports(source: string): string[] {

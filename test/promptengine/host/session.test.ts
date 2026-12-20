@@ -21,7 +21,7 @@ function store(values: Record<string, unknown>) {
     setItem: (k: string, v: string) => void data.set(k, v),
   };
 }
-const ON = { "pe.settings.v1": { version: 1, enabled: true, cameraEnabled: true } };
+const ON = { "pe.settings.v1": { version: 1, enabled: true, cameraEnabled: true, cameraAsked: true } };
 
 // Upstream's cleanup system prompt with the host's block appended (seam S3).
 async function systemPrompt(modeInstruction: string | null): Promise<string> {
@@ -182,6 +182,14 @@ describe("composed capture: privacy and failure", () => {
     w.tick(10);
     host.end();
     assert.ok(w.calls.every((c) => !c.video));
+  });
+
+  it("camera on but the OS permission never asked: no video until onboarding or the switch asks", async () => {
+    const unasked = store({ "pe.settings.v1": { version: 1, enabled: true, cameraEnabled: true } });
+    const { w, host } = await recordWith("victory", unasked);
+    w.tick(10);
+    host.end();
+    assert.ok(w.calls.length > 0 && w.calls.every((c) => !c.video));
   });
 
   it("camera lost mid-session: live state says unavailable and the transcript still pastes", async () => {

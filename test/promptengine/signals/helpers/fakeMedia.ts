@@ -34,6 +34,7 @@ export function fakeWorld(opts: { videoinput?: boolean; videoError?: string; fra
   const timeouts: (() => void)[] = [];
   let onRms: ((rms: number) => void) | null = null;
   let meterStopped = 0;
+  let framesClosed = 0;
   let pendingVideo: ((s: unknown) => void) | null = null;
   const world = {
     frameReady: opts.frameReady ?? true,
@@ -41,6 +42,7 @@ export function fakeWorld(opts: { videoinput?: boolean; videoError?: string; fra
     faceCalls: 0,
     handCalls: 0,
     closed: 0,
+    handInView: true,
   };
 
   const stream = (kind: string) => {
@@ -60,10 +62,17 @@ export function fakeWorld(opts: { videoinput?: boolean; videoError?: string; fra
     },
     hand: () => {
       world.handCalls++;
-      return {
-        landmarks: [Array.from({ length: 21 }, () => ({ x: 0.4, y: 0.4 }))],
-        gestures: [[{ categoryName: 'Thumb_Up', score: 0.9 }]],
-      };
+      return world.handInView
+        ? {
+          landmarks: [Array.from({ length: 21 }, (_, i) => ({ x: 0.4 + i / 100, y: 0.6 - i / 100 }))],
+          gestures: [[{ categoryName: 'Thumb_Up', score: 0.9 }]],
+          handedness: [[{ categoryName: 'Left' }]],
+        }
+        : { landmarks: [], gestures: [] };
+    },
+    handImage: async () => {
+      world.handCalls++;
+      return world.handInView ? vision.hand({} as TexImageSource) : null;
     },
     close: () => { world.closed++; },
   };
@@ -89,7 +98,7 @@ export function fakeWorld(opts: { videoinput?: boolean; videoError?: string; fra
       frame: {} as TexImageSource,
       ready: () => world.frameReady,
       gray: () => new Uint8Array(64 * 48).fill(t % 2 ? 200 : 0, 0, 768),
-      close: () => {},
+      close: () => { framesClosed++; },
     }),
     meter: async (_s, cb) => {
       onRms = cb;
@@ -114,5 +123,6 @@ export function fakeWorld(opts: { videoinput?: boolean; videoError?: string; fra
     releaseVideo() { pendingVideo?.(null); },
     get loopRunning() { return interval !== null; },
     get meterStopped() { return meterStopped; },
+    get framesClosed() { return framesClosed; },
   };
 }

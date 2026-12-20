@@ -19,6 +19,14 @@ describe('handFeatures', () => {
     const h = handFeatures({ landmarks: [hand(0.1, 0.2)], gestures: [[{ categoryName: 'None', score: 0.9 }]] })!;
     assert.equal(h.gesture, null);
   });
+  it('carries the chosen hand\'s handedness; absent when MediaPipe gave none', () => {
+    const r = {
+      landmarks: [hand(0.1, 0.2), hand(0.5, 0.6)],
+      gestures: [[{ categoryName: 'Victory', score: 0.6 }], [{ categoryName: 'Thumb_Up', score: 0.8 }]],
+    };
+    assert.equal(handFeatures({ ...r, handedness: [[{ categoryName: 'Left' }], [{ categoryName: 'Right' }]] })!.handedness, 'Right');
+    assert.equal('handedness' in handFeatures(r)!, false);
+  });
   it('no hand is null', () => {
     assert.equal(handFeatures({ landmarks: [], gestures: [] }), null);
   });

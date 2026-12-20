@@ -50,6 +50,7 @@ export function readSettings(raw: string | null): PESettings {
       typeof s === "number" && Number.isFinite(s) ? Math.min(1, Math.max(0, s)) : d.sensitivity,
     cameraEnabled: bool(v.cameraEnabled, d.cameraEnabled),
     ...(typeof v.camDeviceId === "string" ? { camDeviceId: v.camDeviceId } : {}),
+    ...(v.cameraAsked === true ? { cameraAsked: true } : {}),
     llmRewrite: bool(v.llmRewrite, d.llmRewrite),
     snippets: strings(v.snippets) ?? {},
     gestureMap: strings(v.gestureMap) ?? { ...d.gestureMap },
@@ -64,6 +65,10 @@ export function readLibrary(raw: string | null): GestureTemplate[] {
   const parsed = parseGestureLibrary(raw);
   return parsed.ok ? parsed.library.templates : [];
 }
+
+/** The camera may open only when it is switched on AND the OS permission has been asked (onboarding or the Settings switch). */
+export const cameraMayOpen = (s: Partial<PESettings> | null) =>
+  s?.cameraEnabled !== false && s?.cameraAsked === true;
 
 const read = (key: string) => {
   try {

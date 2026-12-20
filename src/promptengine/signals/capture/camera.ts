@@ -24,6 +24,18 @@ export async function openCamera(media: Media, deviceId: string | null): Promise
   }
 }
 
+// Windows share one origin, so a recording in the dictation panel can tell the Teach dialog in Settings to let go.
+export const CAMERA_CHANNEL = 'pe.camera';
+export function announceRecording(): void {
+  try {
+    const c = new BroadcastChannel(CAMERA_CHANNEL);
+    c.postMessage('recording');
+    c.close();
+  } catch {
+    // no BroadcastChannel: nothing else can be holding the camera
+  }
+}
+
 /** Stops every track. Never `track.enabled = false`: that keeps the camera (and its light) on. */
 export function stopStream(stream: MediaStream | null): void {
   for (const track of stream?.getTracks() ?? []) track.stop();

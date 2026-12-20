@@ -4,13 +4,12 @@ import { decide } from "./engine/index.ts";
 import { createGestureRecognizer, type HandObservation } from "./gestures/index.ts";
 import type { HostParts, LiveUpdate } from "./host.ts";
 import { promptLayer } from "./prompt/index.ts";
-import { createCapture, loadVision, type Capture, type CaptureDeps, type VisionAssets } from "./signals/capture/index.ts";
+import { createCapture, type Capture, type CaptureDeps } from "./signals/capture/index.ts";
+import { loadBundledVision } from "./signals/capture/mediapipe.ts";
 import type { LoudnessBaseline } from "./signals/loudness.ts";
-import { LIBRARY_KEY, readLibrary, readSettings, SETTINGS_KEY } from "./ui/useSettings.ts";
+import { cameraMayOpen, LIBRARY_KEY, readLibrary, readSettings, SETTINGS_KEY } from "./ui/useSettings.ts";
 
 const BASELINE_KEY = "pe.loudness.v1";
-// Served from disk by the main process (src/promptengine/main/privacy.js); never a CDN.
-export const ASSET_BASE = "pe-asset://mediapipe";
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -26,18 +25,6 @@ function readJson(store: Store | undefined, key: string): unknown {
     return null;
   }
 }
-
-async function bytes(name: string): Promise<Uint8Array> {
-  const res = await fetch(`${ASSET_BASE}/${name}`);
-  if (!res.ok) throw new Error(`MediaPipe asset ${name}: ${res.status}`);
-  return new Uint8Array(await res.arrayBuffer());
-}
-
-const loadAssets = async (): Promise<VisionAssets> => ({
-  wasmBase: `${ASSET_BASE}/wasm`,
-  faceModel: await bytes("face_landmarker.task"),
-  handModel: await bytes("gesture_recognizer.task"),
-});
 
 /** MediaPipe's hands for one tick, in the shape the gesture recogniser reads. */
 function observations(r: Parameters<NonNullable<CaptureDeps["confirmGesture"]>>[2], aspect: number): HandObservation[] {
@@ -73,7 +60,7 @@ export function composeParts(env: ComposeEnv = {}): HostParts {
   const getCapture = () =>
     (capture ??= createCapture({
       media: globalThis.navigator?.mediaDevices,
-      loadVision: () => loadAssets().then((assets) => loadVision(assets)),
+      loadVision: loadBundledVision,
       ...env,
       baselines,
       onFrame: (frame) => report({ frame }),
@@ -98,7 +85,7 @@ export function composeParts(env: ComposeEnv = {}): HostParts {
         recognize = createGestureRecognizer({ library }); // one recogniser per recording
         void getCapture()
           .begin({
-            cameraEnabled: s.cameraEnabled === true,
+            cameraEnabled: cameraMayOpen(s), // never before the OS permission was asked
             cameraDeviceId: s.camDeviceId ?? null,
             micDeviceId: null, // shortcut: the meter uses the default mic; pass upstream's selected mic if loudness misfires on a second mic
           })
