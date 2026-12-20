@@ -639,7 +639,7 @@ async function refuseLinuxListenerKey(f, key, { duringStartupProbe = false } = {
   const linuxKeyManager = new EventEmitter();
   const pendingNotices = main.slice(
     main.indexOf("const pendingLinuxHotkeyRefusals ="),
-    main.indexOf("function isNoteDeepLink")
+    main.indexOf("function handleInvitationDeepLink")
   );
   const ipcHandlers = new Map();
   const panelEvents = [];

@@ -54,9 +54,7 @@ function loadMain(t, platform, argv = [], { enabled = true } = {}) {
     wasLaunchedAtLoginHidden: () => false,
     process: { platform, argv },
     checkStartupHold: async () => {},
-    flushPendingNoteDeepLink: async () => {},
     handleEnterpriseAudioLink: () => false,
-    isNoteDeepLink: () => false,
   });
   for (const name of ["flushPendingAffiliateDeepLink", "handleAffiliateDeepLink"]) {
     const start = source.search(new RegExp(`(?:async )?function ${name}\\(`));

@@ -2908,12 +2908,6 @@ class WindowManager {
     this.sendToControlPanel("note-navigation-pending");
   }
 
-  consumePendingNoteNavigation() {
-    const payload = this._pendingNoteNavigation;
-    this._pendingNoteNavigation = null;
-    return payload;
-  }
-
   snapControlPanelToMeetingMode() {
     const win = this.controlPanelWindow;
     if (!win || win.isDestroyed()) return;

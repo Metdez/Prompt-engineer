@@ -155,9 +155,6 @@ test("meeting and upload mode picks leave the shared enterprise setup mode to it
   const { MeetingTranscriptionPanel } = await vite.ssrLoadModule(
     "/components/settings/MeetingSettings.tsx"
   );
-  const { UploadTranscriptionPanel } = await vite.ssrLoadModule(
-    "/components/settings/UploadSettings.tsx"
-  );
   const { prepareTranscription } = await vite.ssrLoadModule("/stores/meetingRecordingStore.ts");
   const { transcribeFile } = await vite.ssrLoadModule("/services/fileTranscription.ts");
   usePolicyStore.setState({ status: "unmanaged", accountId: "account-a", authGeneration: 1 });
@@ -192,7 +189,7 @@ test("meeting and upload mode picks leave the shared enterprise setup mode to it
       (node) => node.props.children === "settingsPage.aiModels.managedEnterprise.usePersonalSetup"
     );
   const setupMode = () => useSettingsStore.getState().enterpriseTranscriptionSetupMode;
-  for (Panel of [MeetingTranscriptionPanel, UploadTranscriptionPanel]) {
+  for (Panel of [MeetingTranscriptionPanel]) {
     const meeting = Panel === MeetingTranscriptionPanel;
     const routedToEnterprise = async () => {
       if (meeting) {

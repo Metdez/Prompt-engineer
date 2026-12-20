@@ -9,7 +9,7 @@ const {
   installHostDom,
 } = require("../lib/rendererTestHarness");
 
-test("changing language translates SettingsModal and Speech labels while keeping Upload selected", async (t) => {
+test("changing language translates SettingsModal and Speech labels while keeping Meeting selected", async (t) => {
   let modalRoot;
   let speechRoot;
   t.after(async () => {
@@ -37,7 +37,7 @@ test("changing language translates SettingsModal and Speech labels while keeping
           settingsPage: {
             speechToText: {
               title: "Speech",
-              tabs: { dictation: "Dictation", noteRecording: "Meeting", upload: "Upload" },
+              tabs: { dictation: "Dictation", noteRecording: "Meeting" },
             },
           },
         },
@@ -48,7 +48,7 @@ test("changing language translates SettingsModal and Speech labels while keeping
           settingsPage: {
             speechToText: {
               title: "Voz",
-              tabs: { dictation: "Dictado", noteRecording: "Reunión", upload: "Subir" },
+              tabs: { dictation: "Dictado", noteRecording: "Reunión" },
             },
           },
         },
@@ -70,7 +70,6 @@ test("changing language translates SettingsModal and Speech labels while keeping
       `,
       "../icons": `
         export const Mic = () => null; export const FileAudio = () => null;
-        export const Upload = () => null;
       `,
       "./SettingsPage": `
         export function AccountAvatar() { return null; }
@@ -121,15 +120,14 @@ test("changing language translates SettingsModal and Speech labels while keeping
           navigation,
           dictation: React.createElement("span", null, "Dictation"),
           noteRecording: React.createElement("span", null, "Meeting"),
-          upload: React.createElement("span", null, "Upload"),
         })
       )
     );
   });
   assert.equal(globalThis.__localeSidebar.title, "Settings");
   assert.equal(globalThis.__localeSidebar.activeSection, "speechToText");
-  assert.equal(globalThis.__speechTabs.providers[2].name, "Upload");
-  await React.act(async () => globalThis.__speechSelect("upload"));
+  assert.equal(globalThis.__speechTabs.providers[1].name, "Meeting");
+  await React.act(async () => globalThis.__speechSelect("noteRecording"));
 
   await React.act(async () => i18n.changeLanguage("es"));
   assert.equal(globalThis.__localeSidebar.title, "Ajustes");
@@ -138,6 +136,6 @@ test("changing language translates SettingsModal and Speech labels while keeping
     "Voz"
   );
   assert.equal(globalThis.__localeSidebar.activeSection, "speechToText");
-  assert.equal(globalThis.__speechTabs.providers[2].name, "Subir");
-  assert.equal(globalThis.__speechTabs.selectedId, "upload");
+  assert.equal(globalThis.__speechTabs.providers[1].name, "Reunión");
+  assert.equal(globalThis.__speechTabs.selectedId, "noteRecording");
 });

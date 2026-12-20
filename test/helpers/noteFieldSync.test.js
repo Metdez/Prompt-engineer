@@ -25,7 +25,6 @@ const {
   readNoteConflicts,
   removeNoteConflictId,
 } = require("../../src/lib/noteConflictRegistry.ts");
-const { documentSaveUpdates } = require("../../src/lib/noteEditorPendingSave.ts");
 
 const INITIAL = {
   id: "cloud-note",
@@ -1548,20 +1547,11 @@ test("a title save after an ack applied a clear does not bring the text back", a
   const ctx = await clearedElsewhere(t);
   if (!ctx) return;
   const { db, row, cloud } = ctx;
-  const draft = db.getNote(row.id);
   db.updateNote(row.id, { title: "T1" });
   await (await client(t, db, cloud)).pushPendingNotes();
   assert.equal(db.getNote(row.id).content, "", "the ack took the clear");
-  db.updateNote(
-    row.id,
-    documentSaveUpdates({
-      noteId: row.id,
-      title: "T12",
-      content: draft.content,
-      contentEdited: false,
-      clearContent: false,
-    })
-  );
+  // The editor's title-only save (the user had not edited or cleared the text).
+  db.updateNote(row.id, { title: "T12" });
   assert.equal(db.getNote(row.id).content, "");
   assert.equal(db.getNote(row.id).content_sync_operation, null);
   await (await client(t, db, cloud)).pushPendingNotes();

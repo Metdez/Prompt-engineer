@@ -18,43 +18,6 @@
       "chineseScriptSimplified": "Vereinfacht (简体)",
       "chineseScriptTraditional": "Traditionell (繁體)"
     },
-    "noteFiles": {
-      "title": "Notizen als Dateien speichern",
-      "description": "Notizen und Transkripte automatisch als Dateien auf der Festplatte speichern, nach Ordner sortiert",
-      "path": "Speicherort",
-      "changePath": "Speicherort ändern",
-      "rebuild": "Alle Dateien neu erstellen",
-      "rebuildDescription": "Alle Notizen und Transkripte erneut auf die Festplatte synchronisieren",
-      "rebuildError": {
-        "title": "Neuerstellung fehlgeschlagen",
-        "description": "Die Notizdateien konnten nicht neu erstellt werden. Stellen Sie sicher, dass die Funktion aktiviert ist und der Ordner beschreibbar ist."
-      }
-    },
-    "granolaImport": {
-      "title": "Aus Granola importieren",
-      "description": "Meeting-Notizen aus einem Granola-CSV-Export importieren",
-      "howTo": "In Granola: Settings → Profile → Export historical data → Generate CSV. Der Export wird per E-Mail zugestellt, in der Regel innerhalb weniger Stunden.",
-      "chooseFile": "CSV-Datei auswählen",
-      "preview": {
-        "title": "Aus Granola importieren",
-        "summary": "{{total}} Notizen gefunden: {{newCount}} neu, {{duplicateCount}} bereits importiert",
-        "warnings": "{{warningCount}} Zeilen haben Probleme (übersprungen oder ohne Datum importiert)",
-        "confirm": "{{newCount}} Notizen importieren",
-        "nothingNew": "Alle Notizen in dieser Datei wurden bereits importiert."
-      },
-      "done": {
-        "title": "Import abgeschlossen",
-        "summary": "{{imported}} Notizen in den Ordner „Imported“ importiert, {{skipped}} Duplikate übersprungen"
-      },
-      "error": {
-        "title": "Import fehlgeschlagen",
-        "EMPTY_FILE": "Die Datei ist leer.",
-        "HEADERS_UNRECOGNIZED": "Das sieht nicht wie ein Granola-CSV-Export aus.",
-        "NO_DATA_ROWS": "In dieser Datei wurden keine Notizen gefunden.",
-        "FILE_TOO_LARGE": "Diese Datei ist zu groß zum Importieren.",
-        "generic": "Beim Lesen der Datei ist ein Fehler aufgetreten."
-      }
-    },
     "meeting": {
       "speakerDetection": {
         "title": "Sprecher erkennen und beschriften",
@@ -260,7 +223,6 @@
     "managedConfigUnavailable": "Der verwaltete Unternehmenszugriff ist nicht verfügbar. Melden Sie sich erneut an oder wenden Sie sich an Ihren Administrator.",
     "managedConfigAmbiguous": "Die verwaltete Einrichtung Ihrer Organisation ist widersprüchlich. Wenden Sie sich an Ihren Administrator.",
     "managedPolicyConflict": "Der verwaltete Zugriff wird durch Ihre Workspace-Richtlinie blockiert. Wenden Sie sich an Ihren Administrator.",
-    "resizePanel": "Bereichsgröße ändern",
     "managedDevice": "Verwaltetes Gerät",
     "managedDeviceAndWorkspace": "Verwaltetes Gerät und Arbeitsbereich",
     "deviceLocalOnly": "Dieses Gerät verarbeitet Daten nur lokal. Cloud-Funktionen sind auch für zuvor angemeldete Konten nicht verfügbar.",
@@ -4174,8 +4136,6 @@
   "sidebar": {
     "insights": "Statistiken",
     "home": "Startseite",
-    "notes": "Notizen",
-    "upload": "Hochladen",
     "referral": "Gratis-Monat erhalten",
     "settings": "Einstellungen",
     "getHelp": "Hilfe",
@@ -4614,19 +4574,12 @@
       "generic": "Die Änderung konnte nicht abgeschlossen werden. Bitte versuche es erneut."
     },
     "sidebar": {
-      "newNote": "Neue Notiz",
-      "searchNotes": "Notizen suchen",
-      "templatesAndActions": "Vorlagen & Aktionen"
+      "searchNotes": "Notizen suchen"
     },
     "spaces": {
-      "privateSpaces": "Privat",
-      "teamSpaces": "Teamspaces",
       "personal": "Privat",
-      "privateTooltip": "Nur Sie können die Ordner und Notizen hier sehen.",
-      "newSpace": "Neuer Teamspace",
       "nameAndIconLabel": "Name und Symbol",
       "changeEmoji": "Emoji ändern",
-      "settings": "Einstellungen",
       "couldNotRename": "Bereich konnte nicht umbenannt werden",
       "couldNotChangeEmoji": "Emoji konnte nicht geändert werden",
       "deleteSpace": "Bereich löschen",
@@ -4638,41 +4591,8 @@
       "deleteTypeName": "Geben Sie {{space}} zur Bestätigung ein",
       "couldNotDelete": "Bereich konnte nicht gelöscht werden",
       "deleted": "{{space}} gelöscht",
-      "moveTo": "Verschieben nach",
-      "moveToSpace": "In Bereich verschieben…",
-      "searchSpaces": "Bereiche suchen...",
-      "noSpacesFound": "Keine Bereiche gefunden",
-      "spaceRoot": "Oberste Ebene",
-      "moveConfirm": "Verschieben",
-      "copyToPrivate": "Nach Privat kopieren",
-      "moveToWorkspacePrivate": "Nach {{workspace}} › Privat verschieben",
-      "workspacePrivate": "{{workspace}} › Privat",
-      "confirmCopyTitle": "Nach Privat kopieren?",
-      "confirmCopy": "Die Notiz bleibt in {{space}}.",
-      "copiedToPrivate": "Nach „Privat“ kopiert",
-      "couldNotCopyNote": "Notiz konnte nicht kopiert werden",
-      "openCopy": "Öffnen",
-      "noteAlreadyInTeam": "„{{title}}“ ist bereits in {{space}}. Für eine private Kopie „Nach Privat kopieren“ verwenden.",
-      "folderAlreadyInTeam": "„{{name}}“ ist bereits in {{space}}. Für private Kopien „Nach Privat kopieren“ bei den Notizen darin verwenden.",
-      "workspacesLoading": "Die Workspaces werden noch geladen. Bitte gleich noch einmal versuchen.",
-      "cantMoveIntoLegacy": "Notizen können nicht nach {{space}} verschoben werden, da es zu keinem Workspace gehört.",
-      "confirmMoveInTitle": "Nach {{space}} verschieben?",
-      "confirmMoveIn": "Alle in {{space}} können diese Notiz sehen und bearbeiten. Notizen können später nicht wieder aus einem Teamspace herausbewegt werden.",
-      "confirmMoveInFolder": "Alle in {{space}} können diesen Ordner und seine Notizen sehen und bearbeiten. Ordner und Notizen können später nicht wieder aus einem Teamspace herausbewegt werden.",
-      "confirmMoveInFolderSubfolders": "Alle in {{space}} können diesen Ordner sehen und bearbeiten, einschließlich {{subfolders}} und {{notes}}. Ordner und Notizen können später nicht wieder aus einem Teamspace herausbewegt werden.",
-      "confirmMoveInSubfolder": "Alle in {{space}} können diesen Unterordner und seine Notizen sehen und bearbeiten. Er wird in {{space}} zu einem Ordner auf oberster Ebene, und diese Verschiebung kann nicht rückgängig gemacht werden.",
-      "cantMoveOut": "Notizen können nicht aus einem Teamspace herausbewegt werden.",
-      "cantMoveTeammate": "Nur der Besitzer der Notiz oder ein Workspace-Admin kann sie in einen anderen Bereich verschieben.",
       "moved": "„{{title}}“ nach {{target}} verschoben",
-      "couldNotMove": "Ordner konnte nicht verschoben werden",
-      "couldNotMoveNote": "Notiz konnte nicht verschoben werden",
       "folderNameTaken": "„{{name}}“ konnte nicht verschoben werden – dort existiert bereits ein Ordner mit diesem Namen",
-      "undo": "Rückgängig",
-      "emptySpace": "Noch keine Notizen. Notizen hier sind für alle in {{space}} sichtbar.",
-      "emptyTeamHint": "Mit Ihnen geteilte Bereiche erscheinen hier.",
-      "emptyTeamTitle": "Keine geteilten Bereiche",
-      "noteCount_one": "{{count}} Notiz",
-      "noteCount_other": "{{count}} Notizen",
       "accessRevoked": "Du hast keinen Zugriff mehr auf {{space}}",
       "accessRevokedActiveNote": "Du hast keinen Zugriff mehr auf {{space}} — „{{title}}“ ist auf diesem Gerät nicht mehr verfügbar",
       "movedToPersonal": "Du hast keinen Zugriff mehr auf {{space}} — „{{title}}“ wurde nach „Privat“ verschoben",
@@ -4680,10 +4600,6 @@
       "deleteDeniedNote": "„{{title}}“ wurde nicht gelöscht — nur der Besitzer der Notiz oder ein Admin kann sie löschen",
       "updateDeniedFolder": "Du darfst „{{name}}“ nicht ändern — deine nicht synchronisierten Änderungen wurden in „Privat“ gespeichert",
       "deleteDeniedFolder": "„{{name}}“ wurde nicht gelöscht — nur ein Admin kann einen Bereichs-Ordner löschen",
-      "conflictBanner": "Es existiert eine neuere Version dieser Notiz.",
-      "conflictRefresh": "Aktualisieren",
-      "conflictKeep": "Weiter bearbeiten",
-      "editedBy": "Bearbeitet von {{name}} · {{time}}",
       "members": {
         "stillViaTeams": "{{name}} hat weiterhin Zugriff über {{teams}}",
         "roleUpdated": "Rolle aktualisiert",
@@ -4704,128 +4620,34 @@
         "loadError": "Teams konnten nicht geladen werden."
       }
     },
-    "deviceNotes": {
-      "title": "Auf diesem Gerät",
-      "info": "Diese Notizen sind keinem Konto zugeordnet. Verschieben Sie eine Notiz, um sie zu behalten und zu bearbeiten.",
-      "infoLabel": "Über Notizen auf diesem Gerät",
-      "moveNote": "Nach Privat verschieben",
-      "moveFolder": "Ordner nach Privat verschieben",
-      "moveAll": "Alle nach Privat verschieben",
-      "moveAllTo": "Alle in Ordner verschieben",
-      "moved": "Nach „Privat“ verschoben",
-      "movedCount_one": "{{count}} Notiz nach „Privat“ verschoben",
-      "movedCount_other": "{{count}} Notizen nach „Privat“ verschoben",
-      "moveFailed": "Diese Notiz konnte nicht verschoben werden",
-      "moveFolderFailed": "Diese Notizen konnten nicht verschoben werden",
-      "banner": "Diese Notiz ist noch keinem Konto zugeordnet.",
-      "notesHeading": "Notizen",
-      "summaryHeading": "KI-Zusammenfassung",
-      "transcriptHeading": "Transkript"
-    },
-    "structureIntro": {
-      "title": "Wo Ihre Notizen gespeichert sind",
-      "description": "Prompt Engine trennt private Gedanken von gemeinsamer Arbeit, damit nur die richtigen Personen Ihre Notizen sehen.",
-      "personal": {
-        "title": "Privat",
-        "description": "Nur Sie können die Ordner und Notizen hier sehen."
-      },
-      "workspace": {
-        "title": "Workspace",
-        "description": "Hier werden Mitglieder, Rollen und Teamspaces Ihres Workspace verwaltet."
-      },
-      "teamSpace": {
-        "title": "Teamspace",
-        "description": "Ein gemeinsamer Bereich in einem Workspace. Füge Personen oder Teams hinzu, um ihnen Zugriff zu geben."
-      },
-      "contents": "Jeder Bereich kann Ordner und Notizen enthalten, und jeder Ordner kann Unterordner haben.",
-      "done": "Verstanden",
-      "reopen": "Organisation der Bereiche erklären"
-    },
     "folders": {
       "defaults": {
         "personal": "Persönlich",
         "meetings": "Besprechungen",
         "videos": "Videos"
       },
-      "title": "Ordner",
-      "soon": "Demnächst",
-      "folderName": "Ordnername",
-      "topLevel": "Oberste Ebene",
-      "couldNotCreate": "Ordner konnte nicht erstellt werden",
-      "couldNotRename": "Ordner konnte nicht umbenannt werden",
-      "couldNotDelete": "Ordner konnte nicht gelöscht werden",
-      "deleteTitle": "Ordner löschen?",
-      "deleteDescription": "Dadurch werden \"{{name}}\" und {{count}} enthaltene Notiz(en) dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "deleteDescriptionEmpty": "Dadurch wird \"{{name}}\" dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "deleteDescriptionSubfolders": "Dadurch wird \"{{name}}\" dauerhaft gelöscht, einschließlich {{subfolders}} und {{notes}}. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "subfolderCount_one": "{{count}} Unterordner",
-      "subfolderCount_other": "{{count}} Unterordner",
-      "deleteConfirm": "Ordner und Notizen löschen",
-      "recordingInFolder": "„{{title}}“ in diesem Ordner wird gerade aufgenommen. Beende die Aufnahme und lösche den Ordner danach."
+      "title": "Ordner"
     },
     "list": {
-      "title": "Notizen",
-      "newNote": "Neue Notiz",
       "untitled": "Unbenannt",
       "untitledNote": "Unbenannte Notiz",
-      "shared": "Geteilt",
       "timeNow": "Jetzt",
       "minutesAgo": "vor {{count}}m",
       "hoursAgo": "vor {{count}}h",
       "daysAgo": "vor {{count}}T"
     },
-    "createMenu": {
-      "note": "Notiz",
-      "assistantChat": "Assistent-Chat",
-      "chooseType": "Auswählen, was erstellt werden soll"
-    },
     "editor": {
-      "untitled": "Unbenannt",
-      "noteTitle": "Notiztitel",
       "stop": "Stopp",
       "transcribe": "Transkribieren",
-      "processing": "Verarbeitung...",
       "export": "Exportieren",
-      "asMarkdown": "Als Markdown",
-      "asPlainText": "Als Klartext",
-      "asTranscriptText": "Als Textdatei (.txt)",
-      "asSubtitles": "Als Untertitel (.srt)",
-      "asJson": "Als JSON (.json)",
-      "asTranscriptMarkdown": "Als Markdown (.md)",
       "raw": "Roh",
-      "aiSummary": "KI-Zusammenfassung",
-      "saving": "Wird gespeichert",
-      "transcriptEmptyTitle": "Noch kein Transkript",
-      "transcriptEmptyDescription": "Starte eine Aufnahme, und alles Gesagte erscheint hier.",
-      "startRecording": "Aufnahme starten",
       "retryingConnection": "Verbindung wird erneut aufgebaut, um die Transkription zu starten…",
       "connectionStartFailed": "Die Transkription konnte nicht starten. Prüfe deine Verbindung und versuche es erneut.",
-      "retryConnection": "Erneut verbinden",
-      "generateSummary": "KI-Zusammenfassung erstellen",
-      "generateWithTemplate": "Mit {{template}} erstellen",
-      "startWriting": "Schreibe los...",
-      "tabToLeave": "Drücke Esc und danach Tab oder Umschalt+Tab, um den Editor zu verlassen.",
-      "staleIndicator": "Der Inhalt hat sich seit der Verbesserung geändert",
       "live": "Live",
-      "transcript": "Transkript",
-      "notes": "Ihre Notizen",
-      "conversationWillAppear": "Gespräch wird hier angezeigt...",
       "linkedEvent": "Verknüpftes Ereignis",
-      "noFolder": "Kein Ordner",
       "participants": "Teilnehmer",
-      "table": {
-        "actions": "Tabellenaktionen",
-        "insertRowAbove": "Zeile oberhalb einfügen",
-        "insertRowBelow": "Zeile unterhalb einfügen",
-        "insertColumnLeft": "Spalte links einfügen",
-        "insertColumnRight": "Spalte rechts einfügen",
-        "deleteRow": "Zeile löschen",
-        "deleteColumn": "Spalte löschen",
-        "deleteTable": "Tabelle löschen"
-      },
       "format": {
         "toolbar": "Formatierung",
-        "withShortcut": "{{action}} ({{shortcut}})",
         "bold": "Fett",
         "italic": "Kursiv",
         "strike": "Durchgestrichen",
@@ -4950,122 +4772,25 @@
           "title": "Inhalt",
           "empty": "Füge Überschriften hinzu, um das Inhaltsverzeichnis zu erstellen."
         }
-      },
-      "lostNoteCopy": {
-        "title": "Deine letzten Änderungen sind in einer neuen Notiz",
-        "description": "„{{title}}“ wurde gelöscht, bevor sie gespeichert waren. Sie wurden deshalb in einer neuen Notiz in „Privat“ gespeichert.",
-        "open": "Notiz öffnen"
-      },
-      "muteMic": "Mikrofon stummschalten",
-      "unmuteMic": "Mikrofon einschalten",
-      "micMuted": "Mikrofon stummgeschaltet"
+      }
     },
     "participants": {
       "attendee": "Teilnehmer",
       "attendees": "Teilnehmer",
-      "addAttendees": "Teilnehmer hinzufügen",
-      "addPlaceholder": "Teilnehmer hinzufügen...",
-      "typeEmail": "E-Mail eingeben zum Hinzufügen...",
       "me": "(ich)"
     },
-    "eventLink": {
-      "selectEvent": "Kalenderereignis auswählen",
-      "searchPlaceholder": "Ereignis suchen…",
-      "back": "Zurück",
-      "removeEvent": "Kalenderereignis entfernen",
-      "allDay": "Ganztägig",
-      "noEventsOnDay": "Keine Ereignisse an diesem Tag",
-      "searchOtherDays": "Suchen, um Ereignisse an anderen Tagen zu finden",
-      "outsideWindow": "Nur Ereignisse der letzten {{days}} Tage können verknüpft werden",
-      "noResults": "Keine passenden Ereignisse",
-      "noCalendar": "Verbinde unter Integrationen einen Kalender, um Ereignisse zu verknüpfen",
-      "loadFailed": "Kalenderereignisse konnten nicht geladen werden",
-      "join": "Beitreten",
-      "calendar": "Kalender",
-      "openInGoogle": "In Google Calendar öffnen",
-      "openInOutlook": "In Outlook öffnen",
-      "linkedEvent": "Kalenderereignis",
-      "unavailable": "Dieses Ereignis ist auf diesem Gerät in keinem deiner Kalender"
-    },
     "upload": {
-      "title": "Audio hochladen",
-      "using": "Verwendet {{model}}",
-      "dropOrBrowse": "Audio- oder Videodatei ablegen oder klicken zum Durchsuchen",
-      "supportedFormats": "MP3, WAV, M4A, MP4, MOV und die meisten anderen Audio- oder Videoformate",
-      "unsupportedFiles": "{{names}} übersprungen: kein unterstütztes Audio- oder Videoformat.",
-      "dropToUpload": "Zum Hochladen ablegen",
-      "transcribe": "Transkribieren",
-      "cancel": "Abbrechen",
-      "transcribingCloud": "Wird über die Cloud transkribiert...",
-      "transcribingLocal": "Wird lokal transkribiert...",
-      "transcribingProvider": "Wird über {{provider}} transkribiert...",
-      "cancelTranscription": "Transkription abbrechen",
-      "transcriptionComplete": "Transkription abgeschlossen",
       "partialWarning": "Ein Teil der Audiodatei konnte nicht transkribiert werden.",
-      "partialWarningCount": "{{failed}} von {{total}} Audioabschnitten konnten nicht transkribiert werden.",
-      "diarizationWarning": "Die Sprechererkennung konnte nicht angewendet werden. Das Transkript wurde ohne Sprecherkennzeichnungen gespeichert.",
       "chunkLossExceeded": "Wegen eines Netzwerkproblems ging zu viel Audio verloren. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-      "openNote": "Notiz öffnen",
-      "uploadAnother": "Weitere hochladen",
-      "retry": "Erneut versuchen",
-      "startOver": "Neu beginnen",
-      "newFolder": "Neuer Ordner",
-      "folderName": "Ordnername",
-      "create": "Erstellen",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "Benutzerdefiniert",
-      "selectFolder": "Ordner auswählen",
       "transcriptionFailed": "Transkription fehlgeschlagen",
-      "errorOccurred": "Ein Fehler ist aufgetreten",
       "noSpeechDetected": "In dieser Audiodatei wurde keine Sprache erkannt.",
-      "noProviderTitle": "Kein Transkriptionsanbieter eingerichtet",
-      "noProviderDescription": "Fügen Sie einen API-Schlüssel hinzu oder laden Sie ein lokales Modell herunter, um mit der Transkription zu beginnen.",
-      "noProviderAction": "Transkriptionseinstellungen öffnen",
-      "fileTooLarge": "Diese Datei überschreitet das Limit von 500 MB.",
-      "paidPlanRequired": "Cloud-Transkription für Dateien über 25 MB erfordert einen kostenpflichtigen Plan. Große Dateien werden mit OpenWhispr Cloud für zuverlässige, hochwertige Ergebnisse verarbeitet.",
-      "largeFileNote": "Große Dateien werden aufgeteilt und parallel transkribiert.",
-      "chunkProgress": "Transkribiere Teil {{completed}} von {{total}}...",
-      "byokTooLarge": "API-Schlüssel von Drittanbietern unterstützen nur Dateien bis {{size}} MB.",
-      "byokTooLargeDetail": "Für Dateien über {{size}} MB übernimmt OpenWhispr Cloud das Aufteilen, die parallele Verarbeitung und das Zusammenführen — so erhältst du zuverlässige Ergebnisse ohne die Einschränkungen von Drittanbietern.",
-      "byokTooLargeNeedsAccount": "Erstelle ein Konto und wechsle zu einem kostenpflichtigen Plan, um größere Dateien mit OpenWhispr Cloud zu transkribieren.",
-      "byokTooLargeNeedsUpgrade": "Wechsle zu einem kostenpflichtigen Plan, um größere Dateien mit OpenWhispr Cloud zu transkribieren.",
-      "switchToCloudForLargeFiles": "Wechsle zu OpenWhispr Cloud, um diese Datei zu transkribieren.",
-      "createAccount": "Konto erstellen",
-      "upgrade": "Upgraden",
-      "switchToCloud": "OpenWhispr Cloud",
-      "orDivider": "oder",
-      "urlPlaceholder": "YouTube- oder Audio-URL einfügen",
-      "urlDownloading": "Audio wird heruntergeladen...",
-      "urlResolving": "URL wird aufgelöst...",
-      "urlInvalid": "Ungültige URL. Fügen Sie einen YouTube-Link oder eine direkte Audio-URL ein.",
       "urlVideoUnavailable": "Dieses Video ist nicht verfügbar. Es ist möglicherweise privat, entfernt oder geografisch gesperrt.",
       "urlPlaylistNotSupported": "Playlists werden nicht unterstützt. Fügen Sie die URL eines einzelnen Videos ein.",
       "urlContentTypeInvalid": "Diese URL verweist nicht auf eine Audio- oder Videodatei.",
-      "urlDownloadFailed": "Download fehlgeschlagen. Überprüfen Sie die URL und versuchen Sie es erneut.",
-      "urlCancelDownload": "Download abbrechen",
-      "addToQueue": "Zur Warteschlange hinzufügen",
-      "queueProgress": "{{completed}}/{{total}} abgeschlossen",
-      "cancelAll": "Alle abbrechen",
-      "clearQueue": "Leeren",
-      "pasteUrls": "URLs einfügen (eine pro Zeile)",
-      "speakerDetection": "Sprechererkennung",
-      "speakerDetectionDescription": "Verschiedene Sprecher im Audio identifizieren",
-      "numSpeakersPlaceholder": "Automatisch erkennen",
-      "numSpeakersLabel": "Anzahl der Sprecher",
-      "numSpeakersHint": "Sprecher werden automatisch erkannt, bis zu dieser Anzahl.",
-      "downloadingModels": "Modelle werden heruntergeladen...",
-      "openaiDiarizeNote": "Überschreibt Ihr Transkriptionsmodell mit gpt-4o-transcribe-diarize, dem einzigen OpenAI-Modell mit Sprechererkennung. Die Kosten können von Ihrem gewählten Modell abweichen.",
-      "mistralDiarizeNote": "Sprechererkennung ohne Zusatzkosten mit Voxtral enthalten.",
-      "groqDiarizeNote": "Sprechererkennung ist mit Groq nicht verfügbar. Stattdessen wird die lokale Diarisierung verwendet.",
       "batchCancelled": "Abgebrochen",
       "batchTranscriptionFailed": "Transkription fehlgeschlagen",
       "batchSaveFailed": "Notiz konnte nicht gespeichert werden",
       "batchUnknownError": "Unbekannter Fehler",
-      "removeFromQueue": "Aus Warteschlange entfernen",
-      "diarizationRunsLocally": "Die Sprechererkennung läuft lokal auf Ihrem Gerät.",
-      "urlSubmit": "Link hinzufügen",
-      "urlsSkipped": "Einige Links konnten nicht hinzugefügt werden ({{n}})",
-      "queueFailed": "{{n}} fehlgeschlagen",
       "urlFileTooLarge": "Die Datei ist zu groß zum Herunterladen. Die maximale Größe beträgt 500 MB.",
       "urlYoutubeBlocked": "YouTube blockiert Downloads aus Ihrem Netzwerk vorübergehend. Versuchen Sie es später erneut.",
       "customEndpointInvalid": "Benutzerdefinierter Transkriptionsendpunkt ist nicht konfiguriert oder ungültig. Aktualisieren Sie ihn in den Einstellungen.",
@@ -5167,12 +4892,7 @@
       },
       "stoppedAccountChanged": "Die Aufnahme wurde beendet, weil Sie sich abgemeldet oder das Konto gewechselt haben.",
       "stoppedPolicyUnresolved": "Die Aufnahme wurde beendet, weil die Einstellungen Ihrer Organisation nicht geprüft werden konnten.",
-      "stoppedWorkspaceChanged": "Die Aufnahme wurde beendet, weil Sie den Workspace gewechselt haben.",
-      "recordingCopy": {
-        "title": "Aufnahme in eine neue Notiz verschoben",
-        "description": "„{{title}}“ wurde während der Aufnahme gelöscht. Das Transkript wird in einer neuen Notiz in „Privat“ gespeichert.",
-        "open": "Notiz öffnen"
-      }
+      "stoppedWorkspaceChanged": "Die Aufnahme wurde beendet, weil Sie den Workspace gewechselt haben."
     },
     "meetingPill": {
       "returnToNote": "Zurück zur Aufnahme",
@@ -5181,52 +4901,9 @@
     },
     "empty": {
       "title": "Noch keine Notizen hier",
-      "description": "Erstelle deine erste Notiz, um loszuschreiben",
-      "selectTitle": "Notiz auswählen",
-      "selectDescription": "Wähle eine Notiz aus der Seitenleiste",
-      "createNote": "Notiz erstellen",
       "emptyFolder": "Keine Notizen in diesem Ordner"
     },
-    "addToFolder": {
-      "title": "Notizen hinzufügen",
-      "searchPlaceholder": "Notizen zum Hinzufügen suchen...",
-      "addExisting": "Vorhandene hinzufügen",
-      "addCount": "{{count}} Notizen hinzufügen",
-      "noResults": "Keine passenden Notizen",
-      "noNotesAvailable": "Keine weiteren Notizen verfügbar",
-      "notAdded_one": "{{count}} Notiz konnte nicht hinzugefügt werden",
-      "notAdded_other": "{{count}} Notizen konnten nicht hinzugefügt werden"
-    },
-    "context": {
-      "moveToFolder": "In Ordner verschieben",
-      "delete": "Löschen",
-      "rename": "Umbenennen",
-      "searchFolders": "Ordner suchen...",
-      "noResults": "Keine Ordner gefunden",
-      "newFolder": "Neuer Ordner",
-      "newSubfolder": "Neuer Unterordner",
-      "showInFileManager": "Im {{manager}} anzeigen"
-    },
     "actions": {
-      "done": "Fertig",
-      "chunkProgress": "Teil {{step}} von {{total}}",
-      "emptyReply": "Das Modell hat eine leere Antwort zurückgegeben. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.",
-      "allActions": "Alle Aktionen",
-      "selectAction": "Aktion auswählen",
-      "manage": "Aktionen verwalten...",
-      "addAction": "Neue Aktion",
-      "editAction": "Aktion bearbeiten",
-      "namePlaceholder": "Name der Aktion",
-      "descriptionPlaceholder": "Kurzbeschreibung (optional)",
-      "promptPlaceholder": "Was soll die KI mit dem Notizeninhalt tun?",
-      "builtIn": "Integriert",
-      "save": "Speichern",
-      "update": "Aktualisieren",
-      "cancel": "Abbrechen",
-      "noActions": "Noch keine benutzerdefinierten Aktionen",
-      "promptLabel": "Anweisung",
-      "emptyEditorTitle": "Aktion auswählen",
-      "emptyEditorDescription": "Wählen Sie eine Aktion aus der Liste oder erstellen Sie eine neue",
       "builtin": {
         "generateNotes": {
           "name": "KI-Zusammenfassung",
@@ -5287,60 +4964,8 @@
         }
       },
       "errors": {
-        "noModel": "Kein KI-Modell ausgewählt. Konfigurieren Sie eins in den Einstellungen.",
-        "actionFailed": "Aktion fehlgeschlagen",
-        "noEndpoint": "Keine URL für den selbst gehosteten Server festgelegt. Konfigurieren Sie eine in den Einstellungen.",
-        "outputTruncated": "Dem KI-Modell ging der Platz aus, bevor es fertig war. Die Notiz bleibt daher unverändert.",
-        "outputSpentThinking": "Das KI-Modell hat sein gesamtes Ausgabelimit mit Nachdenken verbraucht und keine Notizen geschrieben. Die Notiz bleibt daher unverändert. Aktivieren Sie unter Einstellungen → Sprachmodell → Notizformatierung „Denkausgabe deaktivieren“ oder wählen Sie ein Modell, das weniger nachdenkt, und versuchen Sie es erneut.",
-        "outputSpentThinkingDisabled": "Das KI-Modell hat sein gesamtes Ausgabelimit mit Nachdenken verbraucht und keine Notizen geschrieben, obwohl „Denkausgabe deaktivieren“ aktiv ist. Die Notiz bleibt daher unverändert. Wählen Sie unter Einstellungen → Sprachmodell → Notizformatierung ein anderes Modell.",
-        "outputSpentThinkingOtherModel": "Das KI-Modell hat sein gesamtes Ausgabelimit mit Nachdenken verbraucht und keine Notizen geschrieben. Die Notiz bleibt daher unverändert. Wählen Sie unter Einstellungen → Sprachmodell → Notizformatierung ein Modell, das weniger nachdenkt.",
-        "nothingToSummarize": "Diese Notiz enthält noch nichts zum Zusammenfassen, daher bleibt die KI-Zusammenfassung unverändert.",
-        "saveFailed": "Speichern nicht möglich. Prüfen Sie, dass nichts zu lang ist, und versuchen Sie es erneut."
-      },
-      "tab": "Aktionen",
-      "output": {
-        "chat": "Chat",
-        "summary": "KI-Zusammenfassung",
-        "chatHint": "Diese Aktion antwortet im Chat. Deine gespeicherte KI-Zusammenfassung bleibt unverändert.",
-        "summaryHint": "Diese integrierte Aktion aktualisiert deine gespeicherte KI-Zusammenfassung. Du kannst die Änderung rückgängig machen."
-      },
-      "applied": "KI-Zusammenfassung mit {{name}} aktualisiert"
-    },
-    "templates": {
-      "defaultLabel": "Standardvorlage für Zusammenfassungen",
-      "defaultHint": "Diese Vorlage für die Zusammenfassungsschaltfläche nach einem Meeting verwenden.",
-      "defaultBadge": "Standard",
-      "saveBeforeDefault": "Speichere diese Vorlage, um sie als Standard festzulegen.",
-      "defaultSaveFailed": "Die Standardvorlage konnte nicht aktualisiert werden. Versuche es erneut.",
-      "tab": "Vorlagen",
-      "managerTitle": "Vorlagen & Aktionen",
-      "manage": "Vorlagen verwalten...",
-      "select": "Vorlage auswählen",
-      "regenerate": "Neu generieren",
-      "addTemplate": "Neue Vorlage",
-      "editTemplate": "Vorlage bearbeiten",
-      "namePlaceholder": "Name der Vorlage",
-      "contextLabel": "Kontext",
-      "contextPlaceholder": "Um welche Art von Besprechung geht es, und worauf soll sich die Zusammenfassung konzentrieren?",
-      "sectionsLabel": "Abschnitte",
-      "addSection": "Abschnitt hinzufügen",
-      "sectionHeadingPlaceholder": "Überschrift des Abschnitts",
-      "sectionInstructionPlaceholder": "Was gehört in diesen Abschnitt?",
-      "moveSectionUp": "Abschnitt nach oben verschieben",
-      "moveSectionDown": "Abschnitt nach unten verschieben",
-      "removeSection": "Abschnitt entfernen",
-      "noSectionsHint": "Ohne Abschnitte ist der Kontext die gesamte Anweisung für die Zusammenfassung.",
-      "noTemplates": "Noch keine Vorlagen",
-      "emptyEditorTitle": "Vorlage auswählen",
-      "emptyEditorDescription": "Wählen Sie eine Vorlage aus der Liste oder erstellen Sie eine neue",
-      "outputHint": "Eine Vorlage erstellt oder ersetzt die KI-Zusammenfassung anhand deiner Notizen und des Transkripts."
-    },
-    "realtimeBanner": {
-      "message": "Echtzeit-Transkription mit Pro verfügbar",
-      "upgrade": "Upgraden"
-    },
-    "enhance": {
-      "title": "Verbesserungsfehler"
+        "noEndpoint": "Keine URL für den selbst gehosteten Server festgelegt. Konfigurieren Sie eine in den Einstellungen."
+      }
     },
     "speaker": {
       "you": "Du",
@@ -5351,81 +4976,15 @@
       "identifyingSpeakers": "Sprecher werden identifiziert...",
       "liveAccuracyHint": "Sprecher werden noch identifiziert. Die Genauigkeit der Beschriftung verbessert sich, sobald das Gespräch endet.",
       "speakersIdentified": "Sprecher identifiziert",
-      "typeNamePlaceholder": "Namen eingeben",
-      "nameOrEmailPlaceholder": "Name oder E-Mail eingeben",
-      "knownSpeakers": "Bekannte Sprecher",
-      "thisIsMe": "Das bin ich",
-      "meetingAttendees": "Meeting-Teilnehmer",
-      "createNewPrefix": "Erstellen",
-      "addContact": "Kontakt hinzufügen",
-      "emailPlaceholder": "name@beispiel.de",
-      "save": "Speichern",
-      "cancel": "Abbrechen",
       "assignName": "Name zuweisen",
-      "isThisPerson": "Ist das {{name}}?",
-      "selected": "{{n}} ausgewählt",
-      "assignTo": "Zuweisen zu…",
-      "deselectAll": "Alle abwählen",
       "confirmed": "Bestätigt",
-      "nameAssigned": "Name zugewiesen",
-      "state": {
-        "provisional": "Vorläufig",
-        "confirmed": "Bestätigt",
-        "suggested": "Vorgeschlagen",
-        "locked": "Fixiert"
-      },
-      "pill": {
-        "identifying": "Sprecher werden identifiziert",
-        "finalizing": "Sprecher werden finalisiert…",
-        "justYou": "Nur du",
-        "assumedHint": "Standard: 2 — bei Bedarf anpassen",
-        "assumedHintAuto": "Standard: 2 — weitere werden automatisch erkannt",
-        "speakersLabel": "Sprecher",
-        "sharedMic": "Geteiltes Mikrofon",
-        "sharedMicAria": "Mehrere Personen am selben Mikrofon für diese Aufnahme unterscheiden",
-        "sharedMicTooltip": "Für zwei oder mehr Personen im selben Raum: trennt ihre Stimmen nach dem Ende der Aufnahme",
-        "incAria": "Erwartete Sprecheranzahl erhöhen",
-        "decAria": "Erwartete Sprecheranzahl verringern"
-      },
-      "consentNotice": "Hole immer die Zustimmung ein, wenn du andere aufnimmst",
-      "rosterTitle": "Sprecher",
-      "unmappedCount": "{{count}} unbenannt",
-      "turnCount_one": "{{count}} Beitrag",
-      "turnCount_other": "{{count}} Beiträge",
-      "firstAt": "erstmals um {{time}}",
-      "confirmSuggestion": "{{name}} bestätigen",
-      "dismissSuggestion": "Vorschlag verwerfen",
-      "scopeAria": "Sprecherlabel anwenden auf",
-      "scopeAllTurns_one": "Dieser {{count}} Beitrag",
-      "scopeAllTurns_other": "Alle {{count}} Beiträge",
-      "scopeThisTurn": "Nur diesen Beitrag",
-      "mergeWith": "Zusammenführen mit…",
-      "splitTurnAction": "Beitrag teilen…",
-      "splitShort": "Teilen",
-      "splitPointLabel": "Teilen nach „{{sentence}}“",
-      "splitSecondSpeaker": "Zweiter Sprecher",
-      "splitAssignSecondTo": "Zweiten Teil zuweisen an",
-      "splitOtherSpeaker": "Andere…",
-      "splitConfirm": "Beitrag teilen",
-      "waitingForSpeakersBeforeSummary": "Warte auf Sprecherlabels vor der Zusammenfassung…",
-      "generateNow": "Jetzt erstellen",
-      "summaryOutOfSyncBanner": "Sprechernamen aktualisiert",
-      "summaryUpdated": "Zusammenfassung mit neuen Sprechernamen aktualisiert",
-      "updateSummaryAction": "Zusammenfassung aktualisieren",
-      "regenerateSummaryAction": "Neu erstellen"
+      "nameAssigned": "Name zugewiesen"
     },
     "overview": {
       "subtitle": {
         "team": "Notizen sind für alle in diesem Space sichtbar.",
         "private": "Nur du kannst diese Notizen sehen."
       },
-      "meta": {
-        "folders_one": "{{count}} Ordner",
-        "folders_other": "{{count}} Ordner",
-        "members_one": "{{count}} Mitglied",
-        "members_other": "{{count}} Mitglieder"
-      },
-      "subfolders": "Unterordner",
       "banner": {
         "title": {
           "team": "Dein Teamspace",
@@ -5434,46 +4993,13 @@
         "body": {
           "team": "Verwandle Gespräche in geteiltes Wissen. Stelle Nutzerinterviews, Vertriebsgespräche und Team-Meetings dort ein, wo alle sie finden.",
           "private": "Bewahre Meeting-Notizen, Ideen und Entwürfe an einem Ort auf – und frag nach allem in diesem Space."
-        },
-        "dismiss": "Ausblenden"
-      },
-      "ask": {
-        "placeholder": "Frag etwas",
-        "chips": {
-          "catchUp": "Bring mich auf den neuesten Stand",
-          "keyDecisions": "Liste die wichtigsten Entscheidungen auf",
-          "openActionItems": "Liste die offenen Aufgaben auf"
         }
-      },
-      "invite": "Einladen",
-      "author": {
-        "you": "Du"
-      },
-      "emptyShowcase": {
-        "heading": "Was du mit jeder Notiz tun kannst",
-        "customize": "Anpassen",
-        "templatesDescription": "Lege fest, wie KI deine Notizen zusammenfasst – wähle ein integriertes Format oder eigene Abschnitte.",
-        "browseTemplates": "Vorlagen durchsuchen",
-        "actionsDescription": "Führe Ein-Klick-Aktionen auf jeder Notiz aus, um Follow-ups zu entwerfen, Aufgaben zu sammeln oder Zusammenfassungen zu kürzen.",
-        "browseActions": "Aktionen durchsuchen",
-        "newTemplate": "Neu",
-        "newAction": "Neu"
       }
     },
     "assistantUndo": {
       "applied": "Der Assistent hat „{{title}}“ aktualisiert",
       "changed": "Diese Notiz wurde nach der Änderung des Assistenten erneut geändert. Rückgängig ist nicht mehr verfügbar.",
       "failed": "Die Änderung konnte nicht rückgängig gemacht werden. Bitte versuche es erneut."
-    },
-    "folderMore": {
-      "more": "{{count}} weitere",
-      "search": "{{count}} Notizen in {{folder}} durchsuchen",
-      "newest": "Neueste zuerst",
-      "openFolder": "Ordner öffnen",
-      "empty": "Keine passenden Notizen",
-      "loading": "Notizen werden geladen…",
-      "retry": "Notizen konnten nicht geladen werden. Erneut versuchen",
-      "results": "{{count}} von {{total}} Notizen"
     }
   },
   "dictionary": {
@@ -7364,70 +6890,14 @@
     "deleteNote": "Notiz löschen",
     "deleteConfirmTitle": "Notiz löschen?",
     "deleteConfirmDescription": "Diese Notiz wird dauerhaft gelöscht und kann nicht wiederhergestellt werden.",
-    "deleteConfirm": "Löschen",
-    "share": {
-      "button": "Teilen",
-      "dialog": {
-        "title": "Notiz teilen",
-        "description": "Lade Personen per E-Mail ein oder teile einen Link zu dieser Notiz.",
-        "searchPlaceholder": "Personen, Ordner oder E-Mails suchen",
-        "noResults": "Keine Treffer gefunden",
-        "emailLabel": "Personen, Ordner oder E-Mail",
-        "shareButton": "Teilen",
-        "createLink": "Link erstellen",
-        "copyLink": "Link kopieren",
-        "copied": "Kopiert",
-        "replaceLink": {
-          "title": "Freigabelink ersetzen?",
-          "description": "Dieses Gerät hat den aktuellen Link nicht, daher wird zum Kopieren ein neuer erstellt. Der alte Link funktioniert dann nicht mehr, auch nicht in Einladungs-E-Mails. Sende jede Einladung erneut, damit Eingeladene die Notiz weiterhin öffnen können.",
-          "confirm": "Link ersetzen"
-        },
-        "export": "Exportieren",
-        "owner": "Eigentümer",
-        "editor": "Kann bearbeiten",
-        "viewer": "Kann ansehen",
-        "teamAudience": "Alle in diesem Teamspace",
-        "pending": "Ausstehend",
-        "accepted": "Hat Zugriff",
-        "resend": "Einladung erneut senden",
-        "revoke": "Entfernen",
-        "invitationActions": "Einladungsaktionen",
-        "resendSent": "Einladung gesendet",
-        "resendThrottled": "Einladung wurde kürzlich gesendet. Versuche es in einer Minute erneut.",
-        "syncPrompt": "Beim Teilen wird eine Kopie dieser Notiz in deiner Prompt Engine-Cloud gespeichert. Nur du kannst sie sehen, bis du auswählst, mit wem du sie teilst.",
-        "syncAndShare": "Notiz synchronisieren",
-        "visibility": {
-          "label": "Sichtbarkeit",
-          "private": "Privat",
-          "privateOption": "Privat — nur du",
-          "link": "Jeder mit dem Link",
-          "domain": "Alle bei {{domain}} mit dem Link",
-          "invited": "Nur eingeladene Personen"
-        },
-        "error": {
-          "invalidEmail": "Gib eine gültige E-Mail-Adresse ein",
-          "alreadyInvited": "{{email}} ist bereits eingeladen",
-          "inviteFailed": "Die Einladung konnte nicht gesendet werden. Versuche es erneut.",
-          "visibilityFailed": "Die Freigabe konnte nicht aktualisiert werden. Versuche es erneut.",
-          "copyFailed": "Der Link konnte nicht kopiert werden. Versuche es erneut.",
-          "revokeFailed": "Die Einladung konnte nicht entfernt werden. Versuche es erneut.",
-          "resendFailed": "Die Einladung konnte nicht erneut gesendet werden. Versuche es erneut.",
-          "syncFailed": "Die Notiz konnte nicht synchronisiert werden. Versuche es erneut.",
-          "loadFailed": "Freigabeeinstellungen konnten nicht geladen werden",
-          "retry": "Erneut versuchen"
-        }
-      }
-    }
+    "deleteConfirm": "Löschen"
   },
   "commandSearch": {
-    "allSpaces": "Alle Bereiche",
     "title": "Suche",
     "description": "In Notizen und Transkripten suchen",
     "placeholder": "Notizen und Transkripte durchsuchen…",
     "sections": {
-      "notes": "Notizen",
-      "transcripts": "Transkripte",
-      "jumpTo": "Gehe zu"
+      "transcripts": "Transkripte"
     },
     "noResults": "Keine Ergebnisse",
     "emptyState": "Tippen, um zu suchen",
@@ -7458,13 +6928,6 @@
     "title": "Berechtigungen erforderlich",
     "description": "Prompt Engine benötigt einige Berechtigungen, um auf diesem Computer zu funktionieren.",
     "continue": "Weiter"
-  },
-  "embeddedChat": {
-    "askPlaceholder": "Frag etwas zu deiner Notiz",
-    "close": "Chat schließen",
-    "newChat": "Neuer Chat",
-    "conversationSelector": "Unterhaltung wechseln",
-    "history": "Verlauf"
   },
   "transcriptionPreview": {
     "label": "Vorschau",

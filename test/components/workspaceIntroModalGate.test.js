@@ -110,7 +110,6 @@ async function setup(t) {
   const load = async (path) => (await vite.ssrLoadModule(path)).default;
   const WorkspaceSwitcher = await load("/components/WorkspaceSwitcher.tsx");
   const modals = {
-    structureIntro: await load("/components/notes/NotesStructureIntroDialog.tsx"),
     joinYourTeam: await load("/components/JoinYourTeamModal.tsx"),
     postMigration: await load("/components/PostMigrationOnboarding.tsx"),
     toneStyle: await load("/components/toneStyle/ToneStyleSetupDialog.tsx"),
@@ -157,11 +156,6 @@ const JOINABLE = [
 ];
 
 for (const [name, open, closed] of [
-  [
-    "the notes structure intro",
-    (m) => React.createElement(m.structureIntro, { open: true, onOpenChange() {} }),
-    (m) => React.createElement(m.structureIntro, { open: false, onOpenChange() {} }),
-  ],
   [
     "Join your team",
     (m) =>
@@ -226,7 +220,9 @@ for (const [answer, introOpen] of [
 test("unmounting an open gated modal releases the gate", async (t) => {
   const { modals, render, useModalGateStore } = await setup(t);
 
-  await render(React.createElement(modals.structureIntro, { open: true, onOpenChange() {} }));
+  await render(
+    React.createElement(modals.postMigration, { open: true, onOpenChange() {}, onDone() {} })
+  );
   assert.equal(globalThis.__intro.open, false);
 
   await render(null);
