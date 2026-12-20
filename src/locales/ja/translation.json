@@ -54,18 +54,6 @@
         "FILE_TOO_LARGE": "このファイルは大きすぎてインポートできません。",
         "generic": "ファイルの読み込み中に問題が発生しました。"
       }
-    },
-    "meeting": {
-      "speakerDetection": {
-        "title": "話者を識別してラベル付け",
-        "description": "オフにすると、文字起こしには「あなた」と「他の人」と表示されます"
-      },
-      "micChannel": {
-        "title": "マイクのチャンネル",
-        "description": "オーディオインターフェースでマイクを接続している入力です。2番目の入力に接続したマイクの音をノート録音が拾わない場合は、入力 2 を選んでください。",
-        "input1": "入力 1",
-        "input2": "入力 2"
-      }
     }
   },
   "tray": {
@@ -274,8 +262,6 @@
         "title": "3 分で Prompt Engine を設定",
         "microphoneDescription": "録音中だけ音声を聞き取ります。",
         "accessibilityDescription": "どのアプリにもテキストを貼り付けます。",
-        "systemAudioTitle": "システムオーディオ",
-        "systemAudioDescription": "通話相手の音声を録音します。",
         "screenContextDescription": "アシスタントが画面を見られるようにします。",
         "enable": "有効にする",
         "enabled": "有効"
@@ -379,28 +365,6 @@
         "processing": "音声をテキストに変換中…",
         "stop": "停止",
         "typing": "入力中…"
-      },
-      "notes": {
-        "title": "ボットなしで会議を録音 — Prompt Engine Notes",
-        "titleLineOne": "ボットなしでミーティングを録音",
-        "titleLineTwoPrefix": "Prompt Engine の",
-        "titleLineTwoBrand": "Notes",
-        "description": "Prompt Engine は会話をわかりやすいノートに変換します。ミーティングボットが通話に参加することはありません。",
-        "hero": {
-          "description": "ミーティングを録音すれば、Prompt Engine が会話をわかりやすく整理されたノートに変換します。",
-          "chat": "ミーティングノートとチャット",
-          "transcript": "全文の文字起こしを確認",
-          "speakers": "誰が何を話したかを確認"
-        },
-        "connectors": {
-          "connect": "接続",
-          "googleTitle": "Google カレンダー",
-          "googleDescription": "ミーティングを同期します。",
-          "microsoftTitle": "Microsoft Outlook",
-          "microsoftDescription": "仕事のミーティングと招待を取り込みます。",
-          "appleTitle": "Apple カレンダー",
-          "appleDescription": "Mac と iPhone の予定を同期します。"
-        }
       },
       "setupChoice": {
         "title": "Prompt Engine のセットアップを選択",
@@ -628,8 +592,6 @@
       "requiredForApp": "Prompt Engine の動作に必要です",
       "microphoneRequired": "マイクへのアクセスが必要です",
       "openSystemSettings": "システム設定を開く",
-      "systemAudioTitle": "システムオーディオ",
-      "systemAudioDescription": "会議レコーダーが通話の相手側の音声（会議、講義、ポッドキャストなど）を聴けるようにします。後から設定で有効にできます。",
       "optional": "任意",
       "recommended": "推奨",
       "accessibilityTroubleshooting": "システム設定 → アクセシビリティで、Prompt Engineのスイッチをオフにしてから再度オンにしてください。Prompt Engineがリストに表示されていない場合は、+ をクリックしてアプリケーションフォルダから追加してください。それでも解決しませんか？support@openwhispr.com までメールでお問い合わせください。"
@@ -1161,8 +1123,7 @@
       },
       "micDisconnected": {
         "title": "マイクが切断されました",
-        "description": "録音は継続中です。マイクが利用可能になると自動的に再開されます。",
-        "meetingDescription": "ミーティングはシステム音声の録音を継続しており、マイクの録音は自動的に再開されます。"
+        "description": "録音は継続中です。マイクが利用可能になると自動的に再開されます。"
       },
       "micRestored": {
         "title": "マイクが復旧しました",
@@ -2178,14 +2139,7 @@
         "title": "通知",
         "description": "Prompt Engine が表示できる通知を設定します",
         "disableAll": "すべての通知を無効にする",
-        "disableAllDescription": "エラーメッセージ以外をすべて消音にする",
-        "meetingDetection": "会議の検出",
-        "meetingDetectionDescription": "会議が検出されたときに通知して録音を開始できるようにする",
-        "ignoredApps": "無視するアプリ",
-        "ignoredAppsDescription": "これらのアプリがマイクを使っても会議の確認を表示しません",
-        "stopIgnoringApp": "無視をやめる",
-        "calendarReminders": "カレンダーリマインダー",
-        "calendarRemindersDescription": "予定された会議がまもなく始まるときに通知する"
+        "disableAllDescription": "エラーメッセージ以外をすべて消音にする"
       },
       "clipboard": {
         "title": "クリップボード",
@@ -2368,9 +2322,7 @@
         "rowDescription": "アプリの再インストールや再ビルド後の問題を修正するために、システム設定で Prompt Engine を削除してから再追加",
         "title": "アクセシビリティの権限をリセット"
       },
-      "optional": "任意",
       "systemAudioTitle": "システムオーディオ",
-      "systemAudioDescription": "会議、通話、講義、ポッドキャストなど、システム音声を文字起こしします。",
       "grantAccess": "アクセスを許可",
       "test": "テスト",
       "testAndGrant": "テストして許可",
@@ -2428,7 +2380,6 @@
       "description": "ディクテーションとノート録音用のエンジンを選択",
       "tabs": {
         "dictation": "ディクテーション",
-        "noteRecording": "ノート録音",
         "upload": "音声のアップロード"
       },
       "selfHostedStreamingNote": "ストリーミング文字起こしに対応したサーバーが必要です。"
@@ -2506,12 +2457,6 @@
       "fourierEnglishPilot": "英語が選択され、辞書が空の場合に、録音の終了後に文字起こしします。",
       "transcriptionPreview": "リアルタイム文字起こしプレビュー",
       "transcriptionPreviewDescription": "クリーンアップ前にフローティングウィンドウで文字起こしを表示",
-      "aec": {
-        "toggle": {
-          "title": "会議のエコーキャンセル",
-          "description": "マイクに漏れ込む会議の音声をキャンセルします。ヘッドフォンやイヤフォンを使用しているときはオフのままにしてください。キャンセルすべきエコーがなく、あなたの声を完全に抑制してしまう可能性があります。"
-        }
-      },
       "vad": {
         "title": "音声アクティビティ検出",
         "description": "ローカル Whisper 文字起こしで Silero VAD が発話を検出・分割する方法を設定します",
@@ -2519,14 +2464,6 @@
           "dictation": {
             "title": "ディクテーションで Silero VAD を使用",
             "description": "ローカルディクテーションで音声アクティビティ検出を有効化"
-          },
-          "noteRecording": {
-            "title": "ノート録音で Silero VAD を使用",
-            "description": "ローカルノート録音で音声アクティビティ検出を有効化"
-          },
-          "meeting": {
-            "title": "会議で Silero VAD を使用",
-            "description": "ローカル会議文字起こしで音声アクティビティ検出を有効化"
           }
         },
         "fields": {
@@ -2555,9 +2492,7 @@
             "info": "区間を連結するときに途切れないよう、次の区間に延長する音声の長さです。"
           }
         }
-      },
-      "meetingEnterpriseOnly": "組織はエンタープライズクラウドの文字起こしのみを許可しており、会議の録音にはまだ対応していません。",
-      "meetingCloudSignedOut": "サインアウト中は OpenWhispr Cloud でノート録音を開始できません。上で別のエンジンを選択してください。"
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -4571,43 +4506,9 @@
       "disabledByOrg": "組織によって音声のアップロードが無効にされています。"
     },
     "meeting": {
-      "modelRecovery": {
-        "title": "このノートの文字起こし方法を選択",
-        "missing": "{{model}} はインストールされていません。録音はまだ始まっていません。",
-        "availableAgain": "{{model}} が再び使用できるようになりました。録音はまだ始まっていません。",
-        "inventoryError": "インストール済みのモデルを確認できませんでした。録音はまだ始まっていません。",
-        "installedModels": "インストール済みのモデル",
-        "languages": "対応言語数：{{total}}",
-        "recordWith": "{{model}} で録音",
-        "dictation": "インストール済みで、ディクテーションに使用中です。今後はノート録音にもこのモデルを使用します。",
-        "local": "インストール済みです。今後はノート録音にこのモデルを使用します。",
-        "cloud": "今回の録音にクラウドを使用",
-        "cloudDisclosure": "今回の録音の音声は、文字起こしのために OpenWhispr に送信されます。",
-        "download": "ローカルモデルをダウンロード",
-        "choose": "文字起こし方法を選択"
-      },
-      "title": "議事録",
       "description": "文字起こしと構造化されたサマリー",
       "back": "戻る",
       "restrictedByOrg": "会議の文字起こしは組織によって制限されています。",
-      "unsupportedProvider": "ノート録音ではライブ文字起こしに {{provider}} を利用できません。設定を開き、ローカルまたはストリーミング対応プロバイダーを選択してください。",
-      "noProviderSelected": "ノート録音のプロバイダーが選択されていません。設定を開き、ローカルまたはストリーミング対応プロバイダーを選択してください。",
-      "signInRequired": "ノート録音にはサインインが必要です。サインインしてください。",
-      "signInExpired": "サインインの有効期限が切れたため、ノート録音の接続を更新できず、録音が停止する可能性があります。この録音が終わったら、もう一度サインインしてください。",
-      "systemAudioSilent": {
-        "title": "会議の音声がまだ検出されていません",
-        "description": "これまでのところ、音声を拾っているのはマイクのみです。ビデオ会議中の場合は、会議の音声がこのコンピューターで再生されており、ミュートになっていないことを確認してください。対面で録音している場合は、この通知は無視してかまいません。マイクが室内の音を拾います。"
-      },
-      "localTranscriptionLagging": {
-        "title": "ローカル文字起こしが遅れています",
-        "description": "音声は引き続き録音され、チャンクごとに文字起こしされますが、リアルタイムの表示が遅れる場合があります。続く場合は、次回の録音に向けて、設定でより高速なローカルモデルを選択してください。"
-      },
-      "micInput2": {
-        "title": "マイクが入力 2 に接続されている可能性があります",
-        "description": "入力 1 は無音ですが、入力 2 で音声を検出しています。ノート録音を入力 2 に切り替えますか？",
-        "switch": "入力 2 に切り替える",
-        "keep": "入力 1 のままにする"
-      },
       "systemAudioInterrupted": {
         "title": "会議の音声が中断されました",
         "description": "システム音声の取り込みが停止し、再起動しています。通話の数秒間が文字起こしから欠落する可能性があります。"
@@ -4622,60 +4523,12 @@
       },
       "externalAttendeesBlocked": "この会議には組織外の参加者がいます。組織のポリシーにより、この会議の文字起こしは許可されていません。",
       "externalAttendeesUnverifiable": "Prompt Engine は招待者全員の所属を確認できませんでした。組織で文字起こしが許可されているのは内部会議のみです。",
-      "externalAttendeesStopped": "組織外の人が招待されているため、録音を停止しました。引き続きメモを取れます。",
-      "participantNoticeRequired": "録音前に参加者全員にお知らせください",
-      "participantNoticeRefused": "組織のポリシーにより、録音前に全員へ知らせる必要があります。確認のため、もう一度録音を開始してください。",
-      "participantNotice": "この会議では Prompt Engine を使って文字起こしを行います。",
-      "participantNoticeInstructions": "次の通知文を読み上げるか、会議のチャットに投稿してください。全員に伝えた後に録音が始まります。",
-      "copyParticipantNotice": "通知文をコピー",
-      "confirmParticipantNotice": "全員に伝えました",
-      "participantNoticeCopied": "通知文をコピーしました。会議のチャットに貼り付けて送信するか、読み上げてください。全員に伝えた後に録音が始まります。",
-      "participantNoticeCopiedLimited": "通知文をコピーしましたが、一部のアプリでは貼り付けられない場合があります。貼り付けられない場合は読み上げてください。全員に伝えた後に録音が始まります。",
-      "participantNoticeCopyFailed": "通知文をコピーできませんでした。代わりに読み上げてください。全員に伝えた後に録音が始まります。",
-      "participantNoticeCopiedLabel": "コピー済み",
-      "retryParticipantNotice": "もう一度送信",
-      "participantNoticePosted": "会議チャットに参加者への通知を送信しました",
-      "participantNoticePostedInClient": "{{client}} チャットに参加者への通知を送信しました",
-      "participantNoticeReasons": {
-        "permissionDenied": "アクセシビリティ権限が付与されていないため、Prompt Engine は自動送信できませんでした。システム設定で許可するか、手動で全員に伝えてください。",
-        "unsupportedPlatform": "このデバイスではチャットへの自動通知はまだ利用できません。録音前に全員へ伝えてください。",
-        "unsupportedClient": "この会議アプリではチャットへの自動通知はまだ利用できません。録音前に全員へ伝えてください。",
-        "noActiveMeeting": "アクティブな Zoom または Microsoft Teams の会議が見つかりませんでした。対面または別のアプリで会議している場合は、録音前に全員へ伝えてください。",
-        "lobbyWaiting": "まだ会議の待機室にいるようです。会議に参加してから再試行するか、参加後に全員へ伝えてください。",
-        "ambiguousMeeting": "複数のアクティブな会議ウィンドウが開いているため、Prompt Engine は自動送信しませんでした。",
-        "chatDisabled": "会議チャットが無効になっているため、Prompt Engine は通知を送信できませんでした。",
-        "privateChatOnly": "会議チャットの送信先が「全員」になっていないため、Prompt Engine は通知を送信できませんでした。",
-        "draftPresent": "会議チャットに未送信の下書きがあるため、Prompt Engine は上書きしませんでした。",
-        "deliveryUncertain": "チャットへの通知送信を確認できませんでした。再送信する前に会議チャットを確認してください。",
-        "chatUnavailable": "Prompt Engine は会議チャットに通知を自動送信できませんでした。"
-      },
-      "internalAttendeesQuestion": "この会議の参加者は全員、あなたの組織に所属していますか？",
-      "internalAttendeesConfirm": "はい、開始します",
-      "internalAttendeesContinue": "はい、続行します",
       "recordingDisabledByOrg": "組織によって会議の録音が無効にされています。",
-      "stoppedSarvamKeyChanged": "Sarvam の API キーが変更されたため、録音を停止しました。",
-      "recordingInAnotherNote": "別のノートで録音中です。ここで録音を開始するには、先にそちらの録音を停止してください。",
-      "recordingSwitched": "このミーティングを文字起こしするため、「{{title}}」の録音を停止しました。",
-      "recordingSwitchedUntitled": "このミーティングを文字起こしするため、前の録音を停止しました。",
-      "noteUnavailable": "このノートは利用できなくなったため、録音を開始しませんでした。",
-      "meetingLimitReached": "今月のクラウド会議文字起こしの時間を使い切りました。引き続きクラウドで会議を文字起こしするには、アップグレードしてください。",
-      "meetingHoursUsedUp": {
-        "title": "今月のクラウド会議時間を使い切りました",
-        "description": "この会議は最後まで文字起こしされました。引き続きクラウドで会議を文字起こしするには、アップグレードしてください。"
-      },
-      "stoppedAccountChanged": "サインアウトまたはアカウントの切り替えにより、録音を停止しました。",
-      "stoppedPolicyUnresolved": "組織の設定を確認できなかったため、録音を停止しました。",
-      "stoppedWorkspaceChanged": "ワークスペースを切り替えたため、録音を停止しました。",
       "recordingCopy": {
         "title": "録音を新しいメモに移しました",
         "description": "「{{title}}」は録音中に削除されました。文字起こしはプライベートの新しいメモに保存されます。",
         "open": "メモを開く"
       }
-    },
-    "meetingPill": {
-      "returnToNote": "録音に戻る",
-      "waitingForMicrophone": "マイクを待っています",
-      "micMuted": "マイクはミュート中"
     },
     "realtimeBanner": {
       "message": "Pro でリアルタイム文字起こしが利用可能",
@@ -5545,8 +5398,7 @@
       "stopListening": "録音を停止",
       "startListening": "録音を開始",
       "hideForNow": "一時的に非表示",
-      "askAssistant": "アシスタントに質問",
-      "startMeetingRecording": "ミーティングの録音を開始"
+      "askAssistant": "アシスタントに質問"
     }
   },
   "dictationAgent": {
@@ -5928,12 +5780,6 @@
       "addAnother": "別のカレンダーを追加",
       "primaryOnly": "メインカレンダーのみ同期",
       "primaryOnlyDescription": "共有されたカレンダーの予定は無視します。",
-      "disconnect": "切断",
-      "disconnectConfirm": "{{email}} を切断しますか？",
-      "disconnectDescription": "このカレンダーからの会議メモは記録されなくなります。",
-      "systemAudioRequired": "システムオーディオの権限が必要です",
-      "systemAudioDescription": "会議を文字起こしするには、Prompt Engine に他の参加者の音声を録音するためのシステムオーディオの権限が必要です。画面を録画することはありません。システム設定に移動して有効にします。",
-      "openSettings": "システム設定を開く",
       "connectFailed": "接続に失敗しました",
       "connectFailedDescription": "Google Calendar への接続中にエラーが発生しました。もう一度お試しください。"
     },
@@ -5945,9 +5791,6 @@
       "addAnother": "別のカレンダーを追加",
       "primaryOnly": "メインカレンダーのみ同期",
       "primaryOnlyDescription": "共有されたカレンダーの予定は無視します。",
-      "disconnect": "切断",
-      "disconnectConfirm": "{{email}} を切断しますか？",
-      "disconnectDescription": "このカレンダーからの会議メモは記録されなくなります。",
       "connectFailed": "接続に失敗しました",
       "identityConflict": "このメールアドレスはこのデバイスですでに連携されています。元の Microsoft アカウントを選択するか、先に Prompt Engine でそのカレンダーの連携を解除してください。",
       "connectFailedDescription": "Microsoft Calendar への接続中にエラーが発生しました。もう一度お試しください。"
@@ -5955,16 +5798,7 @@
     "appleCalendar": {
       "title": "Apple カレンダー",
       "description": "Calendar.app から会議を読み取ります — iCloud、Google、Exchange、Outlook をまとめて。",
-      "connect": "Apple カレンダーを接続",
-      "connected": "接続済み",
-      "disconnect": "切断",
-      "disconnectConfirm": "Apple カレンダーを切断しますか？",
-      "disconnectDescription": "Apple カレンダーからの会議メモは記録されなくなります。",
-      "permissionDenied": "カレンダーへのアクセスが必要です",
-      "permissionDeniedDescription": "会議を検出するには、Prompt Engine にカレンダーへのアクセスが必要です。システム設定の「プライバシーとセキュリティ」→「カレンダー」で Prompt Engine を有効にしてください。",
-      "openSettings": "システム設定を開く",
-      "connectFailed": "接続に失敗しました",
-      "connectFailedDescription": "Calendar.app への接続中にエラーが発生しました。Prompt Engine を再起動してもう一度お試しください。"
+      "connected": "接続済み"
     },
     "api": {
       "description": "プログラムからのアクセス用にAPIキーを管理",
@@ -6054,9 +5888,6 @@
       "pro": "Pro",
       "proLimit": "無制限",
       "upgrade": "アップグレード"
-    },
-    "notABot": {
-      "description": "Prompt Engine はシステムから直接オーディオをキャプチャします — 参加者としてミーティングに参加することはありません。カレンダーを接続して、通常通りノートを取るだけです。"
     },
     "nav": {
       "label": "連携セクション",
@@ -6986,7 +6817,6 @@
     "connecting": "接続中...",
     "disconnect": "切断",
     "disconnecting": "切断中...",
-    "sync": "同期",
     "syncing": "同期中...",
     "calendarsTitle": "カレンダー",
     "upcomingTitle": "今後の予定",
@@ -6996,23 +6826,7 @@
     "tomorrow": "明日"
   },
   "upcoming": {
-    "now": "進行中",
-    "untitledEvent": "無題のイベント",
-    "joinAndTranscribe": "参加して文字起こし",
-    "takeNotes": "メモを取る",
-    "noEventsToday": "今日の会議はもうありません",
-    "emptyDayDescription": "そろそろ芝生に触れる時間です",
-    "touchGrass": "芝生に触れる",
-    "touchGrassLabel": "芝生です。ポインターか矢印キーでなでてみてください。Esc キーで戻ります。",
-    "noUpcomingEvents": "今後の予定はありません",
-    "moreCalendarsHint": "他のカレンダーも連携しますか？",
-    "connectHere": "ここから連携",
-    "openMeetingLink": "会議リンクを開く",
-    "systemAudioRequired": "他の参加者の音声を録音するには、システムオーディオの権限が必要です。",
-    "openSettings": "システム設定を開く",
-    "connectCalendar": "カレンダーを接続",
-    "connectCalendarDescription": "Prompt Engine を離れずに会議を確認して参加できます。",
-    "finishInBrowser": "ブラウザで接続を完了してください…"
+    "untitledEvent": "無題のイベント"
   },
   "notesView": {
     "searchPlaceholder": "ノートを検索…",
@@ -7506,18 +7320,7 @@
     "maxTargets": "最大{{max}}言語"
   },
   "meetingNotification": {
-    "title": "会議を検出しました",
-    "body": {
-      "detected": "会議中のようです。メモを取りますか？",
-      "starting": "まもなく会議が始まります。メモを取りますか？",
-      "underway": "会議はすでに進行中のようです。メモを取りますか？"
-    },
-    "start": "メモを取る",
-    "join": "参加して文字起こし",
-    "joinOnly": "会議に参加",
-    "ignoreApp": "会議ではありませんか？{{app}} では確認しない",
     "folders": {
-      "choose": "会議フォルダーを選択",
       "search": "フォルダーを検索",
       "clear": "検索をクリア",
       "private": "プライベート",
@@ -7534,8 +7337,6 @@
       "loading": "フォルダーを読み込み中…",
       "unavailable": "フォルダーを読み込めませんでした。",
       "retry": "再試行",
-      "dismiss": "会議通知を閉じる",
-      "selected": "{{destination}}を選択しました",
       "linked": "この会議にはすでにノートがあります。参加しても{{destination}}に保存されます。",
       "errors": {
         "STALE_NOTIFICATION": "この通知は無効になりました。",

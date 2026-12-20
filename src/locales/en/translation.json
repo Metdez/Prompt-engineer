@@ -54,18 +54,6 @@
         "FILE_TOO_LARGE": "This file is too large to import.",
         "generic": "Something went wrong reading the file."
       }
-    },
-    "meeting": {
-      "speakerDetection": {
-        "title": "Identify and label speakers",
-        "description": "When off, transcripts show \"You\" and \"Others\""
-      },
-      "micChannel": {
-        "title": "Microphone channel",
-        "description": "The input your microphone is plugged into on an audio interface. Pick Input 2 if Note Recording hears nothing from a mic on the interface's second input.",
-        "input1": "Input 1",
-        "input2": "Input 2"
-      }
     }
   },
   "tray": {
@@ -274,8 +262,6 @@
         "title": "Set up Prompt Engine in 3 minutes",
         "microphoneDescription": "Listens only while you record.",
         "accessibilityDescription": "Pastes text into any app.",
-        "systemAudioTitle": "System Audio",
-        "systemAudioDescription": "Captures the other side of calls.",
         "screenContextDescription": "Lets the assistant see your screen.",
         "enable": "Enable",
         "enabled": "Enabled"
@@ -379,28 +365,6 @@
         "processing": "Turning your voice into text…",
         "stop": "Stop",
         "typing": "Typing…"
-      },
-      "notes": {
-        "title": "Record meetings without a bot with Prompt Engine Notes",
-        "titleLineOne": "Record meetings without a bot",
-        "titleLineTwoPrefix": "with Prompt Engine",
-        "titleLineTwoBrand": "Notes",
-        "description": "Prompt Engine turns your conversation into clear notes. No meeting bot joins your call.",
-        "hero": {
-          "description": "Record your meeting and let Prompt Engine turn the conversation into clear, organized notes.",
-          "chat": "Chat with your meeting notes",
-          "transcript": "Review the full transcript",
-          "speakers": "See who said what"
-        },
-        "connectors": {
-          "connect": "Connect",
-          "googleTitle": "Google Calendar",
-          "googleDescription": "Sync your meetings.",
-          "microsoftTitle": "Microsoft Outlook",
-          "microsoftDescription": "Bring in work meetings and invites.",
-          "appleTitle": "Apple Calendar",
-          "appleDescription": "Sync events from your Mac and iPhone."
-        }
       },
       "setupChoice": {
         "title": "Choose your Prompt Engine setup",
@@ -628,8 +592,6 @@
       "requiredForApp": "Required for Prompt Engine to work",
       "microphoneRequired": "Microphone access required",
       "openSystemSettings": "Open System Settings",
-      "systemAudioTitle": "System Audio",
-      "systemAudioDescription": "Lets the meeting recorder hear the other side of your calls — meetings, lectures, podcasts. You can turn this on later in Settings.",
       "optional": "Optional",
       "recommended": "Recommended",
       "accessibilityTroubleshooting": "In System Settings → Accessibility, switch Prompt Engine's toggle off and back on. If Prompt Engine isn't in the list at all, click + and add it from your Applications folder. Still stuck? Email support@openwhispr.com."
@@ -1161,8 +1123,7 @@
       },
       "micDisconnected": {
         "title": "Microphone disconnected",
-        "description": "Recording is still active and will resume when a microphone is available.",
-        "meetingDescription": "The meeting is still recording system audio and will resume microphone capture automatically."
+        "description": "Recording is still active and will resume when a microphone is available."
       },
       "micRestored": {
         "title": "Microphone restored",
@@ -1476,7 +1437,6 @@
     "connecting": "Connecting...",
     "disconnect": "Disconnect",
     "disconnecting": "Disconnecting...",
-    "sync": "Sync",
     "syncing": "Syncing...",
     "calendarsTitle": "Calendars",
     "upcomingTitle": "Upcoming",
@@ -1486,23 +1446,7 @@
     "tomorrow": "Tomorrow"
   },
   "upcoming": {
-    "now": "Now",
-    "untitledEvent": "Untitled Event",
-    "joinAndTranscribe": "Join & transcribe",
-    "takeNotes": "Take notes",
-    "noEventsToday": "No more meetings today",
-    "emptyDayDescription": "Time to touch some grass",
-    "touchGrass": "Touch Grass",
-    "touchGrassLabel": "A patch of grass. Brush it with your pointer or the arrow keys. Press Escape to go back.",
-    "noUpcomingEvents": "No upcoming events",
-    "moreCalendarsHint": "Want additional calendars?",
-    "connectHere": "Connect them here",
-    "openMeetingLink": "Open meeting link",
-    "systemAudioRequired": "System Audio permission is needed to capture other participants' audio.",
-    "openSettings": "Open System Settings",
-    "connectCalendar": "Connect your calendar",
-    "connectCalendarDescription": "See your meetings and join them without leaving Prompt Engine.",
-    "finishInBrowser": "Finish connecting in your browser…"
+    "untitledEvent": "Untitled Event"
   },
   "cleanupPrompt": "Cleanup",
   "developerSection": {
@@ -2950,14 +2894,7 @@
         "title": "Notifications",
         "description": "Control which notifications Prompt Engine can show",
         "disableAll": "Disable all notifications",
-        "disableAllDescription": "Silence everything except error messages",
-        "meetingDetection": "Meeting detection",
-        "meetingDetectionDescription": "Notify when a meeting is detected so you can start recording",
-        "ignoredApps": "Ignored apps",
-        "ignoredAppsDescription": "Meeting detection doesn't prompt when these apps use the microphone",
-        "stopIgnoringApp": "Stop ignoring",
-        "calendarReminders": "Calendar reminders",
-        "calendarRemindersDescription": "Notify when a scheduled meeting is about to start"
+        "disableAllDescription": "Silence everything except error messages"
       },
       "clipboard": {
         "title": "Clipboard",
@@ -3140,9 +3077,7 @@
         "rowDescription": "Fix issues after reinstalling or rebuilding the app by removing and re-adding Prompt Engine in System Settings",
         "title": "Reset Accessibility Permissions"
       },
-      "optional": "Optional",
       "systemAudioTitle": "System Audio",
-      "systemAudioDescription": "Transcribe meetings, calls, lectures, podcasts, and other system audio.",
       "grantAccess": "Grant Access",
       "test": "Test",
       "testAndGrant": "Test & Grant",
@@ -3200,7 +3135,6 @@
       "description": "Pick an engine for dictation and note recording",
       "tabs": {
         "dictation": "Dictation",
-        "noteRecording": "Note Recording",
         "upload": "Audio Upload"
       },
       "selfHostedStreamingNote": "Requires a server that supports streaming transcription."
@@ -3278,12 +3212,6 @@
       "fourierEnglishPilot": "Transcribe after release when English is selected and the dictionary is empty.",
       "transcriptionPreview": "Live Transcription Preview",
       "transcriptionPreviewDescription": "Show transcription in a floating window before cleanup",
-      "aec": {
-        "toggle": {
-          "title": "Echo cancellation for meetings",
-          "description": "Cancel meeting audio that leaks into your microphone. Leave this off when using headphones or earphones — there is no echo to cancel and it can suppress your voice entirely."
-        }
-      },
       "vad": {
         "title": "Voice Activity Detection",
         "description": "Configure how Silero VAD detects and segments speech for local Whisper transcription",
@@ -3291,14 +3219,6 @@
           "dictation": {
             "title": "Silero VAD for Dictation",
             "description": "Enable voice activity detection for local dictation transcription"
-          },
-          "noteRecording": {
-            "title": "Silero VAD for Note Recording",
-            "description": "Enable voice activity detection for local note recording transcription"
-          },
-          "meeting": {
-            "title": "Silero VAD for Meetings",
-            "description": "Enable voice activity detection for local meeting transcription"
           }
         },
         "fields": {
@@ -3327,9 +3247,7 @@
             "info": "Audio carried from each segment into the next to avoid abrupt cuts when concatenating."
           }
         }
-      },
-      "meetingEnterpriseOnly": "Your organization only allows enterprise cloud transcription, which does not cover meeting recording yet.",
-      "meetingCloudSignedOut": "Note recordings can't start on OpenWhispr Cloud while you're signed out. Choose another engine above."
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -5073,43 +4991,9 @@
       "disabledByOrg": "Audio upload is disabled by your organization."
     },
     "meeting": {
-      "modelRecovery": {
-        "title": "Choose how to transcribe this note",
-        "missing": "{{model}} is no longer installed. Recording hasn’t started.",
-        "availableAgain": "{{model}} is available again. Recording hasn’t started.",
-        "inventoryError": "Couldn’t check the installed models. Recording hasn’t started.",
-        "installedModels": "Installed models",
-        "languages": "Languages supported: {{total}}",
-        "recordWith": "Record with {{model}}",
-        "dictation": "Already installed and used for Dictation. This will be your Note Recording model.",
-        "local": "Already installed. This will be your Note Recording model.",
-        "cloud": "Use Cloud for this recording",
-        "cloudDisclosure": "Audio from this recording will be sent to OpenWhispr for transcription.",
-        "download": "Download a local model",
-        "choose": "Choose transcription"
-      },
-      "title": "Meeting Notes",
       "description": "Transcriptions & structured summaries",
       "back": "Back",
       "restrictedByOrg": "Meeting transcription is restricted by your organization.",
-      "unsupportedProvider": "Note Recording can't use {{provider}} for live transcription. Open Settings and choose Local or a streaming provider.",
-      "noProviderSelected": "No provider is selected for Note Recording. Open Settings and choose Local or a streaming provider.",
-      "signInRequired": "Note Recording requires you to be signed in. Please sign in.",
-      "signInExpired": "Your sign-in has expired, so Note Recording can't renew its connection and may stop. Sign in again once this recording ends.",
-      "systemAudioSilent": {
-        "title": "No meeting audio detected yet",
-        "description": "Only your microphone has picked up sound so far. On a video call? Check that the meeting audio is playing on this computer and isn't muted. Recording in person? You can ignore this — your microphone captures the room."
-      },
-      "localTranscriptionLagging": {
-        "title": "Local transcription is falling behind",
-        "description": "Audio is still being recorded and transcribed in chunks, but live lines may appear delayed. If this keeps happening, choose a faster local model in Settings for your next recording."
-      },
-      "micInput2": {
-        "title": "Your microphone may be on Input 2",
-        "description": "Input 1 is silent while Input 2 picks up speech. Switch Note Recording to Input 2?",
-        "switch": "Switch to Input 2",
-        "keep": "Keep Input 1"
-      },
       "systemAudioInterrupted": {
         "title": "Meeting audio interrupted",
         "description": "System audio capture stopped and is restarting. A few seconds of the call may be missing from the transcript."
@@ -5124,60 +5008,12 @@
       },
       "externalAttendeesBlocked": "This meeting includes people outside your organization. Your organization doesn't allow transcribing it.",
       "externalAttendeesUnverifiable": "Prompt Engine couldn’t verify everyone on this invite. Your organization only allows transcription of internal meetings.",
-      "externalAttendeesStopped": "Recording stopped because the invite includes someone outside your organization. You can keep taking notes.",
-      "participantNoticeRequired": "Tell everyone before recording",
-      "participantNoticeRefused": "Your organization requires telling everyone before recording. Start recording again to confirm.",
-      "participantNotice": "I’m using Prompt Engine to transcribe this meeting.",
-      "participantNoticeInstructions": "Read this notice aloud or send it in the meeting chat. Recording starts once you’ve told everyone.",
-      "copyParticipantNotice": "Copy notice",
-      "confirmParticipantNotice": "I’ve told everyone",
-      "participantNoticeCopied": "Notice copied. Paste it into the meeting chat and send it, or read it aloud. Recording starts once you’ve told everyone.",
-      "participantNoticeCopiedLimited": "Notice copied, but some apps may not be able to paste it. If pasting doesn’t work, read it aloud. Recording starts once you’ve told everyone.",
-      "participantNoticeCopyFailed": "Couldn’t copy the notice. Read it aloud instead. Recording starts once you’ve told everyone.",
-      "participantNoticeCopiedLabel": "Copied",
-      "retryParticipantNotice": "Try posting again",
-      "participantNoticePosted": "Participant notice posted in meeting chat",
-      "participantNoticePostedInClient": "Participant notice posted in {{client}} chat",
-      "participantNoticeReasons": {
-        "permissionDenied": "Prompt Engine couldn’t post automatically because Accessibility access isn’t granted. Grant Accessibility access in System Settings, or tell everyone yourself.",
-        "unsupportedPlatform": "Automatic chat notices aren’t available on this device yet. Tell everyone before recording.",
-        "unsupportedClient": "Automatic chat notices aren’t available for this meeting app yet. Tell everyone before recording.",
-        "noActiveMeeting": "No active Zoom or Microsoft Teams meeting was found. If you’re meeting in person or in another app, tell everyone before recording.",
-        "lobbyWaiting": "You still appear to be in the meeting lobby. Join the meeting first, or tell everyone once you’re in.",
-        "ambiguousMeeting": "More than one active meeting window is open, so Prompt Engine didn’t post automatically.",
-        "chatDisabled": "Meeting chat appears to be disabled, so Prompt Engine couldn’t post the notice.",
-        "privateChatOnly": "Meeting chat isn’t set to Everyone, so Prompt Engine didn’t post the notice.",
-        "draftPresent": "You have an unsent message in the meeting chat, so Prompt Engine didn’t overwrite it.",
-        "deliveryUncertain": "Prompt Engine couldn’t confirm whether the notice was sent in chat. Check the meeting chat before sending it again.",
-        "chatUnavailable": "Prompt Engine couldn’t post the notice in the meeting chat automatically."
-      },
-      "internalAttendeesQuestion": "Is everyone in this meeting from your organization?",
-      "internalAttendeesConfirm": "Yes, start",
-      "internalAttendeesContinue": "Yes, continue",
       "recordingDisabledByOrg": "Meeting recording is disabled by your organization.",
-      "stoppedSarvamKeyChanged": "Recording stopped because the Sarvam API key changed.",
-      "recordingInAnotherNote": "Another note is recording. Stop that recording before starting one here.",
-      "recordingSwitched": "Stopped recording “{{title}}” to transcribe this meeting.",
-      "recordingSwitchedUntitled": "Stopped the previous recording to transcribe this meeting.",
-      "noteUnavailable": "This note isn't available any more, so recording didn't start.",
-      "meetingLimitReached": "You've used this month's cloud meeting hours. Upgrade to keep transcribing meetings in the cloud.",
-      "meetingHoursUsedUp": {
-        "title": "You've used this month's cloud meeting hours",
-        "description": "This meeting was transcribed in full. Upgrade to keep transcribing meetings in the cloud."
-      },
-      "stoppedAccountChanged": "Recording stopped because you signed out or switched accounts.",
-      "stoppedPolicyUnresolved": "Recording stopped because your organization's settings couldn't be checked.",
-      "stoppedWorkspaceChanged": "Recording stopped because you switched workspaces.",
       "recordingCopy": {
         "title": "Recording moved to a new note",
         "description": "“{{title}}” was deleted during the recording. The transcript is saved in a new note in Private.",
         "open": "Open note"
       }
-    },
-    "meetingPill": {
-      "returnToNote": "Return to recording",
-      "waitingForMicrophone": "Waiting for microphone",
-      "micMuted": "Microphone muted"
     },
     "empty": {
       "title": "No notes here yet",
@@ -5915,8 +5751,7 @@
       "stopListening": "Stop listening",
       "startListening": "Start listening",
       "hideForNow": "Hide for now",
-      "askAssistant": "Ask assistant",
-      "startMeetingRecording": "Start meeting recording"
+      "askAssistant": "Ask assistant"
     }
   },
   "dictationAgent": {
@@ -6298,12 +6133,6 @@
       "addAnother": "Add another calendar",
       "primaryOnly": "Sync primary calendar only",
       "primaryOnlyDescription": "Ignore events from calendars shared with you.",
-      "disconnect": "Disconnect",
-      "disconnectConfirm": "Disconnect {{email}}?",
-      "disconnectDescription": "Meeting notes will no longer be recorded from this calendar.",
-      "systemAudioRequired": "System Audio Permission Required",
-      "systemAudioDescription": "To transcribe meetings, Prompt Engine needs the System Audio permission to capture other participants' audio. We never record your screen. You'll be taken to System Settings to enable it.",
-      "openSettings": "Open System Settings",
       "connectFailed": "Connection Failed",
       "connectFailedDescription": "Something went wrong while connecting Google Calendar. Please try again."
     },
@@ -6315,9 +6144,6 @@
       "addAnother": "Add another calendar",
       "primaryOnly": "Sync primary calendar only",
       "primaryOnlyDescription": "Ignore events from calendars shared with you.",
-      "disconnect": "Disconnect",
-      "disconnectConfirm": "Disconnect {{email}}?",
-      "disconnectDescription": "Meeting notes will no longer be recorded from this calendar.",
       "connectFailed": "Connection Failed",
       "identityConflict": "This address is already connected on this device. Choose the original Microsoft account or disconnect its calendar in Prompt Engine first.",
       "connectFailedDescription": "Something went wrong while connecting Microsoft Calendar. Please try again."
@@ -6325,16 +6151,7 @@
     "appleCalendar": {
       "title": "Apple Calendar",
       "description": "Read meetings from Calendar.app — iCloud, Google, Exchange, and Outlook in one place.",
-      "connect": "Connect Apple Calendar",
-      "connected": "Connected",
-      "disconnect": "Disconnect",
-      "disconnectConfirm": "Disconnect Apple Calendar?",
-      "disconnectDescription": "Meeting notes will no longer be recorded from your Apple Calendar.",
-      "permissionDenied": "Calendar Access Required",
-      "permissionDeniedDescription": "Prompt Engine needs calendar access to detect meetings. Enable Prompt Engine in System Settings under Privacy & Security → Calendars.",
-      "openSettings": "Open System Settings",
-      "connectFailed": "Connection Failed",
-      "connectFailedDescription": "Something went wrong while connecting to Calendar.app. Please restart Prompt Engine and try again."
+      "connected": "Connected"
     },
     "api": {
       "description": "Manage API keys for programmatic access",
@@ -6424,9 +6241,6 @@
       "pro": "Pro",
       "proLimit": "Unlimited",
       "upgrade": "Upgrade"
-    },
-    "notABot": {
-      "description": "Prompt Engine captures audio directly from your system — it never joins your meetings as a participant. Just connect your calendar and take notes as normal."
     },
     "nav": {
       "label": "Integration sections",
@@ -7506,18 +7320,7 @@
     "maxTargets": "Up to {{max}} languages"
   },
   "meetingNotification": {
-    "title": "Meeting detected",
-    "body": {
-      "detected": "It sounds like you're in a meeting. Want to take notes?",
-      "starting": "Your meeting is starting. Want to take notes?",
-      "underway": "It sounds like your meeting is underway. Want to take notes?"
-    },
-    "start": "Take notes",
-    "join": "Join and transcribe",
-    "joinOnly": "Join meeting",
-    "ignoreApp": "Not a meeting? Don't ask for {{app}}",
     "folders": {
-      "choose": "Choose meeting folder",
       "search": "Search folders",
       "clear": "Clear search",
       "private": "Private",
@@ -7534,8 +7337,6 @@
       "loading": "Loading folders…",
       "unavailable": "Folders could not be loaded.",
       "retry": "Retry",
-      "dismiss": "Dismiss meeting notification",
-      "selected": "Selected {{destination}}",
       "linked": "This meeting already has a note. Joining keeps it in {{destination}}.",
       "errors": {
         "STALE_NOTIFICATION": "This notification is no longer current.",
