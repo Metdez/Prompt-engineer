@@ -68,7 +68,7 @@ function createHarness({ killExitCode = 0 } = {}) {
   const forks = [];
   const logs = [];
   const timers = createTimers();
-  const sessions = { speaker: false, text: false };
+  const sessions = { text: false };
   const hanging = new Set();
   const respond = (method) => {
     if (hanging.has(method)) return new Promise(() => {});
@@ -133,7 +133,7 @@ function createHarness({ killExitCode = 0 } = {}) {
   };
 }
 
-for (const method of ["text.unload", "speaker.unload"]) {
+for (const method of ["text.unload"]) {
   test(`${method} without a loaded session does not spawn a worker`, async () => {
     const h = createHarness();
     await h.client.request(method, {});
@@ -194,10 +194,10 @@ test("releasing an idle worker kills it without counting a crash, and the next r
   assert.equal(h.forks.length, 2);
 });
 
-test("a worker with a loaded speaker session is left alone", async () => {
+test("a worker with a loaded text session is left alone", async () => {
   const h = createHarness();
-  h.sessions.speaker = true;
-  await h.client.request("speaker.load", {});
+  h.sessions.text = true;
+  await h.client.request("text.load", {});
   assert.equal(await h.client.releaseIfIdle(), false);
   await nextTurn();
   assert.equal(h.forks[0].killed, false);
@@ -206,9 +206,9 @@ test("a worker with a loaded speaker session is left alone", async () => {
 
 test("a worker with an in-flight request is left alone", async () => {
   const h = createHarness();
-  h.hang("speaker.extract");
+  h.hang("text.embed");
   await h.client.request("ping", {});
-  const extract = h.client.request("speaker.extract", {});
+  const extract = h.client.request("text.embed", {});
   await nextTurn();
   assert.equal(h.client.pending.size, 1);
   assert.equal(await h.client.releaseIfIdle(), false);

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { useTranslation } from "react-i18next";
-import { FileAudio, Mic } from "../icons";
+import { Mic } from "../icons";
 import { ProviderTabs } from "../ui/ProviderTabs";
 import { SectionHeader } from "../ui/SettingsSection";
 import type { SettingsNavigationStore, SpeechTab } from "../../stores/settingsNavigationStore";
@@ -11,11 +11,9 @@ import { LocalOffInstalledModels } from "./LocalOffInstalledModels";
 export default function SpeechToTextTabs({
   navigation,
   dictation,
-  noteRecording,
 }: {
   navigation: SettingsNavigationStore;
   dictation: ReactNode;
-  noteRecording: ReactNode;
 }) {
   const { t } = useTranslation();
   const tab = useStore(navigation, (state) => state.speechTab ?? "dictation");
@@ -25,10 +23,7 @@ export default function SpeechToTextTabs({
 
   // A new list would make ProviderTabs re-measure its indicator on every render.
   const subTabs = useMemo(
-    () => [
-      { id: "dictation", name: t("settingsPage.speechToText.tabs.dictation") },
-      { id: "noteRecording", name: t("settingsPage.speechToText.tabs.noteRecording") },
-    ],
+    () => [{ id: "dictation", name: t("settingsPage.speechToText.tabs.dictation") }],
     [t]
   );
 
@@ -42,19 +37,10 @@ export default function SpeechToTextTabs({
         providers={subTabs}
         selectedId={tab}
         onSelect={setTab}
-        renderIcon={(id) =>
-          id === "dictation" ? (
-            <Mic className="w-3.5 h-3.5" />
-          ) : (
-            <FileAudio className="w-3.5 h-3.5" />
-          )
-        }
+        renderIcon={() => <Mic className="w-3.5 h-3.5" />}
       />
       {(tab === "dictation" || visitedTabs.has("dictation")) && (
         <TabPanel active={tab === "dictation"}>{dictation}</TabPanel>
-      )}
-      {(tab === "noteRecording" || visitedTabs.has("noteRecording")) && (
-        <TabPanel active={tab === "noteRecording"}>{noteRecording}</TabPanel>
       )}
       <LocalOffInstalledModels scope="transcription" />
     </div>

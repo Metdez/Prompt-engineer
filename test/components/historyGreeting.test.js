@@ -34,10 +34,6 @@ async function mountHistoryView(t) {
         export function useTranslation() { return { t, i18n: { language: "en" } }; }
         export const initReactI18next = { type: "3rdParty", init() {} };
       `,
-      "/hooks/useUpcomingEvents": `
-        export const useUpcomingEvents = () => ({ events: [], isLoading: false, isConnected: false });
-      `,
-      "/UpcomingMeetings": `export default function UpcomingMeetings() { return null; }`,
       "/ui/DictationHotkeyHint": `export default function DictationHotkeyHint() { return null; }`,
       "/ui/TranscriptionItem": `export default function TranscriptionItem() { return null; }`,
     },

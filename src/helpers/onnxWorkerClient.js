@@ -190,7 +190,7 @@ class OnnxWorkerClient {
       debugLogger.debug("onnx worker release probe failed", { error: err?.message });
       return false;
     }
-    if (!this.child || sessions.speaker || sessions.text || this.pending.size) return false;
+    if (!this.child || sessions.text || this.pending.size) return false;
     const child = this.child;
     this.child = null;
     this._closePort();

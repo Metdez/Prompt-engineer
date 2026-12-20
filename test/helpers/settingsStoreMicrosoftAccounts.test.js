@@ -125,16 +125,15 @@ test("account changes during and after the startup reads win over stale replies"
         listeners.gcal({ accounts: current });
         return { accounts: SAVED_ACCOUNTS };
       },
-      gcalSetPrimaryOnly: async () => listeners.mcal({ accounts: [] }),
     },
   });
+  listeners.mcal({ accounts: [] });
   for (const listener of storageListeners) {
     for (const key of ["gcalAccounts", "mcalAccounts"]) {
       listener({ key, newValue: JSON.stringify(SAVED_ACCOUNTS), storageArea: storage });
     }
   }
   assert.deepEqual(useSettingsStore.getState().gcalAccounts, current);
-  assert.equal(useSettingsStore.getState().gcalEmail, current[0].email);
   assert.deepEqual(useSettingsStore.getState().mcalAccounts, []);
   assert.equal(useSettingsStore.getState().mcalConnected, false);
 });

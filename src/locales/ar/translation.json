@@ -46,8 +46,7 @@
       },
       "micDisconnected": {
         "title": "تم فصل الميكروفون",
-        "description": "التسجيل لا يزال نشطًا وسيتم استئنافه عند توفر ميكروفون.",
-        "meetingDescription": "لا يزال الاجتماع يسجل صوت النظام وسيستأنف التقاط الميكروفون تلقائيًا."
+        "description": "التسجيل لا يزال نشطًا وسيتم استئنافه عند توفر ميكروفون."
       },
       "micRestored": {
         "title": "تمت استعادة الميكروفون",
@@ -800,12 +799,6 @@
       "addAnother": "إضافة تقويم آخر",
       "primaryOnly": "مزامنة التقويم الأساسي فقط",
       "primaryOnlyDescription": "تجاهل الأحداث من التقاويم المشتركة معك.",
-      "disconnect": "قطع الاتصال",
-      "disconnectConfirm": "هل تريد قطع اتصال {{email}}؟",
-      "disconnectDescription": "لن يتم تسجيل ملاحظات الاجتماع من هذا التقويم بعد الآن.",
-      "systemAudioRequired": "إذن صوت النظام مطلوب",
-      "systemAudioDescription": "لتفريغ الاجتماعات، يحتاج Prompt Engine إلى إذن صوت النظام لالتقاط صوت المشاركين الآخرين. نحن لا نسجل شاشتك أبدًا. سيتم توجيهك إلى إعدادات النظام لتمكين ذلك.",
-      "openSettings": "فتح إعدادات النظام",
       "connectFailed": "فشل الاتصال",
       "connectFailedDescription": "حدث خطأ ما أثناء الاتصال بتقويم Google. يرجى المحاولة مرة أخرى."
     },
@@ -817,9 +810,6 @@
       "addAnother": "إضافة تقويم آخر",
       "primaryOnly": "مزامنة التقويم الأساسي فقط",
       "primaryOnlyDescription": "تجاهل الأحداث من التقاويم المشتركة معك.",
-      "disconnect": "قطع الاتصال",
-      "disconnectConfirm": "هل تريد قطع اتصال {{email}}؟",
-      "disconnectDescription": "لن يتم تسجيل ملاحظات الاجتماع من هذا التقويم بعد الآن.",
       "connectFailed": "فشل الاتصال",
       "identityConflict": "هذا العنوان مرتبط بالفعل على هذا الجهاز. اختر حساب Microsoft الأصلي أو افصل تقويمه في Prompt Engine أولاً.",
       "connectFailedDescription": "حدث خطأ ما أثناء الاتصال بتقويم Microsoft. يرجى المحاولة مرة أخرى."
@@ -827,16 +817,7 @@
     "appleCalendar": {
       "title": "تقويم Apple",
       "description": "قراءة الاجتماعات من تطبيق التقويم (Calendar.app) — iCloud وGoogle وExchange وOutlook في مكان واحد.",
-      "connect": "ربط تقويم Apple",
-      "connected": "متصل",
-      "disconnect": "قطع الاتصال",
-      "disconnectConfirm": "هل تريد قطع اتصال تقويم Apple؟",
-      "disconnectDescription": "لن يتم تسجيل ملاحظات الاجتماع من تقويم Apple الخاص بك بعد الآن.",
-      "permissionDenied": "الوصول إلى التقويم مطلوب",
-      "permissionDeniedDescription": "يحتاج Prompt Engine إلى الوصول إلى التقويم لاكتشاف الاجتماعات. قم بتمكين Prompt Engine في إعدادات النظام ضمن الخصوصية والأمان ← التقاويم.",
-      "openSettings": "فتح إعدادات النظام",
-      "connectFailed": "فشل الاتصال",
-      "connectFailedDescription": "حدث خطأ ما أثناء الاتصال بتطبيق Calendar.app. يرجى إعادة تشغيل Prompt Engine والمحاولة مرة أخرى."
+      "connected": "متصل"
     },
     "api": {
       "description": "إدارة مفاتيح API للوصول البرمجي",
@@ -926,9 +907,6 @@
       "pro": "Pro",
       "proLimit": "غير محدود",
       "upgrade": "ترقية"
-    },
-    "notABot": {
-      "description": "يلتقط Prompt Engine الصوت مباشرة من نظامك — فهو لا ينضم أبدًا إلى اجتماعاتك كمشارك. ما عليك سوى ربط التقويم الخاص بك وتدوين الملاحظات كالمعتاد."
     },
     "nav": {
       "label": "أقسام التكاملات",
@@ -3435,8 +3413,7 @@
       "stopListening": "إيقاف الاستماع",
       "startListening": "بدء الاستماع",
       "hideForNow": "إخفاء الآن",
-      "askAssistant": "اسأل المساعد",
-      "startMeetingRecording": "بدء تسجيل الاجتماع"
+      "askAssistant": "اسأل المساعد"
     }
   },
   "calendar": {
@@ -3453,7 +3430,6 @@
     "connecting": "جاري الربط...",
     "disconnect": "قطع الاتصال",
     "disconnecting": "جاري قطع الاتصال...",
-    "sync": "مزامنة",
     "syncing": "جاري المزامنة...",
     "calendarsTitle": "التقاويم",
     "upcomingTitle": "القادمة",
@@ -3463,23 +3439,7 @@
     "tomorrow": "غدًا"
   },
   "upcoming": {
-    "now": "الآن",
-    "untitledEvent": "حدث بدون عنوان",
-    "joinAndTranscribe": "انضمام وتفريغ صوتي",
-    "takeNotes": "تدوين ملاحظات",
-    "noEventsToday": "لا مزيد من الاجتماعات اليوم",
-    "emptyDayDescription": "حان وقت لمس بعض العشب",
-    "touchGrass": "المس العشب",
-    "touchGrassLabel": "رقعة من العشب. مرّر المؤشر أو مفاتيح الأسهم فوقها. اضغط Escape للرجوع.",
-    "noUpcomingEvents": "لا توجد أحداث قادمة",
-    "moreCalendarsHint": "هل تريد تقاويم إضافية؟",
-    "connectHere": "قم بربطها هنا",
-    "openMeetingLink": "فتح رابط الاجتماع",
-    "systemAudioRequired": "يلزم إذن «صوت النظام» لالتقاط صوت المشاركين الآخرين.",
-    "openSettings": "فتح إعدادات النظام",
-    "connectCalendar": "اربط تقويمك",
-    "connectCalendarDescription": "شاهد اجتماعاتك وانضم إليها دون مغادرة Prompt Engine.",
-    "finishInBrowser": "أكمل الربط في متصفحك…"
+    "untitledEvent": "حدث بدون عنوان"
   },
   "notes": {
     "mutationErrors": {
@@ -3724,43 +3684,9 @@
       "disabledByOrg": "تم تعطيل رفع الملفات الصوتية بواسطة مؤسستك."
     },
     "meeting": {
-      "modelRecovery": {
-        "title": "اختر طريقة نسخ هذه الملاحظة",
-        "missing": "لم يعد نموذج {{model}} مثبتًا. لم يبدأ التسجيل بعد.",
-        "availableAgain": "أصبح نموذج {{model}} متاحًا مجددًا. لم يبدأ التسجيل بعد.",
-        "inventoryError": "تعذّر التحقق من النماذج المثبتة. لم يبدأ التسجيل بعد.",
-        "installedModels": "النماذج المثبتة",
-        "languages": "عدد اللغات المدعومة: {{total}}",
-        "recordWith": "التسجيل باستخدام {{model}}",
-        "dictation": "النموذج مثبت بالفعل ويُستخدم للإملاء. سيُستخدم أيضًا لتسجيل الملاحظات.",
-        "local": "النموذج مثبت بالفعل. سيُستخدم لتسجيل الملاحظات.",
-        "cloud": "استخدام السحابة لهذا التسجيل",
-        "cloudDisclosure": "سيُرسَل صوت هذا التسجيل إلى OpenWhispr لنسخه.",
-        "download": "تنزيل نموذج محلي",
-        "choose": "اختيار طريقة النسخ"
-      },
-      "title": "ملاحظات الاجتماع",
       "description": "نصوص مفرَّغة وملخصات مهيكلة",
       "back": "رجوع",
       "restrictedByOrg": "تفريغ الاجتماعات مقيد بواسطة مؤسستك.",
-      "systemAudioSilent": {
-        "title": "لم يتم اكتشاف صوت الاجتماع بعد",
-        "description": "لم يلتقط الصوت حتى الآن سوى ميكروفونك. هل أنت في مكالمة فيديو؟ تحقق من أن صوت الاجتماع يُشغَّل على هذا الكمبيوتر وأنه غير مكتوم. هل تسجّل اجتماعًا حضوريًا؟ يمكنك تجاهل هذا — فالميكروفون يلتقط صوت الغرفة."
-      },
-      "localTranscriptionLagging": {
-        "title": "التفريغ المحلي يتأخر عن الوقت الفعلي",
-        "description": "لا يزال يتم تسجيل الصوت وتفريغه على أجزاء، ولكن قد تظهر السطور المباشرة متأخرة. إذا استمر ذلك، اختر نموذجًا محليًا أسرع من الإعدادات لتسجيلك التالي."
-      },
-      "micInput2": {
-        "title": "قد يكون الميكروفون على المدخل 2",
-        "description": "المدخل 1 صامت بينما يلتقط المدخل 2 كلامًا. هل تريد تحويل تسجيل الملاحظات إلى المدخل 2؟",
-        "switch": "التحويل إلى المدخل 2",
-        "keep": "الإبقاء على المدخل 1"
-      },
-      "unsupportedProvider": "لا يمكن لتسجيل الملاحظات استخدام {{provider}} للتفريغ المباشر. افتح الإعدادات واختر «محلي» أو مزودًا يدعم البث.",
-      "noProviderSelected": "لم يتم اختيار أي مزود لتسجيل الملاحظات. افتح الإعدادات واختر «محلي» أو مزودًا يدعم البث.",
-      "signInRequired": "يتطلب تسجيل الملاحظات تسجيل الدخول. يرجى تسجيل الدخول.",
-      "signInExpired": "انتهت صلاحية تسجيل الدخول، لذا لا يمكن لتسجيل الملاحظات تجديد اتصاله وقد يتوقف. سجّل الدخول مجددًا بعد انتهاء هذا التسجيل.",
       "systemAudioInterrupted": {
         "title": "انقطع صوت الاجتماع",
         "description": "توقف التقاط صوت النظام وتجري إعادة تشغيله. قد تفقد بضع ثوانٍ من المكالمة في النص المفرَّغ."
@@ -3775,55 +3701,7 @@
       },
       "externalAttendeesBlocked": "يضم هذا الاجتماع أشخاصًا من خارج مؤسستك. لا تسمح مؤسستك بتحويل هذا الاجتماع إلى نص.",
       "externalAttendeesUnverifiable": "تعذّر على Prompt Engine التحقق من جميع المدعوين. لا تسمح مؤسستك بتحويل الاجتماعات إلى نص إلا إذا كانت داخلية.",
-      "externalAttendeesStopped": "توقف التسجيل لأن قائمة المدعوين تضم شخصًا من خارج مؤسستك. يمكنك متابعة تدوين الملاحظات.",
-      "participantNoticeRequired": "أخبر الجميع قبل التسجيل",
-      "participantNoticeRefused": "تتطلب مؤسستك إخبار الجميع قبل التسجيل. ابدأ التسجيل مجدداً للتأكيد.",
-      "participantNotice": "أستخدم Prompt Engine لتحويل هذا الاجتماع إلى نص.",
-      "participantNoticeInstructions": "اقرأ الإشعار بصوت عالٍ أو أرسله في دردشة الاجتماع. يبدأ التسجيل بعد أن تخبر الجميع.",
-      "copyParticipantNotice": "نسخ الإشعار",
-      "confirmParticipantNotice": "أخبرت الجميع",
-      "participantNoticeCopied": "تم نسخ الإشعار. ألصقه في دردشة الاجتماع وأرسله، أو اقرأه بصوت عالٍ. يبدأ التسجيل بعد أن تخبر الجميع.",
-      "participantNoticeCopiedLimited": "تم نسخ الإشعار، لكن قد لا تتمكن بعض التطبيقات من لصقه. إذا لم ينجح اللصق، فاقرأه بصوت عالٍ. يبدأ التسجيل بعد أن تخبر الجميع.",
-      "participantNoticeCopyFailed": "تعذّر نسخ الإشعار. اقرأه بصوت عالٍ بدلًا من ذلك. يبدأ التسجيل بعد أن تخبر الجميع.",
-      "participantNoticeCopiedLabel": "تم النسخ",
-      "retryParticipantNotice": "إعادة المحاولة",
-      "participantNoticePosted": "تم إرسال إشعار المشاركين في دردشة الاجتماع",
-      "participantNoticePostedInClient": "تم إرسال إشعار المشاركين في دردشة {{client}}",
-      "participantNoticeReasons": {
-        "permissionDenied": "تعذّر على Prompt Engine الإرسال تلقائيًا لعدم منح إذن تسهيلات الاستخدام. امنح الإذن في إعدادات النظام أو أخبر الجميع بنفسك.",
-        "unsupportedPlatform": "إشعارات الدردشة التلقائية غير متوفرة على هذا الجهاز بعد. أخبر الجميع قبل التسجيل.",
-        "unsupportedClient": "إشعارات الدردشة التلقائية غير متوفرة لتطبيق الاجتماع هذا بعد. أخبر الجميع قبل التسجيل.",
-        "noActiveMeeting": "لم يتم العثور على اجتماع نشط في Zoom أو Microsoft Teams. إذا كان الاجتماع حضوريًا أو في تطبيق آخر، فأخبر الجميع قبل التسجيل.",
-        "lobbyWaiting": "يبدو أنك لا تزال في غرفة الانتظار. انضم إلى الاجتماع أولًا أو أخبر الجميع عند الدخول.",
-        "ambiguousMeeting": "توجد أكثر من نافذة اجتماع نشطة مفتوحة، لذلك لم يرسل Prompt Engine الإشعار تلقائيًا.",
-        "chatDisabled": "يبدو أن دردشة الاجتماع معطّلة، لذلك تعذّر على Prompt Engine إرسال الإشعار.",
-        "privateChatOnly": "دردشة الاجتماع غير مضبوطة على الجميع، لذلك لم يرسل Prompt Engine الإشعار.",
-        "draftPresent": "لديك رسالة غير مرسلة في دردشة الاجتماع، لذلك لم يقم Prompt Engine باستبدالها.",
-        "deliveryUncertain": "تعذّر على Prompt Engine تأكيد إرسال الإشعار في الدردشة. تحقّق من دردشة الاجتماع قبل إرساله مرة أخرى.",
-        "chatUnavailable": "تعذّر على Prompt Engine إرسال الإشعار تلقائيًا في دردشة الاجتماع."
-      },
-      "internalAttendeesQuestion": "هل ينتمي جميع المشاركين في هذا الاجتماع إلى مؤسستك؟",
-      "internalAttendeesConfirm": "نعم، ابدأ",
-      "internalAttendeesContinue": "نعم، تابع",
-      "recordingDisabledByOrg": "تم تعطيل تسجيل الاجتماعات بواسطة مؤسستك.",
-      "stoppedSarvamKeyChanged": "توقف التسجيل لأن مفتاح واجهة برمجة التطبيقات لخدمة Sarvam قد تغيّر.",
-      "recordingInAnotherNote": "يجري التسجيل في ملاحظة أخرى. أوقف ذلك التسجيل قبل بدء تسجيل هنا.",
-      "recordingSwitched": "تم إيقاف تسجيل \"{{title}}\" لتفريغ هذا الاجتماع.",
-      "recordingSwitchedUntitled": "تم إيقاف التسجيل السابق لتفريغ هذا الاجتماع.",
-      "noteUnavailable": "لم تعد هذه الملاحظة متاحة، لذا لم يبدأ التسجيل.",
-      "meetingLimitReached": "لقد استخدمت ساعات تفريغ الاجتماعات السحابي المتاحة لهذا الشهر. قم بالترقية لمواصلة تفريغ الاجتماعات عبر السحابة.",
-      "meetingHoursUsedUp": {
-        "title": "لقد استخدمت ساعات الاجتماعات السحابية لهذا الشهر",
-        "description": "تم تفريغ هذا الاجتماع بالكامل. قم بالترقية لمواصلة تفريغ الاجتماعات عبر السحابة."
-      },
-      "stoppedAccountChanged": "توقف التسجيل لأنك سجّلت الخروج أو بدّلت الحساب.",
-      "stoppedPolicyUnresolved": "توقف التسجيل لأنه تعذّر التحقق من إعدادات مؤسستك.",
-      "stoppedWorkspaceChanged": "توقف التسجيل لأنك بدّلت مساحة العمل."
-    },
-    "meetingPill": {
-      "returnToNote": "العودة إلى التسجيل",
-      "waitingForMicrophone": "في انتظار الميكروفون",
-      "micMuted": "الميكروفون مكتوم"
+      "recordingDisabledByOrg": "تم تعطيل تسجيل الاجتماعات بواسطة مؤسستك."
     },
     "empty": {
       "title": "لا توجد ملاحظات هنا بعد",
@@ -3934,8 +3812,6 @@
         "title": "قم بإعداد Prompt Engine في 3 دقائق",
         "microphoneDescription": "يستمع أثناء التسجيل فقط.",
         "accessibilityDescription": "يلصق النص في أي تطبيق.",
-        "systemAudioTitle": "صوت النظام",
-        "systemAudioDescription": "يسجّل الآخرين في مكالماتك.",
         "screenContextDescription": "يتيح للمساعد رؤية شاشتك.",
         "enable": "تمكين",
         "enabled": "مُمكّن"
@@ -4039,28 +3915,6 @@
         "processing": "جاري تحويل صوتك إلى نص...",
         "stop": "إيقاف",
         "typing": "جاري الكتابة..."
-      },
-      "notes": {
-        "title": "سجل الاجتماعات بدون روبوت مع Prompt Engine Notes",
-        "titleLineOne": "سجل الاجتماعات بدون روبوت",
-        "titleLineTwoPrefix": "مع",
-        "titleLineTwoBrand": "Prompt Engine Notes",
-        "description": "يحول Prompt Engine محادثاتك إلى ملاحظات واضحة. لا ينضم أي روبوت إلى مكالماتك.",
-        "hero": {
-          "description": "سجل اجتماعك ودع Prompt Engine يحول المحادثة إلى ملاحظات واضحة ومنظمة.",
-          "chat": "دردش مع ملاحظات اجتماعك",
-          "transcript": "راجع النص المفرَّغ الكامل",
-          "speakers": "اعرف من قال ماذا"
-        },
-        "connectors": {
-          "connect": "ربط",
-          "googleTitle": "Google Calendar",
-          "googleDescription": "مزامنة اجتماعاتك.",
-          "microsoftTitle": "Microsoft Outlook",
-          "microsoftDescription": "استيراد اجتماعات العمل والدعوات.",
-          "appleTitle": "Apple Calendar",
-          "appleDescription": "مزامنة الأحداث من جهازي Mac وiPhone الخاصين بك."
-        }
       },
       "setupChoice": {
         "title": "اختر إعداد Prompt Engine الخاص بك",
@@ -4288,8 +4142,6 @@
       "requiredForApp": "مطلوب لعمل Prompt Engine",
       "microphoneRequired": "الوصول إلى الميكروفون مطلوب",
       "openSystemSettings": "فتح إعدادات النظام",
-      "systemAudioTitle": "صوت النظام",
-      "systemAudioDescription": "يتيح لمسجل الاجتماع سماع الجانب الآخر من مكالماتك — الاجتماعات، المحاضرات، البودكاست. يمكنك تشغيل هذا لاحقًا في الإعدادات.",
       "optional": "اختياري",
       "recommended": "موصى به",
       "accessibilityTroubleshooting": "في إعدادات النظام ← تسهيلات الاستخدام، أوقف مفتاح تبديل Prompt Engine ثم أعد تشغيله. إذا لم يكن Prompt Engine موجودًا في القائمة أصلًا، فانقر على + وأضفه من مجلد التطبيقات. هل ما زلت تواجه مشكلة؟ راسلنا على support@openwhispr.com."
@@ -5613,14 +5465,7 @@
         "title": "الإشعارات",
         "description": "تحكم في الإشعارات التي يمكن لـ Prompt Engine إظهارها",
         "disableAll": "تعطيل جميع الإشعارات",
-        "disableAllDescription": "كتم كل شيء باستثناء رسائل الخطأ",
-        "meetingDetection": "اكتشاف الاجتماع",
-        "meetingDetectionDescription": "إعلام عند اكتشاف اجتماع حتى تتمكن من بدء التسجيل",
-        "ignoredApps": "التطبيقات المتجاهلة",
-        "ignoredAppsDescription": "لا يعرض اكتشاف الاجتماعات تنبيهًا عندما تستخدم هذه التطبيقات الميكروفون",
-        "stopIgnoringApp": "إيقاف التجاهل",
-        "calendarReminders": "تذكيرات التقويم",
-        "calendarRemindersDescription": "إعلام عند اقتراب موعد بدء اجتماع مجدول"
+        "disableAllDescription": "كتم كل شيء باستثناء رسائل الخطأ"
       },
       "clipboard": {
         "title": "الحافظة",
@@ -5803,9 +5648,7 @@
         "rowDescription": "إصلاح المشكلات بعد إعادة تثبيت التطبيق أو إعادة بنائه عن طريق إزالة وإضافة Prompt Engine في إعدادات النظام",
         "title": "إعادة تعيين أذونات تسهيلات الاستخدام"
       },
-      "optional": "اختياري",
       "systemAudioTitle": "صوت النظام",
-      "systemAudioDescription": "تفريغ الاجتماعات والمكالمات والمحاضرات والبودكاست وصوت النظام الآخر.",
       "grantAccess": "منح الوصول",
       "test": "اختبار",
       "testAndGrant": "اختبار ومنح",
@@ -5885,7 +5728,6 @@
       "description": "اختر محركًا للإملاء وتسجيل الملاحظات",
       "tabs": {
         "dictation": "الإملاء",
-        "noteRecording": "تسجيل الملاحظات",
         "upload": "رفع ملف صوتي"
       },
       "selfHostedStreamingNote": "يتطلب خادمًا يدعم التفريغ المتدفق."
@@ -5963,12 +5805,6 @@
       "fourierEnglishPilot": "يبدأ النسخ عند انتهاء التسجيل إذا اخترت الإنجليزية وكان القاموس فارغًا.",
       "transcriptionPreview": "معاينة التفريغ المباشر",
       "transcriptionPreviewDescription": "إظهار التفريغ في نافذة عائمة قبل التنقيح",
-      "aec": {
-        "toggle": {
-          "title": "إلغاء الصدى في الاجتماعات",
-          "description": "يلغي صوت الاجتماع الذي يتسرب إلى الميكروفون. اتركه متوقفًا عند استخدام سماعات الرأس أو سماعات الأذن، إذ لا يوجد صدى لإلغائه وقد يكتم صوتك تمامًا."
-        }
-      },
       "vad": {
         "title": "اكتشاف النشاط الصوتي",
         "description": "تكوين كيفية اكتشاف Silero VAD للكلام وتقسيمه عند التفريغ المحلي باستخدام Whisper",
@@ -5976,14 +5812,6 @@
           "dictation": {
             "title": "Silero VAD للإملاء",
             "description": "تمكين اكتشاف النشاط الصوتي لتفريغ الإملاء المحلي"
-          },
-          "noteRecording": {
-            "title": "Silero VAD لتسجيل الملاحظات",
-            "description": "تمكين اكتشاف النشاط الصوتي لتفريغ تسجيل الملاحظات المحلي"
-          },
-          "meeting": {
-            "title": "Silero VAD للاجتماعات",
-            "description": "تمكين اكتشاف النشاط الصوتي لتفريغ الاجتماعات المحلي"
           }
         },
         "fields": {
@@ -6012,9 +5840,7 @@
             "info": "الصوت المنقول من كل مقطع إلى المقطع التالي لتجنب الانقطاعات المفاجئة عند الدمج."
           }
         }
-      },
-      "meetingEnterpriseOnly": "لا تسمح مؤسستك إلا بالتفريغ عبر السحابة المؤسسية، وهو لا يشمل تسجيل الاجتماعات بعد.",
-      "meetingCloudSignedOut": "لا يمكن بدء تسجيل الملاحظات عبر OpenWhispr Cloud وأنت غير مسجل الدخول. اختر محركًا آخر أعلاه."
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -6525,18 +6351,6 @@
       "chineseScriptAsTranscribed": "الإبقاء على النص كما تم تفريغه",
       "chineseScriptSimplified": "مبسطة (简体)",
       "chineseScriptTraditional": "تقليدية (繁體)"
-    },
-    "meeting": {
-      "speakerDetection": {
-        "title": "تحديد وتسمية المتحدثين",
-        "description": "عند الإيقاف، تعرض النصوص المفرَّغة المتحدثين كـ \"أنت\" و\"آخرون\""
-      },
-      "micChannel": {
-        "title": "قناة الميكروفون",
-        "description": "مدخل واجهة الصوت الموصول به الميكروفون. اختر المدخل 2 إذا لم يلتقط تسجيل الملاحظات أي صوت من ميكروفون موصول بالمدخل الثاني.",
-        "input1": "المدخل 1",
-        "input2": "المدخل 2"
-      }
     }
   },
   "tray": {
@@ -7517,18 +7331,7 @@
     "maxTargets": "ما يصل إلى {{max}} لغات"
   },
   "meetingNotification": {
-    "title": "تم اكتشاف اجتماع",
-    "body": {
-      "detected": "يبدو أنك في اجتماع. هل ترغب في تدوين الملاحظات؟",
-      "starting": "يبدأ اجتماعك. هل ترغب في تدوين الملاحظات؟",
-      "underway": "يبدو أن اجتماعك جارٍ بالفعل. هل ترغب في تدوين الملاحظات؟"
-    },
-    "start": "تدوين الملاحظات",
-    "join": "انضمام وتفريغ صوتي",
-    "joinOnly": "الانضمام إلى الاجتماع",
-    "ignoreApp": "ليس اجتماعًا؟ لا تسأل بشأن {{app}}",
     "folders": {
-      "choose": "اختيار مجلد الاجتماع",
       "search": "البحث عن مجلدات",
       "clear": "مسح البحث",
       "private": "خاص",
@@ -7545,8 +7348,6 @@
       "loading": "جارٍ تحميل المجلدات…",
       "unavailable": "تعذر تحميل المجلدات.",
       "retry": "إعادة المحاولة",
-      "dismiss": "إغلاق إشعار الاجتماع",
-      "selected": "تم اختيار {{destination}}",
       "linked": "لهذا الاجتماع ملاحظة بالفعل. ستبقى في {{destination}} عند الانضمام.",
       "errors": {
         "STALE_NOTIFICATION": "لم يعد هذا الإشعار ساريًا.",

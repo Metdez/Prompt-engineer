@@ -124,14 +124,6 @@ test("localized sentences isolate technical interpolations without changing word
       "src/components/settings/SystemUpdates.tsx",
       /<BidiInterpolatedText[\s\S]*?updates\.whatsNew[\s\S]*?value=\{updateInfo\?\.version\}/,
     ],
-    [
-      "src/components/integrations/CalendarsPane.tsx",
-      /<BidiInterpolatedText[\s\S]*?googleCalendar\.disconnectConfirm[\s\S]*?value=\{confirmDisconnectEmail\}/,
-    ],
-    [
-      "src/components/integrations/CalendarsPane.tsx",
-      /<BidiInterpolatedText[\s\S]*?microsoftCalendar\.disconnectConfirm[\s\S]*?value=\{confirmMsDisconnectEmail\}/,
-    ],
   ];
 
   for (const [file, pattern] of expectations) {
@@ -199,13 +191,4 @@ test("user-authored names and previews detect direction at their display boundar
   for (const [file, pattern] of expectations) {
     assert.match(source(file), pattern, `${file} lost a dynamic-content direction boundary`);
   }
-
-  const meetingCards = source("src/components/UpcomingMeetings.tsx").match(
-    /<p\s+dir="auto"[^>]*>\s*\{event\.summary \|\| t\("upcoming\.untitledEvent"\)\}/g
-  );
-  assert.equal(
-    meetingCards?.length,
-    2,
-    "both calendar event summary displays must detect direction"
-  );
 });

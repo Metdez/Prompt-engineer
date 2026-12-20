@@ -225,7 +225,6 @@ class AgentWindowManager {
     if (state === this.voiceState) return;
     const wasRecording = this.isRecording();
     this.voiceState = state;
-    this.windowManager.syncUserRecording();
     this.windowManager.onAgentVoiceStateChanged?.(state);
     // The dictation window's own starts (a pill click, its menu) never pass
     // through main's hotkey guard, so it is told when the agent holds the mic.

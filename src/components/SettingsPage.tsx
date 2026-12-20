@@ -1,7 +1,7 @@
 import CreatorLinkField from "./CreatorLinkField";
 import { EnterpriseAudioSettings } from "./settings/EnterpriseAudioSettings";
 import { useRegistryVersion } from "../hooks/useRegistryVersion";
-import React, { useState, useCallback, useEffect, useRef, useId, useMemo } from "react";
+import React, { useState, useCallback, useEffect, useRef, useId } from "react";
 import { useStore } from "zustand";
 import type { SettingsNavigationStore } from "../stores/settingsNavigationStore";
 import { useTranslation } from "react-i18next";
@@ -66,7 +66,6 @@ import { useInsightsSyncOptIn } from "../hooks/useInsightsSyncOptIn";
 import { useLeaderboardParticipation } from "../hooks/useLeaderboardParticipation";
 import { clearInsightsCache } from "../lib/insightsCache";
 import { usePermissions } from "../hooks/usePermissions";
-import { useSystemAudioPermission } from "../hooks/useSystemAudioPermission";
 import SystemUpdates from "./settings/SystemUpdates";
 import HotkeysSection from "./settings/HotkeysSection";
 import { getCachedPlatform } from "../utils/platform";
@@ -81,7 +80,6 @@ import GpuDeviceSelector from "./settings/GpuDeviceSelector";
 import LlmsKeepAlive from "./settings/LlmsSection";
 import SpeechToTextTabs from "./settings/SpeechToTextTabs";
 import { KeepAlive } from "./settings/KeepAlive";
-import { MeetingTranscriptionPanel } from "./settings/MeetingSettings";
 import LanguageSelector from "./ui/LanguageSelector";
 import { UI_LANGUAGE_OPTIONS } from "../locales/uiLanguages";
 import { Skeleton } from "./ui/skeleton";
@@ -133,7 +131,6 @@ import {
 } from "../stores/policyRules";
 import { usePolicyModeOptions, usePolicySnapshot } from "../hooks/usePolicy";
 import { requestSignIn } from "../utils/requestSignIn";
-import { canManageSystemAudioInApp } from "../utils/systemAudioAccess";
 import WorkspaceGeneralSection from "./settings/WorkspaceGeneralSection";
 import WorkspacePeopleSection from "./settings/WorkspacePeopleSection";
 import WorkspaceTeamspacesSection from "./settings/WorkspaceTeamspacesSection";
@@ -578,7 +575,7 @@ const DictationPanel = React.memo(function DictationPanel({
   return (
     <div className="space-y-6">
       <TranscriptionSection accountId={accountId} isSignedIn={isSignedIn} />
-      <WhisperVadSettings context="dictation" />
+      <WhisperVadSettings />
     </div>
   );
 });
@@ -633,18 +630,6 @@ export default function SettingsPage({
   const registryVersion = useRegistryVersion();
   const navigationSection = useStore(navigation, (state) => state.section ?? "general");
   const activeSection = shownSection ?? navigationSection;
-  // Stable children still isolate hidden panels from unrelated page renders.
-  const speechPanels = useMemo(
-    () => ({
-      noteRecording: (
-        <div className="space-y-6">
-          <MeetingTranscriptionPanel />
-          <WhisperVadSettings context="meeting" />
-        </div>
-      ),
-    }),
-    []
-  );
   const settingsId = useId();
   const { isCompact } = useSettingsLayout();
   const {
@@ -673,10 +658,6 @@ export default function SettingsPage({
     updateTranscriptionSettings,
     notificationsEnabled,
     setNotificationsEnabled,
-    notifyMeetingDetection,
-    setNotifyMeetingDetection,
-    notifyCalendarReminders,
-    setNotifyCalendarReminders,
     audioCuesEnabled,
     setAudioCuesEnabled,
     pauseMediaOnDictation,
@@ -721,10 +702,6 @@ export default function SettingsPage({
       updateTranscriptionSettings: settings.updateTranscriptionSettings,
       notificationsEnabled: settings.notificationsEnabled,
       setNotificationsEnabled: settings.setNotificationsEnabled,
-      notifyMeetingDetection: settings.notifyMeetingDetection,
-      setNotifyMeetingDetection: settings.setNotifyMeetingDetection,
-      notifyCalendarReminders: settings.notifyCalendarReminders,
-      setNotifyCalendarReminders: settings.setNotifyCalendarReminders,
       audioCuesEnabled: settings.audioCuesEnabled,
       setAudioCuesEnabled: settings.setAudioCuesEnabled,
       pauseMediaOnDictation: settings.pauseMediaOnDictation,
@@ -757,12 +734,6 @@ export default function SettingsPage({
 
   // The Settings-wide Linux denial listener must work before Hotkeys is visited.
   const setActivationMode = useSettingsStore((s) => s.setActivationMode);
-  const meetingDetectionIgnoredApps = useSettingsStore(
-    (state) => state.meetingDetectionIgnoredApps
-  );
-  const setMeetingDetectionIgnoredApps = useSettingsStore(
-    (state) => state.setMeetingDetectionIgnoredApps
-  );
 
   const settingsPolicyState = usePolicySnapshot();
   const historyLockedByPolicy = lockedLocalHistoryValue(settingsPolicyState) !== null;
@@ -804,7 +775,6 @@ export default function SettingsPage({
   const migration = useMigration();
 
   const permissionsHook = usePermissions(showAlertDialog);
-  const systemAudio = useSystemAudioPermission();
   const [audioStorageUsage, setAudioStorageUsage] = useState<{
     fileCount: number;
     totalBytes: number;
@@ -1964,73 +1934,6 @@ export default function SettingsPage({
                     />
                   </SettingsRow>
                 </SettingsPanelRow>
-                <SettingsPanelRow>
-                  <SettingsRow
-                    label={t("settingsPage.general.notifications.meetingDetection")}
-                    description={t(
-                      "settingsPage.general.notifications.meetingDetectionDescription"
-                    )}
-                  >
-                    <Toggle
-                      ariaLabel={t("settingsPage.general.notifications.meetingDetection")}
-                      checked={notifyMeetingDetection}
-                      onChange={setNotifyMeetingDetection}
-                      disabled={!notificationsEnabled}
-                    />
-                  </SettingsRow>
-                </SettingsPanelRow>
-                {meetingDetectionIgnoredApps.length > 0 && (
-                  // Dimmed like the toggles above while detection is off, but
-                  // Stop ignoring stays usable so the list can still be tidied.
-                  <SettingsPanelRow
-                    className={notificationsEnabled && notifyMeetingDetection ? "" : "opacity-60"}
-                  >
-                    <p className="text-xs font-medium text-primary">
-                      {t("settingsPage.general.notifications.ignoredApps")}
-                    </p>
-                    <p className="text-xs text-secondary/80 mt-0.5 leading-relaxed">
-                      {t("settingsPage.general.notifications.ignoredAppsDescription")}
-                    </p>
-                    <ul className="mt-2 space-y-1">
-                      {meetingDetectionIgnoredApps.map((app) => (
-                        <li key={app.id} className="flex items-center justify-between gap-3">
-                          <span className="min-w-0 truncate text-xs text-primary" title={app.name}>
-                            {app.name}
-                          </span>
-                          <Button
-                            onClick={() =>
-                              setMeetingDetectionIgnoredApps(
-                                meetingDetectionIgnoredApps.filter(
-                                  (ignored) => ignored.id !== app.id
-                                )
-                              )
-                            }
-                            variant="ghost"
-                            size="sm"
-                            className="shrink-0 text-primary/70 hover:text-primary"
-                          >
-                            {t("settingsPage.general.notifications.stopIgnoringApp")}
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  </SettingsPanelRow>
-                )}
-                <SettingsPanelRow>
-                  <SettingsRow
-                    label={t("settingsPage.general.notifications.calendarReminders")}
-                    description={t(
-                      "settingsPage.general.notifications.calendarRemindersDescription"
-                    )}
-                  >
-                    <Toggle
-                      ariaLabel={t("settingsPage.general.notifications.calendarReminders")}
-                      checked={notifyCalendarReminders}
-                      onChange={setNotifyCalendarReminders}
-                      disabled={!notificationsEnabled}
-                    />
-                  </SettingsRow>
-                </SettingsPanelRow>
               </SettingsPanel>
             </div>
 
@@ -3169,30 +3072,15 @@ EOF`,
                   buttonText={t("settingsPage.permissions.grantAccess")}
                 />
 
-                {(platform === "darwin" || canManageSystemAudioInApp(systemAudio)) && (
-                  <>
-                    {platform === "darwin" && (
-                      <PermissionCard
-                        icon={Shield}
-                        title={t("settingsPage.permissions.accessibilityTitle")}
-                        description={t("settingsPage.permissions.accessibilityDescription")}
-                        granted={permissionsHook.accessibilityPermissionGranted}
-                        onRequest={permissionsHook.requestAccessibilityPermission}
-                        buttonText={t("settingsPage.permissions.grantAccess")}
-                      />
-                    )}
-                    {canManageSystemAudioInApp(systemAudio) && (
-                      <PermissionCard
-                        icon={Monitor}
-                        title={t("settingsPage.permissions.systemAudioTitle")}
-                        description={t("settingsPage.permissions.systemAudioDescription")}
-                        granted={systemAudio.granted}
-                        onRequest={systemAudio.request}
-                        buttonText={t("settingsPage.permissions.grantAccess")}
-                        badge={t("settingsPage.permissions.optional")}
-                      />
-                    )}
-                  </>
+                {platform === "darwin" && (
+                  <PermissionCard
+                    icon={Shield}
+                    title={t("settingsPage.permissions.accessibilityTitle")}
+                    description={t("settingsPage.permissions.accessibilityDescription")}
+                    granted={permissionsHook.accessibilityPermissionGranted}
+                    onRequest={permissionsHook.requestAccessibilityPermission}
+                    buttonText={t("settingsPage.permissions.grantAccess")}
+                  />
                 )}
               </div>
 
@@ -3444,7 +3332,6 @@ EOF`,
               isSignedIn={isSignedIn ?? false}
             />
           }
-          noteRecording={speechPanels.noteRecording}
         />
       </KeepAlive>
       <HotkeysSection

@@ -17,18 +17,6 @@
       "chineseScriptAsTranscribed": "Manter como transcrito",
       "chineseScriptSimplified": "Simplificado (简体)",
       "chineseScriptTraditional": "Tradicional (繁體)"
-    },
-    "meeting": {
-      "speakerDetection": {
-        "title": "Identificar e rotular participantes",
-        "description": "Quando desativado, as transcrições mostram \"Você\" e \"Outros\""
-      },
-      "micChannel": {
-        "title": "Canal do microfone",
-        "description": "A entrada da interface de áudio onde seu microfone está conectado. Escolha Entrada 2 se a Gravação de notas não ouvir nada de um microfone na segunda entrada.",
-        "input1": "Entrada 1",
-        "input2": "Entrada 2"
-      }
     }
   },
   "tray": {
@@ -200,8 +188,6 @@
         "title": "Configure o Prompt Engine em 3 minutos",
         "microphoneDescription": "Só ouve enquanto você grava.",
         "accessibilityDescription": "Cola o texto em qualquer app.",
-        "systemAudioTitle": "Áudio do Sistema",
-        "systemAudioDescription": "Grava os outros nas suas chamadas.",
         "screenContextDescription": "Deixa o assistente ver sua tela.",
         "enable": "Ativar",
         "enabled": "Ativado"
@@ -305,28 +291,6 @@
         "processing": "Transformando sua voz em texto…",
         "stop": "Parar",
         "typing": "Digitando…"
-      },
-      "notes": {
-        "title": "Grave reuniões sem bot com o Prompt Engine Notes",
-        "titleLineOne": "Grave reuniões sem um bot",
-        "titleLineTwoPrefix": "com o Prompt Engine",
-        "titleLineTwoBrand": "Notes",
-        "description": "O Prompt Engine transforma sua conversa em notas claras. Nenhum bot de reunião entra na sua chamada.",
-        "hero": {
-          "description": "Grave sua reunião e deixe o Prompt Engine transformar a conversa em notas claras e organizadas.",
-          "chat": "Converse com as notas da reunião",
-          "transcript": "Revise a transcrição completa",
-          "speakers": "Veja quem disse o quê"
-        },
-        "connectors": {
-          "connect": "Conectar",
-          "googleTitle": "Google Agenda",
-          "googleDescription": "Sincronize suas reuniões.",
-          "microsoftTitle": "Microsoft Outlook",
-          "microsoftDescription": "Traga reuniões e convites de trabalho.",
-          "appleTitle": "Calendário da Apple",
-          "appleDescription": "Sincronize eventos do seu Mac e iPhone."
-        }
       },
       "setupChoice": {
         "title": "Escolha sua configuração do Prompt Engine",
@@ -554,8 +518,6 @@
       "requiredForApp": "Necessário para o Prompt Engine funcionar",
       "microphoneRequired": "Acesso ao microfone necessário",
       "openSystemSettings": "Abrir Configurações do Sistema",
-      "systemAudioTitle": "Áudio do Sistema",
-      "systemAudioDescription": "Permite que o gravador de reuniões ouça o outro lado das suas chamadas — reuniões, aulas, podcasts. Você pode ativar depois nas Configurações.",
       "optional": "Opcional",
       "recommended": "Recomendado",
       "accessibilityTroubleshooting": "Em Configurações do Sistema → Acessibilidade, desative o interruptor do Prompt Engine e ative-o novamente. Se o Prompt Engine não aparecer na lista, clique em + e adicione-o a partir da pasta Aplicativos. Ainda com problemas? Envie um e-mail para support@openwhispr.com."
@@ -1087,8 +1049,7 @@
       },
       "micDisconnected": {
         "title": "Microfone desconectado",
-        "description": "A gravação continua ativa e será retomada quando um microfone estiver disponível.",
-        "meetingDescription": "A reunião continua gravando o áudio do sistema e retomará a captura do microfone automaticamente."
+        "description": "A gravação continua ativa e será retomada quando um microfone estiver disponível."
       },
       "micRestored": {
         "title": "Microfone restaurado",
@@ -2104,14 +2065,7 @@
         "title": "Notificações",
         "description": "Controle quais notificações o Prompt Engine pode mostrar",
         "disableAll": "Desativar todas as notificações",
-        "disableAllDescription": "Silenciar tudo exceto mensagens de erro",
-        "meetingDetection": "Detecção de reuniões",
-        "meetingDetectionDescription": "Notificar quando uma reunião for detectada para iniciar a gravação",
-        "ignoredApps": "Apps ignorados",
-        "ignoredAppsDescription": "A detecção de reuniões não avisa quando estes apps usam o microfone",
-        "stopIgnoringApp": "Parar de ignorar",
-        "calendarReminders": "Lembretes do calendário",
-        "calendarRemindersDescription": "Notificar quando uma reunião agendada está prestes a começar"
+        "disableAllDescription": "Silenciar tudo exceto mensagens de erro"
       },
       "clipboard": {
         "title": "Área de transferência",
@@ -2294,9 +2248,7 @@
         "rowDescription": "Corrija problemas após reinstalar ou recompilar o app removendo e readicionando o Prompt Engine nas Configurações do Sistema",
         "title": "Redefinir permissões de acessibilidade"
       },
-      "optional": "Opcional",
       "systemAudioTitle": "Áudio do Sistema",
-      "systemAudioDescription": "Transcreva reuniões, chamadas, palestras, podcasts e outros áudios do sistema.",
       "grantAccess": "Conceder acesso",
       "test": "Testar",
       "testAndGrant": "Testar e conceder",
@@ -2354,7 +2306,6 @@
       "description": "Escolha um motor para ditado e gravação de notas",
       "tabs": {
         "dictation": "Ditado",
-        "noteRecording": "Gravação de notas",
         "upload": "Enviar áudio"
       },
       "selfHostedStreamingNote": "Requer um servidor que suporte transcrição em streaming."
@@ -2432,12 +2383,6 @@
       "fourierEnglishPilot": "Transcreve ao terminar a gravação se o idioma selecionado for inglês e o dicionário estiver vazio.",
       "transcriptionPreview": "Pré-visualização ao vivo",
       "transcriptionPreviewDescription": "Mostrar transcrição em janela flutuante antes da limpeza",
-      "aec": {
-        "toggle": {
-          "title": "Cancelamento de eco para reuniões",
-          "description": "Cancela o áudio da reunião que vaza para o seu microfone. Deixe isto desativado ao usar fones de ouvido ou auriculares — não há eco para cancelar e pode suprimir totalmente a sua voz."
-        }
-      },
       "vad": {
         "title": "Detecção de atividade de voz",
         "description": "Configure como o Silero VAD detecta e segmenta a fala na transcrição local do Whisper",
@@ -2445,14 +2390,6 @@
           "dictation": {
             "title": "Silero VAD para ditado",
             "description": "Ativar detecção de atividade de voz para ditado local"
-          },
-          "noteRecording": {
-            "title": "Silero VAD para gravação de notas",
-            "description": "Ativar detecção de atividade de voz para gravação local de notas"
-          },
-          "meeting": {
-            "title": "Silero VAD para reuniões",
-            "description": "Ativar detecção de atividade de voz para transcrição local de reuniões"
           }
         },
         "fields": {
@@ -2481,9 +2418,7 @@
             "info": "Áudio estendido de um segmento para o próximo, evitando cortes bruscos na concatenação."
           }
         }
-      },
-      "meetingEnterpriseOnly": "A sua organização só permite transcrição em nuvem corporativa, que ainda não abrange a gravação de reuniões.",
-      "meetingCloudSignedOut": "As gravações de notas não podem começar no OpenWhispr Cloud enquanto você estiver desconectado. Escolha outro motor acima."
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -4222,43 +4157,9 @@
       "disabledByOrg": "O envio de áudio foi desativado pela sua organização."
     },
     "meeting": {
-      "modelRecovery": {
-        "title": "Escolha como transcrever esta nota",
-        "missing": "{{model}} não está mais instalado. A gravação ainda não começou.",
-        "availableAgain": "{{model}} está disponível novamente. A gravação ainda não começou.",
-        "inventoryError": "Não foi possível verificar os modelos instalados. A gravação ainda não começou.",
-        "installedModels": "Modelos instalados",
-        "languages": "Idiomas compatíveis: {{total}}",
-        "recordWith": "Gravar com {{model}}",
-        "dictation": "Já está instalado e em uso no ditado. Este será o modelo usado na gravação de notas.",
-        "local": "Já está instalado. Este será o modelo usado na gravação de notas.",
-        "cloud": "Usar a nuvem nesta gravação",
-        "cloudDisclosure": "O áudio desta gravação será enviado ao OpenWhispr para transcrição.",
-        "download": "Baixar um modelo local",
-        "choose": "Escolher transcrição"
-      },
-      "title": "Notas de reunião",
       "description": "Transcrições e resumos estruturados",
       "back": "Voltar",
       "restrictedByOrg": "A transcrição de reuniões está restrita pela sua organização.",
-      "unsupportedProvider": "A gravação de notas não pode usar {{provider}} para transcrição ao vivo. Abra as Configurações e escolha Local ou um provedor de streaming.",
-      "noProviderSelected": "Nenhum provedor está selecionado para a gravação de notas. Abra as Configurações e escolha Local ou um provedor de streaming.",
-      "signInRequired": "A gravação de notas exige que você entre na sua conta. Entre para continuar.",
-      "signInExpired": "Sua sessão expirou, então a gravação de notas não consegue renovar a conexão e pode parar. Entre novamente quando esta gravação terminar.",
-      "systemAudioSilent": {
-        "title": "Nenhum áudio da reunião detectado até agora",
-        "description": "Até agora, apenas o seu microfone captou som. Está em uma videochamada? Verifique se o áudio da reunião está sendo reproduzido neste computador e não está silenciado. Está gravando presencialmente? Você pode ignorar este aviso: seu microfone capta o ambiente."
-      },
-      "localTranscriptionLagging": {
-        "title": "A transcrição local está ficando para trás",
-        "description": "O áudio continua sendo gravado e transcrito em blocos, mas as linhas ao vivo podem aparecer com atraso. Se isso continuar acontecendo, escolha nas Configurações um modelo local mais rápido para a próxima gravação."
-      },
-      "micInput2": {
-        "title": "Seu microfone pode estar na Entrada 2",
-        "description": "A Entrada 1 está em silêncio enquanto a Entrada 2 capta fala. Mudar a Gravação de notas para a Entrada 2?",
-        "switch": "Mudar para Entrada 2",
-        "keep": "Manter Entrada 1"
-      },
       "systemAudioInterrupted": {
         "title": "Áudio da reunião interrompido",
         "description": "A captura do áudio do sistema parou e está reiniciando. Alguns segundos da chamada podem faltar na transcrição."
@@ -4273,55 +4174,7 @@
       },
       "externalAttendeesBlocked": "Esta reunião inclui pessoas de fora da sua organização. Sua organização não permite transcrever esta reunião.",
       "externalAttendeesUnverifiable": "O Prompt Engine não conseguiu verificar todas as pessoas convidadas. Sua organização só permite transcrever reuniões internas.",
-      "externalAttendeesStopped": "A gravação foi interrompida porque a lista de convidados inclui alguém de fora da sua organização. Você pode continuar fazendo anotações.",
-      "participantNoticeRequired": "Avise a todos antes de gravar",
-      "participantNoticeRefused": "Sua organização exige avisar a todos antes de gravar. Inicie a gravação novamente para confirmar.",
-      "participantNotice": "Estou usando o Prompt Engine para transcrever esta reunião.",
-      "participantNoticeInstructions": "Leia o aviso em voz alta ou envie-o no chat da reunião. A gravação começa assim que você avisar a todos.",
-      "copyParticipantNotice": "Copiar aviso",
-      "confirmParticipantNotice": "Já avisei a todos",
-      "participantNoticeCopied": "Aviso copiado. Cole e envie o aviso no chat da reunião ou leia-o em voz alta. A gravação começa assim que você avisar a todos.",
-      "participantNoticeCopiedLimited": "Aviso copiado, mas alguns apps talvez não consigam colá-lo. Se não funcionar, leia-o em voz alta. A gravação começa assim que você avisar a todos.",
-      "participantNoticeCopyFailed": "Não foi possível copiar o aviso. Leia-o em voz alta. A gravação começa assim que você avisar a todos.",
-      "participantNoticeCopiedLabel": "Copiado",
-      "retryParticipantNotice": "Tentar publicar novamente",
-      "participantNoticePosted": "Aviso aos participantes publicado no chat da reunião",
-      "participantNoticePostedInClient": "Aviso aos participantes publicado no chat do {{client}}",
-      "participantNoticeReasons": {
-        "permissionDenied": "O Prompt Engine não conseguiu publicar automaticamente porque o acesso de Acessibilidade não foi concedido. Conceda acesso nas Configurações do Sistema ou avise a todos manualmente.",
-        "unsupportedPlatform": "Os avisos automáticos no chat ainda não estão disponíveis neste dispositivo. Avise a todos antes de gravar.",
-        "unsupportedClient": "Os avisos automáticos no chat ainda não estão disponíveis para este app de reunião. Avise a todos antes de gravar.",
-        "noActiveMeeting": "Nenhuma reunião ativa do Zoom ou Microsoft Teams foi encontrada. Se estiver reunido presencialmente ou em outro app, avise a todos antes de gravar.",
-        "lobbyWaiting": "Você ainda parece estar na sala de espera. Entre na reunião primeiro ou avise a todos quando entrar.",
-        "ambiguousMeeting": "Há mais de uma janela de reunião ativa aberta, então o Prompt Engine não publicou automaticamente.",
-        "chatDisabled": "O chat da reunião parece estar desativado, então o Prompt Engine não pôde publicar o aviso.",
-        "privateChatOnly": "O chat da reunião não está definido para Todos, então o Prompt Engine não pôde publicar o aviso.",
-        "draftPresent": "Você tem uma mensagem não enviada no chat da reunião, então o Prompt Engine não a sobrescreveu.",
-        "deliveryUncertain": "O Prompt Engine não pôde confirmar se o aviso foi enviado no chat. Verifique o chat antes de enviar novamente.",
-        "chatUnavailable": "O Prompt Engine não conseguiu publicar o aviso automaticamente no chat da reunião."
-      },
-      "internalAttendeesQuestion": "Todas as pessoas nesta reunião fazem parte da sua organização?",
-      "internalAttendeesConfirm": "Sim, iniciar",
-      "internalAttendeesContinue": "Sim, continuar",
-      "recordingDisabledByOrg": "A gravação de reuniões foi desativada pela sua organização.",
-      "stoppedSarvamKeyChanged": "A gravação foi interrompida porque a chave da API da Sarvam mudou.",
-      "recordingInAnotherNote": "Há uma gravação em andamento em outra nota. Pare essa gravação antes de iniciar uma aqui.",
-      "recordingSwitched": "A gravação de “{{title}}” foi parada para transcrever esta reunião.",
-      "recordingSwitchedUntitled": "A gravação anterior foi parada para transcrever esta reunião.",
-      "noteUnavailable": "Esta nota não está mais disponível, então a gravação não foi iniciada.",
-      "meetingLimitReached": "Você usou as horas de transcrição de reuniões na nuvem deste mês. Faça upgrade para continuar transcrevendo reuniões na nuvem.",
-      "meetingHoursUsedUp": {
-        "title": "Você usou as horas de reuniões na nuvem deste mês",
-        "description": "Esta reunião foi transcrita por completo. Faça upgrade para continuar transcrevendo reuniões na nuvem."
-      },
-      "stoppedAccountChanged": "A gravação parou porque você saiu da conta ou trocou de conta.",
-      "stoppedPolicyUnresolved": "A gravação parou porque não foi possível verificar as configurações da sua organização.",
-      "stoppedWorkspaceChanged": "A gravação parou porque você trocou de espaço de trabalho."
-    },
-    "meetingPill": {
-      "returnToNote": "Voltar à gravação",
-      "waitingForMicrophone": "Aguardando microfone",
-      "micMuted": "Microfone silenciado"
+      "recordingDisabledByOrg": "A gravação de reuniões foi desativada pela sua organização."
     },
     "actions": {
       "builtin": {
@@ -5101,8 +4954,7 @@
       "stopListening": "Parar de ouvir",
       "startListening": "Começar a ouvir",
       "hideForNow": "Ocultar por agora",
-      "askAssistant": "Perguntar ao assistente",
-      "startMeetingRecording": "Iniciar gravação da reunião"
+      "askAssistant": "Perguntar ao assistente"
     }
   },
   "dictationAgent": {
@@ -5484,12 +5336,6 @@
       "addAnother": "Adicionar outro calendário",
       "primaryOnly": "Sincronizar apenas o calendário principal",
       "primaryOnlyDescription": "Ignorar eventos de calendários compartilhados com você.",
-      "disconnect": "Desconectar",
-      "disconnectConfirm": "Desconectar {{email}}?",
-      "disconnectDescription": "As notas de reunião não serão mais gravadas deste calendário.",
-      "systemAudioRequired": "Permissão de Áudio do Sistema Necessária",
-      "systemAudioDescription": "Para transcrever reuniões, o Prompt Engine precisa da permissão de Áudio do Sistema para capturar o áudio dos outros participantes. Nunca gravamos a sua tela. Você será levado às Configurações do Sistema para ativá-la.",
-      "openSettings": "Abrir Configurações do Sistema",
       "connectFailed": "Falha na conexão",
       "connectFailedDescription": "Ocorreu um erro ao conectar ao Google Calendar. Tente novamente."
     },
@@ -5501,9 +5347,6 @@
       "addAnother": "Adicionar outro calendário",
       "primaryOnly": "Sincronizar apenas o calendário principal",
       "primaryOnlyDescription": "Ignorar eventos de calendários compartilhados com você.",
-      "disconnect": "Desconectar",
-      "disconnectConfirm": "Desconectar {{email}}?",
-      "disconnectDescription": "As notas de reunião não serão mais gravadas deste calendário.",
       "connectFailed": "Falha na conexão",
       "identityConflict": "Este endereço já está conectado neste dispositivo. Escolha a conta Microsoft original ou desconecte primeiro o calendário dela no Prompt Engine.",
       "connectFailedDescription": "Ocorreu um erro ao conectar ao Microsoft Calendar. Tente novamente."
@@ -5511,16 +5354,7 @@
     "appleCalendar": {
       "title": "Calendário da Apple",
       "description": "Leia reuniões do Calendar.app — iCloud, Google, Exchange e Outlook em um só lugar.",
-      "connect": "Conectar Calendário da Apple",
-      "connected": "Conectado",
-      "disconnect": "Desconectar",
-      "disconnectConfirm": "Desconectar o Calendário da Apple?",
-      "disconnectDescription": "As notas de reunião não serão mais gravadas do seu Calendário da Apple.",
-      "permissionDenied": "Acesso ao calendário necessário",
-      "permissionDeniedDescription": "O Prompt Engine precisa de acesso ao calendário para detectar reuniões. Ative o Prompt Engine em Configurações do Sistema, em Privacidade e Segurança → Calendários.",
-      "openSettings": "Abrir Configurações do Sistema",
-      "connectFailed": "Falha na conexão",
-      "connectFailedDescription": "Ocorreu um erro ao conectar ao Calendar.app. Reinicie o Prompt Engine e tente novamente."
+      "connected": "Conectado"
     },
     "api": {
       "description": "Gerencie chaves de API para acesso programático",
@@ -5610,9 +5444,6 @@
       "pro": "Pro",
       "proLimit": "Ilimitado",
       "upgrade": "Atualizar"
-    },
-    "notABot": {
-      "description": "O Prompt Engine captura áudio diretamente do seu sistema — ele nunca entra nas suas reuniões como participante. Basta conectar seu calendário e fazer anotações normalmente."
     },
     "nav": {
       "label": "Seções de integrações",
@@ -6542,7 +6373,6 @@
     "connecting": "Conectando...",
     "disconnect": "Desconectar",
     "disconnecting": "Desconectando...",
-    "sync": "Sincronizar",
     "syncing": "Sincronizando...",
     "calendarsTitle": "Calendários",
     "upcomingTitle": "Próximos",
@@ -6552,23 +6382,7 @@
     "tomorrow": "Amanhã"
   },
   "upcoming": {
-    "now": "Agora",
-    "untitledEvent": "Evento sem título",
-    "joinAndTranscribe": "Entrar e transcrever",
-    "takeNotes": "Fazer anotações",
-    "noEventsToday": "Sem mais reuniões hoje",
-    "emptyDayDescription": "Hora de tocar um pouco de grama",
-    "touchGrass": "Tocar grama",
-    "touchGrassLabel": "Um pedaço de grama. Passe o ponteiro ou use as setas do teclado. Pressione Esc para voltar.",
-    "noUpcomingEvents": "Nenhum evento próximo",
-    "moreCalendarsHint": "Quer calendários adicionais?",
-    "connectHere": "Conecte-os aqui",
-    "openMeetingLink": "Abrir link da reunião",
-    "systemAudioRequired": "A permissão de Áudio do Sistema é necessária para capturar o áudio dos outros participantes.",
-    "openSettings": "Abrir Configurações do Sistema",
-    "connectCalendar": "Conecte seu calendário",
-    "connectCalendarDescription": "Veja suas reuniões e entre nelas sem sair do Prompt Engine.",
-    "finishInBrowser": "Conclua a conexão no navegador…"
+    "untitledEvent": "Evento sem título"
   },
   "notesView": {
     "searchPlaceholder": "Pesquisar notas…",
@@ -6999,18 +6813,7 @@
     "maxTargets": "Até {{max}} idiomas"
   },
   "meetingNotification": {
-    "title": "Reunião detectada",
-    "body": {
-      "detected": "Parece que você está em uma reunião. Quer fazer anotações?",
-      "starting": "Sua reunião está começando. Quer fazer anotações?",
-      "underway": "Parece que sua reunião já está em andamento. Quer fazer anotações?"
-    },
-    "start": "Fazer anotações",
-    "join": "Entrar e transcrever",
-    "joinOnly": "Entrar na reunião",
-    "ignoreApp": "Não é uma reunião? Não perguntar sobre o {{app}}",
     "folders": {
-      "choose": "Escolher pasta da reunião",
       "search": "Pesquisar pastas",
       "clear": "Limpar pesquisa",
       "private": "Privado",
@@ -7027,8 +6830,6 @@
       "loading": "Carregando pastas…",
       "unavailable": "Não foi possível carregar as pastas.",
       "retry": "Tentar novamente",
-      "dismiss": "Fechar notificação de reunião",
-      "selected": "{{destination}} selecionado",
       "linked": "Esta reunião já tem uma nota. Ao entrar, ela permanecerá em {{destination}}.",
       "errors": {
         "STALE_NOTIFICATION": "Esta notificação não está mais atualizada.",

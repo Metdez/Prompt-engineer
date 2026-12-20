@@ -38,7 +38,6 @@ async function createRouterHarness(t, initialStorage = {}) {
     mockModules: {
       "react-i18next": `export const useTranslation = () => ({ t: (key) => key });`,
       "/App.jsx": `export default function App() { return null; }`,
-      "/components/MeetingNotificationOverlay.tsx": `export default function MeetingNotificationOverlay() { return null; }`,
       "/components/onboarding/PermissionGuideOverlay": `export function PermissionGuideOverlay() { return null; }`,
       "/components/ReauthenticationScreen.tsx": `
         export default function ReauthenticationScreen({ requiredByDevice, onContinueWithoutAccount }) {

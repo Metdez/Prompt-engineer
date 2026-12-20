@@ -18,7 +18,6 @@ test("explicit device cleanup covers models, credentials and browser settings", 
 
   for (const operation of [
     "deleteAllParakeetModels",
-    "diarizationManager?.deleteModels",
     "modelManager.deleteAllModels",
     "environmentManager?.clearAllPersistedData",
     "tokenStore.clear",

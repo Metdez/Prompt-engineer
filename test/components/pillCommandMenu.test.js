@@ -18,12 +18,10 @@ async function renderMenu(t, props) {
       align: "right",
       isRecording: false,
       agentAllowed: true,
-      meetingAllowed: true,
       isHovered: false,
       setWindowInteractivity: () => {},
       onToggleListening: () => {},
       onAskAssistant: () => {},
-      onStartMeeting: () => {},
       onHide: () => {},
       onClose: () => {},
       ...props,
@@ -64,8 +62,3 @@ test("the command menu anchors on the pill's docked side", async (t) => {
   }
 });
 
-test("the command menu offers a meeting recording only while idle and allowed", async (t) => {
-  assert.match(await renderMenu(t, {}), /startMeetingRecording/);
-  assert.doesNotMatch(await renderMenu(t, { isRecording: true }), /startMeetingRecording/);
-  assert.doesNotMatch(await renderMenu(t, { meetingAllowed: false }), /startMeetingRecording/);
-});

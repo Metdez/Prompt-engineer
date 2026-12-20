@@ -17,8 +17,6 @@ import { useWindowResizeCompensation } from "./hooks/useWindowResizeCompensation
 import { useSettingsStore } from "./stores/settingsStore";
 import { isAgentAllowed } from "./stores/policyRules";
 import { usePolicyStore } from "./stores/policyStore";
-import { useTranscriptionContextAllowed } from "./hooks/usePolicy";
-import { meetingStartRefusalKey } from "./helpers/trayActionPolicy";
 import { VoicePill } from "./components/dictation/VoicePill";
 import { LiveTranscriptPanel } from "./components/dictation/LiveTranscriptPanel";
 import { VoiceModePanelCore } from "./components/dictation/VoiceModePanelCore";
@@ -113,7 +111,6 @@ export default function App() {
   useMainProcessNotifications({ toast, dismiss, t });
 
   const agentAllowed = usePolicyStore(isAgentAllowed);
-  const meetingAllowed = useTranscriptionContextAllowed("meeting");
 
   const mainWindowResizeCoordinatorRef = useRef(null);
   useEffect(() => {
@@ -309,39 +306,6 @@ export default function App() {
     });
     return () => unsubscribe?.();
   }, [isRecording, isPreparing, isProcessing, cancelRecording, cancelProcessing]);
-
-  // Every tray refusal surfaces the pill first, so the message is visible even
-  // when the pill was hidden. useTrayQuickActions decides when one is needed.
-  const refuse = useCallback(
-    (messageKey) => {
-      void window.electronAPI?.showDictationPanel?.();
-      toast({ title: t(messageKey), variant: "default" });
-    },
-    [toast, t]
-  );
-
-  // The meeting hotkey and tray item start in main, which refuses under policy.
-  useEffect(
-    () =>
-      window.electronAPI?.onMeetingStartRefused?.((code) => refuse(meetingStartRefusalKey(code))),
-    [refuse]
-  );
-
-  // A meeting start that stopped another note's recording names that note here,
-  // over the call the user just joined.
-  useEffect(
-    () =>
-      window.electronAPI?.onMeetingRecordingSwitched?.((stoppedTitle) => {
-        void window.electronAPI?.showDictationPanel?.();
-        toast({
-          title: stoppedTitle
-            ? t("notes.meeting.recordingSwitched", { title: stoppedTitle })
-            : t("notes.meeting.recordingSwitchedUntitled"),
-          variant: "default",
-        });
-      }),
-    [toast, t]
-  );
 
   const prevToastCountRef = useRef(toastCount);
 
@@ -645,7 +609,6 @@ export default function App() {
               align={voicePillPopoverAlign}
               isRecording={isRecording}
               agentAllowed={agentAllowed}
-              meetingAllowed={meetingAllowed}
               isHovered={isHovered}
               setWindowInteractivity={setWindowInteractivity}
               onToggleListening={() => {
@@ -654,19 +617,6 @@ export default function App() {
               onAskAssistant={() => {
                 setIsCommandMenuOpen(false);
                 void window.electronAPI?.openAgentWindow?.();
-              }}
-              onStartMeeting={() => {
-                setIsCommandMenuOpen(false);
-                // Main refuses under policy before the start reaches the
-                // engine, so it never sends meeting-start-refused for this.
-                void window.electronAPI?.startManualMeeting?.().then((result) => {
-                  if (
-                    result?.code === "POLICY_MEETING_RECORDING_DISABLED" ||
-                    result?.code === "POLICY_UNRESOLVABLE"
-                  ) {
-                    refuse(meetingStartRefusalKey(result.code));
-                  }
-                });
               }}
               onHide={() => {
                 setIsCommandMenuOpen(false);

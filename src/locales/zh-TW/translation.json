@@ -17,18 +17,6 @@
       "chineseScriptAsTranscribed": "保持轉錄原樣",
       "chineseScriptSimplified": "簡體",
       "chineseScriptTraditional": "繁體"
-    },
-    "meeting": {
-      "speakerDetection": {
-        "title": "辨識並標記發言者",
-        "description": "關閉後，逐字稿會顯示「你」和「其他人」"
-      },
-      "micChannel": {
-        "title": "麥克風聲道",
-        "description": "麥克風在音訊介面上插入的輸入孔。如果筆記錄音聽不到接在第二個輸入孔的麥克風，請選擇輸入 2。",
-        "input1": "輸入 1",
-        "input2": "輸入 2"
-      }
     }
   },
   "tray": {
@@ -236,8 +224,6 @@
         "title": "3 分鐘完成 Prompt Engine 設定",
         "microphoneDescription": "僅在錄音時收音。",
         "accessibilityDescription": "把文字貼到任何 App。",
-        "systemAudioTitle": "系統音訊",
-        "systemAudioDescription": "錄下通話中的其他人。",
         "screenContextDescription": "讓助理看到你的螢幕。",
         "enable": "啟用",
         "enabled": "已啟用"
@@ -341,28 +327,6 @@
         "processing": "正在將你的語音轉成文字…",
         "stop": "停止",
         "typing": "正在輸入…"
-      },
-      "notes": {
-        "title": "用 Prompt Engine Notes 錄製會議，無需機器人加入",
-        "titleLineOne": "不需機器人也能錄製會議",
-        "titleLineTwoPrefix": "使用 Prompt Engine",
-        "titleLineTwoBrand": "Notes",
-        "description": "Prompt Engine 把你的對話變成清楚的筆記。不會有會議機器人加入你的通話。",
-        "hero": {
-          "description": "錄製你的會議，讓 Prompt Engine 把對話整理成清楚有條理的筆記。",
-          "chat": "與會議筆記對話",
-          "transcript": "檢視完整逐字稿",
-          "speakers": "看看誰說了什麼"
-        },
-        "connectors": {
-          "connect": "連接",
-          "googleTitle": "Google 日曆",
-          "googleDescription": "同步你的會議。",
-          "microsoftTitle": "Microsoft Outlook",
-          "microsoftDescription": "匯入工作會議與邀請。",
-          "appleTitle": "Apple 日曆",
-          "appleDescription": "同步你 Mac 和 iPhone 上的行程。"
-        }
       },
       "setupChoice": {
         "title": "選擇你的 Prompt Engine 設定",
@@ -590,8 +554,6 @@
       "requiredForApp": "Prompt Engine 運作所需",
       "microphoneRequired": "需要麥克風存取權限",
       "openSystemSettings": "打開系統設定",
-      "systemAudioTitle": "系統音訊",
-      "systemAudioDescription": "讓會議錄音機聽到通話另一方的聲音 — 會議、講座、Podcast。你可以稍後在「設定」中開啟。",
       "optional": "可選",
       "recommended": "建議",
       "accessibilityTroubleshooting": "在系統設定 → 輔助使用中，將 Prompt Engine 的開關關閉再重新開啟。如果清單中根本沒有 Prompt Engine，請點按 + 並從「應用程式」資料夾加入。還是不行？請寄信至 support@openwhispr.com。"
@@ -1123,8 +1085,7 @@
       },
       "micDisconnected": {
         "title": "麥克風已中斷",
-        "description": "錄音仍在進行中，麥克風可用後將自動恢復。",
-        "meetingDescription": "會議仍在錄製系統音訊，麥克風錄製將自動恢復。"
+        "description": "錄音仍在進行中，麥克風可用後將自動恢復。"
       },
       "micRestored": {
         "title": "麥克風已恢復",
@@ -2140,14 +2101,7 @@
         "title": "通知",
         "description": "設定 Prompt Engine 可以顯示哪些通知",
         "disableAll": "停用所有通知",
-        "disableAllDescription": "靜音除錯誤訊息外的所有內容",
-        "meetingDetection": "會議偵測",
-        "meetingDetectionDescription": "偵測到會議時通知您以便開始錄音",
-        "ignoredApps": "已忽略的應用程式",
-        "ignoredAppsDescription": "這些應用程式使用麥克風時，會議偵測不會提示",
-        "stopIgnoringApp": "取消忽略",
-        "calendarReminders": "行事曆提醒",
-        "calendarRemindersDescription": "預定會議即將開始時通知您"
+        "disableAllDescription": "靜音除錯誤訊息外的所有內容"
       },
       "clipboard": {
         "title": "剪貼簿",
@@ -2330,9 +2284,7 @@
         "rowDescription": "重新安裝或重新建置應用程式後，透過在系統設定中移除並重新加入 Prompt Engine 來修復問題",
         "title": "重設輔助使用權限"
       },
-      "optional": "可選",
       "systemAudioTitle": "系統音訊",
-      "systemAudioDescription": "轉錄會議、通話、講座、播客和其他系統音訊。",
       "grantAccess": "授予存取權限",
       "test": "測試",
       "testAndGrant": "測試並授權",
@@ -2390,7 +2342,6 @@
       "description": "為聽寫和筆記錄音選擇一個引擎",
       "tabs": {
         "dictation": "聽寫",
-        "noteRecording": "筆記錄音",
         "upload": "上傳音訊"
       },
       "selfHostedStreamingNote": "需要支援串流轉錄的伺服器。"
@@ -2468,12 +2419,6 @@
       "fourierEnglishPilot": "選擇英文且辭典為空時，會在錄音結束後轉錄。",
       "transcriptionPreview": "即時轉錄預覽",
       "transcriptionPreviewDescription": "在浮動視窗中顯示轉錄結果，再進行文字整理",
-      "aec": {
-        "toggle": {
-          "title": "會議回音消除",
-          "description": "消除洩漏到麥克風中的會議音訊。使用耳機或耳塞時請關閉此功能——沒有需要消除的回音，且它可能會完全抑制您的聲音。"
-        }
-      },
       "vad": {
         "title": "語音活動偵測",
         "description": "設定 Silero VAD 如何為本機 Whisper 轉錄偵測並切分語音",
@@ -2481,14 +2426,6 @@
           "dictation": {
             "title": "聽寫使用 Silero VAD",
             "description": "為本機聽寫啟用語音活動偵測"
-          },
-          "noteRecording": {
-            "title": "筆記錄音使用 Silero VAD",
-            "description": "為本機筆記錄音啟用語音活動偵測"
-          },
-          "meeting": {
-            "title": "會議使用 Silero VAD",
-            "description": "為本機會議轉錄啟用語音活動偵測"
           }
         },
         "fields": {
@@ -2517,9 +2454,7 @@
             "info": "將每個片段延伸到下一個片段的音訊量，避免拼接時出現突兀截斷。"
           }
         }
-      },
-      "meetingEnterpriseOnly": "貴組織僅允許企業雲端轉錄，尚不支援會議錄音。",
-      "meetingCloudSignedOut": "未登入時，無法使用 OpenWhispr Cloud 開始筆記錄音。請在上方選擇其他引擎。"
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -4214,43 +4149,9 @@
       "disabledByOrg": "您的組織已停用音訊上傳。"
     },
     "meeting": {
-      "modelRecovery": {
-        "title": "選擇這篇筆記的轉錄方式",
-        "missing": "{{model}} 已解除安裝。錄音尚未開始。",
-        "availableAgain": "{{model}} 已恢復可用。錄音尚未開始。",
-        "inventoryError": "無法檢查已安裝的模型。錄音尚未開始。",
-        "installedModels": "已安裝的模型",
-        "languages": "支援的語言數：{{total}}",
-        "recordWith": "使用 {{model}} 錄音",
-        "dictation": "已安裝並用於聽寫。往後的筆記錄音將使用這個模型。",
-        "local": "已安裝。往後的筆記錄音將使用這個模型。",
-        "cloud": "這次錄音使用雲端轉錄",
-        "cloudDisclosure": "這次錄音的音訊將傳送至 OpenWhispr 進行轉錄。",
-        "download": "下載本機模型",
-        "choose": "選擇轉錄方式"
-      },
-      "title": "會議筆記",
       "description": "轉錄與結構化摘要",
       "back": "返回",
       "restrictedByOrg": "會議轉錄已被您的組織限制。",
-      "unsupportedProvider": "筆記錄音無法使用 {{provider}} 進行即時轉錄。請開啟設定，選擇本機或支援串流的服務商。",
-      "noProviderSelected": "尚未為筆記錄音選擇服務商。請開啟設定，選擇本機或支援串流的服務商。",
-      "signInRequired": "筆記錄音需要登入，請先登入。",
-      "signInExpired": "登入已過期，筆記錄音無法更新連線，可能會中斷。請在本次錄音結束後重新登入。",
-      "systemAudioSilent": {
-        "title": "尚未偵測到會議音訊",
-        "description": "到目前為止，只有您的麥克風收到聲音。正在進行視訊通話？請檢查會議音訊是否正在此電腦上播放且未被靜音。正在進行現場錄音？您可以忽略此提示——您的麥克風會收錄房間內的聲音。"
-      },
-      "localTranscriptionLagging": {
-        "title": "本機轉錄進度落後",
-        "description": "音訊仍在持續錄製並分段轉錄，但即時轉錄可能會延遲出現。如果頻繁出現此情況，請在設定中為下次錄製選擇更快的本機模型。"
-      },
-      "micInput2": {
-        "title": "您的麥克風可能接在輸入 2",
-        "description": "輸入 1 沒有聲音，而輸入 2 偵測到語音。要將筆記錄音切換到輸入 2 嗎？",
-        "switch": "切換到輸入 2",
-        "keep": "保留輸入 1"
-      },
       "systemAudioInterrupted": {
         "title": "會議音訊已中斷",
         "description": "系統音訊擷取已停止，正在重新啟動。逐字稿中可能會缺少幾秒鐘的通話內容。"
@@ -4265,55 +4166,7 @@
       },
       "externalAttendeesBlocked": "這場會議有組織外部的人員參加。你的組織不允許轉錄這類會議。",
       "externalAttendeesUnverifiable": "Prompt Engine 無法確認所有受邀者的身分。你的組織僅允許轉錄內部會議。",
-      "externalAttendeesStopped": "由於受邀者中有組織外部的人員，錄音已停止。你仍可繼續做筆記。",
-      "participantNoticeRequired": "錄音前請告知所有人",
-      "participantNoticeRefused": "您的組織要求在錄音前告知所有人。請重新開始錄音以確認。",
-      "participantNotice": "我正在使用 Prompt Engine 將這場會議轉成逐字稿。",
-      "participantNoticeInstructions": "請朗讀以下通知，或將其傳送至會議聊天室。告知所有人後即開始錄音。",
-      "copyParticipantNotice": "複製通知",
-      "confirmParticipantNotice": "我已告知所有人",
-      "participantNoticeCopied": "已複製通知。請將其貼到會議聊天室並送出，或朗讀通知。告知所有人後即開始錄音。",
-      "participantNoticeCopiedLimited": "已複製通知，但部分應用程式可能無法貼上。如果無法貼上，請朗讀通知。告知所有人後即開始錄音。",
-      "participantNoticeCopyFailed": "無法複製通知。請改為朗讀通知。告知所有人後即開始錄音。",
-      "participantNoticeCopiedLabel": "已複製",
-      "retryParticipantNotice": "重試傳送",
-      "participantNoticePosted": "已在會議聊天室傳送參與者通知",
-      "participantNoticePostedInClient": "已在 {{client}} 聊天室傳送參與者通知",
-      "participantNoticeReasons": {
-        "permissionDenied": "由於未授予輔助使用權限，Prompt Engine 無法自動傳送通知。請在系統設定中授權，或自行告知所有人。",
-        "unsupportedPlatform": "此裝置暫不支援自動傳送聊天室通知。請在錄音前告知所有人。",
-        "unsupportedClient": "此會議應用程式暫不支援自動傳送聊天室通知。請在錄音前告知所有人。",
-        "noActiveMeeting": "找不到進行中的 Zoom 或 Microsoft Teams 會議。如果您正在面對面開會或使用其他應用程式，請在錄音前告知所有人。",
-        "lobbyWaiting": "您似乎仍在會議等候室中。請先加入會議，或加入後告知所有人。",
-        "ambiguousMeeting": "目前開啟了多個進行中的會議視窗，因此 Prompt Engine 未自動傳送通知。",
-        "chatDisabled": "會議聊天室似乎已停用，因此 Prompt Engine 無法傳送通知。",
-        "privateChatOnly": "會議聊天室未設為「所有人」，因此 Prompt Engine 未傳送通知。",
-        "draftPresent": "您在會議聊天室中有未傳送的草稿，因此 Prompt Engine 未覆寫它。",
-        "deliveryUncertain": "Prompt Engine 無法確認通知是否已在聊天室傳送。請先檢查會議聊天室再決定是否重新傳送。",
-        "chatUnavailable": "Prompt Engine 無法自動在會議聊天室傳送通知。"
-      },
-      "internalAttendeesQuestion": "這場會議的所有參與者都屬於你的組織嗎？",
-      "internalAttendeesConfirm": "是，開始",
-      "internalAttendeesContinue": "是，繼續",
-      "recordingDisabledByOrg": "您的組織已停用會議錄音。",
-      "stoppedSarvamKeyChanged": "Sarvam API 金鑰已變更，錄製已停止。",
-      "recordingInAnotherNote": "另一則筆記正在錄音。請先停止該錄音，再於此處開始錄音。",
-      "recordingSwitched": "已停止錄製「{{title}}」，以轉寫此會議。",
-      "recordingSwitchedUntitled": "已停止先前的錄製，以轉寫此會議。",
-      "noteUnavailable": "此筆記已無法使用，因此未開始錄製。",
-      "meetingLimitReached": "本月的雲端會議轉錄時數已用完。升級即可繼續在雲端轉錄會議。",
-      "meetingHoursUsedUp": {
-        "title": "本月的雲端會議時數已用完",
-        "description": "這場會議已完整轉錄。升級即可繼續在雲端轉錄會議。"
-      },
-      "stoppedAccountChanged": "由於您已登出或切換了帳號，錄音已停止。",
-      "stoppedPolicyUnresolved": "由於無法檢查您的組織設定，錄音已停止。",
-      "stoppedWorkspaceChanged": "由於您切換了工作區，錄音已停止。"
-    },
-    "meetingPill": {
-      "returnToNote": "返回到錄音",
-      "waitingForMicrophone": "等待麥克風",
-      "micMuted": "麥克風已靜音"
+      "recordingDisabledByOrg": "您的組織已停用會議錄音。"
     },
     "actions": {
       "builtin": {
@@ -5071,8 +4924,7 @@
       "stopListening": "停止錄音",
       "startListening": "開始錄音",
       "hideForNow": "暫時隱藏",
-      "askAssistant": "詢問助理",
-      "startMeetingRecording": "開始會議錄音"
+      "askAssistant": "詢問助理"
     }
   },
   "dictationAgent": {
@@ -5454,12 +5306,6 @@
       "addAnother": "新增其他日曆",
       "primaryOnly": "僅同步主要日曆",
       "primaryOnlyDescription": "忽略他人分享給你的日曆事件。",
-      "disconnect": "中斷連接",
-      "disconnectConfirm": "中斷 {{email}} 的連接？",
-      "disconnectDescription": "將不再從此日曆記錄會議筆記。",
-      "systemAudioRequired": "需要系統音訊權限",
-      "systemAudioDescription": "要轉錄會議，Prompt Engine 需要系統音訊權限來錄製其他參與者的音訊。我們絕不會錄製您的螢幕。您將被引導至系統設定以啟用此權限。",
-      "openSettings": "打開系統設定",
       "connectFailed": "連線失敗",
       "connectFailedDescription": "連線 Google Calendar 時發生錯誤。請再試一次。"
     },
@@ -5471,9 +5317,6 @@
       "addAnother": "新增其他日曆",
       "primaryOnly": "僅同步主要日曆",
       "primaryOnlyDescription": "忽略他人分享給你的日曆事件。",
-      "disconnect": "中斷連接",
-      "disconnectConfirm": "中斷 {{email}} 的連接？",
-      "disconnectDescription": "將不再從此日曆記錄會議筆記。",
       "connectFailed": "連線失敗",
       "identityConflict": "此裝置已連結這個電子郵件地址。請選擇原本的 Microsoft 帳戶，或先在 Prompt Engine 中解除其行事曆連結。",
       "connectFailedDescription": "連線 Microsoft Calendar 時發生錯誤。請再試一次。"
@@ -5481,16 +5324,7 @@
     "appleCalendar": {
       "title": "Apple 日曆",
       "description": "從 Calendar.app 讀取會議 — iCloud、Google、Exchange 和 Outlook 一站式接入。",
-      "connect": "連接 Apple 日曆",
-      "connected": "已連接",
-      "disconnect": "中斷連接",
-      "disconnectConfirm": "中斷 Apple 日曆的連接？",
-      "disconnectDescription": "將不再從 Apple 日曆記錄會議筆記。",
-      "permissionDenied": "需要日曆存取權限",
-      "permissionDeniedDescription": "Prompt Engine 需要日曆存取權限來偵測會議。請在系統設定的「隱私權與安全性」→「日曆」中啟用 Prompt Engine。",
-      "openSettings": "打開系統設定",
-      "connectFailed": "連線失敗",
-      "connectFailedDescription": "連線 Calendar.app 時發生錯誤。請重新啟動 Prompt Engine 後再試一次。"
+      "connected": "已連接"
     },
     "api": {
       "description": "管理用於程式存取的 API 金鑰",
@@ -5580,9 +5414,6 @@
       "pro": "Pro",
       "proLimit": "無限",
       "upgrade": "升級"
-    },
-    "notABot": {
-      "description": "Prompt Engine 直接從您的系統擷取音訊 — 它不會以參與者身分加入您的會議。只需連接日曆，正常記錄筆記即可。"
     },
     "nav": {
       "label": "整合分區",
@@ -6512,7 +6343,6 @@
     "connecting": "連接中...",
     "disconnect": "中斷連接",
     "disconnecting": "中斷中...",
-    "sync": "同步",
     "syncing": "同步中...",
     "calendarsTitle": "日曆",
     "upcomingTitle": "即將到來",
@@ -6522,23 +6352,7 @@
     "tomorrow": "明天"
   },
   "upcoming": {
-    "now": "進行中",
-    "untitledEvent": "無標題事件",
-    "joinAndTranscribe": "加入並轉錄",
-    "takeNotes": "記筆記",
-    "noEventsToday": "今天沒有會議了",
-    "emptyDayDescription": "是時候去摸摸草地了",
-    "touchGrass": "摸摸草地",
-    "touchGrassLabel": "一片草地。用指標或方向鍵拂過它。按 Esc 返回。",
-    "noUpcomingEvents": "暫無即將開始的行程",
-    "moreCalendarsHint": "想連接更多日曆？",
-    "connectHere": "在這裡連接",
-    "openMeetingLink": "開啟會議連結",
-    "systemAudioRequired": "需要系統音訊權限來錄製其他參與者的音訊。",
-    "openSettings": "打開系統設定",
-    "connectCalendar": "連接您的日曆",
-    "connectCalendarDescription": "無需離開 Prompt Engine 即可查看並加入您的會議。",
-    "finishInBrowser": "請在瀏覽器中完成連結…"
+    "untitledEvent": "無標題事件"
   },
   "notesView": {
     "searchPlaceholder": "搜尋筆記…",
@@ -6969,18 +6783,7 @@
     "maxTargets": "最多 {{max}} 種語言"
   },
   "meetingNotification": {
-    "title": "偵測到會議",
-    "body": {
-      "detected": "你似乎正在開會。要開始記錄嗎？",
-      "starting": "你的會議即將開始。要開始記錄嗎？",
-      "underway": "你的會議似乎已在進行中。要開始記錄嗎？"
-    },
-    "start": "開始記錄",
-    "join": "加入並轉錄",
-    "joinOnly": "加入會議",
-    "ignoreApp": "不是會議？不再為 {{app}} 詢問",
     "folders": {
-      "choose": "選擇會議資料夾",
       "search": "搜尋資料夾",
       "clear": "清除搜尋",
       "private": "私人",
@@ -6997,8 +6800,6 @@
       "loading": "正在載入資料夾…",
       "unavailable": "無法載入資料夾。",
       "retry": "重試",
-      "dismiss": "關閉會議通知",
-      "selected": "已選取{{destination}}",
       "linked": "此會議已有筆記。加入後，筆記仍儲存在{{destination}}。",
       "errors": {
         "STALE_NOTIFICATION": "此通知已失效。",

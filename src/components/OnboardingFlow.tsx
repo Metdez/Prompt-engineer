@@ -10,7 +10,6 @@ import LanguageSelectionStep from "./onboarding/LanguageSelectionStep";
 import ShortcutSetupStep from "./onboarding/ShortcutSetupStep";
 import AssistantHotkeyPreview from "./onboarding/AssistantHotkeyPreview";
 import DemoStep from "./onboarding/DemoStep";
-import CalendarConnectionsStep from "./onboarding/CalendarConnectionsStep";
 import SetupChoiceStep from "./onboarding/SetupChoiceStep";
 import { ByokProviderStep } from "./onboarding/ProviderSetupStep";
 import { LocalSetupStep, LocalSetupStepPlaceholder } from "./onboarding/LocalSetupStep";
@@ -23,7 +22,6 @@ import { useAuth } from "../hooks/useAuth";
 import { usePermissions } from "../hooks/usePermissions";
 import { useClipboard } from "../hooks/useClipboard";
 import { useScreenRecordingPermission } from "../hooks/useScreenRecordingPermission";
-import { useSystemAudioPermission } from "../hooks/useSystemAudioPermission";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useHotkeyRegistration } from "../hooks/useHotkeyRegistration";
 import { useHotkeyModeInfo } from "../hooks/useHotkeyModeInfo";
@@ -65,7 +63,6 @@ import {
   COMPACT_STEPS,
   getAssistantHotkeyFooterAction,
   getNextOnboardingStep,
-  getNotesFooterAction,
   getOnboardingProgress,
   canLeaveRequiredModels,
   getOnboardingRoute,
@@ -142,9 +139,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       onboardingUseCases: state.onboardingUseCases,
       onboardingUseCaseNote: state.onboardingUseCaseNote,
       spokenLanguages: state.spokenLanguages,
-      gcalAccounts: state.gcalAccounts,
-      mcalAccounts: state.mcalAccounts,
-      appleCalendarConnected: state.appleCalendarConnected,
       voiceAgentScreenContext: state.voiceAgentScreenContext,
       setDictationKey: state.setDictationKey,
       setVoiceAgentKey: state.setVoiceAgentKey,
@@ -280,7 +274,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   useClipboard((dialog) =>
     setPermissionAlert({ title: dialog.title, description: dialog.description })
   );
-  const systemAudio = useSystemAudioPermission();
   const {
     granted: screenRecordingGranted,
     needsRelaunch: screenRecordingNeedsRelaunch,
@@ -341,10 +334,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     session.authPath === "account" &&
     (!workspacesLoaded ||
       (!activeWorkspace && skipSetupChoiceForEnterprise && Boolean(enterpriseWorkspace)));
-  const hasConnectedCalendar =
-    settings.gcalAccounts.length > 0 ||
-    settings.mcalAccounts.length > 0 ||
-    (platform === "darwin" && settings.appleCalendarConnected);
   const screenContextEligible = agentAllowed && screenContextAllowed;
 
   // The setting turns on only once the permission is actually granted, so an
@@ -455,7 +444,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       route.includes("assistant-demo") &&
       isSetupDecisionStep("assistant-demo", route));
   const setupDecisionPending = workspaceResolutionPending && commitsSetupDecision;
-  const notesFooterAction = getNotesFooterAction({ setupDecisionPending, hasConnectedCalendar });
   const assistantHotkeyFooterAction = getAssistantHotkeyFooterAction({
     setupDecisionPending,
     assistantHotkeyConfirmed,
@@ -509,21 +497,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       openSettings: openAccessibilitySettings,
     },
   ];
-  if (systemAudio.mode === "native")
-    guideRows.push({
-      id: "system-audio",
-      request: systemAudio.request,
-      check: async () => {
-        await systemAudio.check();
-        return window.electronAPI.checkSystemAudioAccess();
-      },
-      verify: async () => {
-        const result = await window.electronAPI.verifySystemAudioAccess();
-        await systemAudio.check();
-        return result;
-      },
-      openSettings: openSettings(window.electronAPI.openSystemAudioSettings),
-    });
   if (screenContextEligible)
     guideRows.push({
       id: "screen-context",
@@ -539,7 +512,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       },
       openSettings: openSettings(window.electronAPI.openScreenRecordingSettings),
     });
-  const guideReady = platform === "darwin" && systemAudio.loaded && screenRecordingLoaded;
+  const guideReady = platform === "darwin" && screenRecordingLoaded;
   const supportsPermissionGuide =
     currentStepId === "permissions" || currentStepId === "assistant-demo";
   const permissionGuide = usePermissionGuide({
@@ -1038,8 +1011,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         return assistantHotkeyFooterAction === "continue";
       case "assistant-demo":
         return assistantDemoSuccess;
-      case "notes":
-        return notesFooterAction === "continue";
       case "byok-dictation":
       case "byok-assistant":
         return stageReady;
@@ -1106,7 +1077,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           <CompactPermissionsStep
             permissions={permissions}
             guide={{ ...permissionGuide, ready: guideReady }}
-            systemAudio={systemAudio}
             screenContext={
               screenContextEligible
                 ? {
@@ -1282,9 +1252,9 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       case "dictation-demo":
       case "assistant-demo": {
         const assistant = currentStepId === "assistant-demo";
-        const emailKey = resolveAssistantDemoEmailKey(hasConnectedCalendar);
+        const emailKey = resolveAssistantDemoEmailKey(false);
         const scenario = resolveAssistantDemoScenario({
-          calendarConnected: hasConnectedCalendar,
+          calendarConnected: false,
           screenContextActive,
         });
         const needsScreenContextRelaunch =
@@ -1373,35 +1343,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           </div>
         );
       }
-
-      case "notes":
-        return (
-          // Compact centred column; the calendar body owns short-window scrolling.
-          <div className="flex h-full min-h-0 w-full flex-col items-center gap-5 pt-1">
-            <header className="flex w-full shrink-0 flex-col items-center gap-3 text-center">
-              <h1 className="onboarding-display-title text-[var(--onboarding-text-primary)]">
-                <span className="block">{t("onboarding.rehaul.notes.titleLineOne")}</span>
-                <span className="block">
-                  {t("onboarding.rehaul.notes.titleLineTwoPrefix")}{" "}
-                  {/* Caveat sits at the same 40px as the Inter run, per the spec. */}
-                  <span className="brand-script">
-                    {t("onboarding.rehaul.notes.titleLineTwoBrand")}
-                  </span>
-                </span>
-              </h1>
-              <p className="w-full max-w-xs text-sm leading-[1.5] text-[var(--onboarding-text-secondary)]">
-                {t("onboarding.rehaul.notes.description")}
-              </p>
-            </header>
-            {/* The hero panel and the connector list are both fixed-height, so on
-                a short window they run past the footer. The shell never scrolls,
-                so the content scrolls here instead — px-1/pb-1 keeps focus rings
-                off the clip edge. */}
-            <div className="onboarding-shell-scroll min-h-0 w-full flex-1 overflow-y-auto px-1 pb-1">
-              <CalendarConnectionsStep />
-            </div>
-          </div>
-        );
 
       case "camera": // PE-SEAM UI5: the step owns its Allow / Continue without camera buttons
         return <CameraOnboardingStep onDone={() => void continueFromCurrentStep()} />;
@@ -1496,7 +1437,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const dictationHotkeyStep = currentStepId === "dictation-hotkey";
   const assistantHotkeyStep = currentStepId === "assistant-hotkey";
   const demoStep = currentStepId === "dictation-demo" || currentStepId === "assistant-demo";
-  const notesStep = currentStepId === "notes";
   const inlineGatedStep = dictationHotkeyStep || demoStep;
   const choiceStep = currentStepId === "setup-choice" || currentStepId === "camera"; // PE-SEAM UI5
   const inlineProviderStep =
@@ -1511,17 +1451,13 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     !choiceStep &&
     !inlineProviderStep &&
     (!inlineGatedStep || canContinue || setupDecisionPending) &&
-    (!notesStep || notesFooterAction !== "skip") &&
     (!assistantHotkeyStep || assistantHotkeyFooterAction !== "skip");
-  // Practice remains skippable if it cannot complete. Calendar connections and the
-  // Assistant shortcut are optional, so both start with Skip and replace it with
-  // Continue once configured. While the setup decision is pending, a disabled
+  // Practice remains skippable if it cannot complete. The Assistant shortcut is
+  // optional, so it starts with Skip and replaces it with Continue once configured. While the setup decision is pending, a disabled
   // Continue stands in for Skip.
   const showsSkip =
     !setupDecisionPending &&
-    ((demoStep && !canContinue) ||
-      (notesStep && notesFooterAction === "skip") ||
-      (assistantHotkeyStep && assistantHotkeyFooterAction === "skip"));
+    ((demoStep && !canContinue) || (assistantHotkeyStep && assistantHotkeyFooterAction === "skip"));
 
   return (
     <>
@@ -1541,8 +1477,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         // committed (local setup's downloads cancel as it unmounts).
         backDisabled={isFinishing}
         onContinue={showsContinue ? () => void continueFromCurrentStep() : undefined}
-        // Demos are optional practice, and calendar connections on Notes are
-        // optional setup. Both advance through the same persisted route.
+        // Demos are optional practice; Skip advances through the same persisted route.
         onSkip={showsSkip ? () => void continueFromCurrentStep() : undefined}
         continueLabel={
           currentStepId === "use-cases"
