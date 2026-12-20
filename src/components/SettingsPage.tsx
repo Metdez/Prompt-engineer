@@ -1037,8 +1037,8 @@ export default function SettingsPage({
   const [retiredLocalModels, setRetiredLocalModels] = useState<Array<{ name: string }>>([]);
   const [cachePathHint, setCachePathHint] = useState(
     typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent)
-      ? "%USERPROFILE%\\.cache\\openwhispr"
-      : "~/.cache/openwhispr"
+      ? "%USERPROFILE%\\.cache\\prompt-engine"
+      : "~/.cache/prompt-engine"
   );
   useEffect(() => {
     if (activeSection !== "system") return;
