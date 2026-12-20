@@ -144,17 +144,11 @@ test("localized sentences isolate technical interpolations without changing word
       "src/components/ControlPanel.tsx",
       /<BidiInterpolatedText[\s\S]*?updateRequiredByOrg\.description[\s\S]*?value=\{policyMinAppVersion\}/,
     ],
+    // Prompt Engine: HotkeysSection was slimmed to two fields (Phase 8); its
+    // Hyprland and GNOME hint sentences are gone.
     [
       "src/components/settings/HotkeysSection.tsx",
-      /<BidiInterpolatedText[\s\S]*?hyprlandConfigWriteWarningDescription[\s\S]*?value=\{hyprlandConfigStatus\.path\}/,
-    ],
-    [
-      "src/components/settings/HotkeysSection.tsx",
-      /<BidiInterpolatedText[\s\S]*?resetToDefault[\s\S]*?value=\{formatHotkeyLabel\(effectiveDefaultHotkey\)\}/,
-    ],
-    [
-      "src/components/settings/HotkeysSection.tsx",
-      /<BidiInterpolatedText[\s\S]*?gnomeHoldReleaseHint[\s\S]*?value=\{formatHotkeyLabel\(gnomeHoldReleaseKey\)\}/,
+      /<BidiInterpolatedText[\s\S]*?resetToDefault[\s\S]*?value=\{formatHotkeyListLabel\(effectiveDefaultHotkey\)\}/,
     ],
     [
       "src/components/settings/SystemUpdates.tsx",

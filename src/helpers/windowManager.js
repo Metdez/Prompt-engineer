@@ -12,7 +12,8 @@ const { createWin32WindowShape } = require("./win32WindowShape");
 // Aliased: this class has an openExternalUrl method wrapping the helper.
 const { openExternalUrl: openUrlInExternalBrowser } = require("./externalUrlOpener");
 const HotkeyManager = require("./hotkeyManager");
-const { isGlobeLikeHotkey } = HotkeyManager;
+const { isGlobeLikeHotkey, modeOf } = HotkeyManager;
+const { createHoldDriver } = require("../promptengine/hotkeys/reducer");
 const { isValidTransformId } = require("./transformSlots");
 const DragManager = require("./dragManager");
 const MainWindowPlacementCoordinator = require("./mainWindowPlacementCoordinator");
@@ -130,6 +131,11 @@ class WindowManager {
     this.loadErrorShown = false;
     this.macCompoundPushState = null;
     this.winPushState = null;
+    // Prompt Engine: macOS right-modifier hold and the toggle-while-held guard.
+    this.hold = createHoldDriver({
+      run: (effect, event) => this._runHoldEffect(effect, event),
+      isProcessing: () => this.isDictationProcessing(),
+    });
     this._nativeKeyListenersReady = false;
     this._cachedActivationMode = "tap";
     this._floatingIconAutoHide = false;
@@ -773,6 +779,13 @@ class WindowManager {
       const activationMode = this.getActivationMode();
       const currentHotkey = triggeredHotkey || this.hotkeyManager.getCurrentHotkey?.();
 
+      // Prompt Engine: a chord such as Alt+Space always toggles, but never while a hold is down.
+      if (process.platform !== "linux" && !phase && modeOf(currentHotkey) === "toggle") {
+        if (isPress())
+          this.hold.toggle(this.winPushState?.active || this.macCompoundPushState?.active);
+        return;
+      }
+
       if (process.platform === "linux" && activationMode === "push") {
         if (phase === "down") {
           this.startWindowsPushToTalk(currentHotkey);
@@ -805,6 +818,20 @@ class WindowManager {
       if (!isPress()) return;
       this.sendToggleDictation();
     };
+  }
+
+  _runHoldEffect(effect, event) {
+    if (effect === "prepare") {
+      const targetPidPromise = this.textEditMonitor?.captureTargetPid?.();
+      this.showDictationPanel({ reposition: true, targetPidPromise });
+      this.sendPrepareDictation();
+    } else if (effect === "start") this.sendStartDictation();
+    else if (effect === "stop") this.sendStopDictation();
+    else if (effect === "cancelPrepare") {
+      this.sendCancelDictationPreparation();
+      this.hideDictationPanel();
+    } else if (effect === "forced") this._notifyPushForceStopped(event.reason);
+    else if (effect === "toggle") this.sendToggleDictation();
   }
 
   startMacCompoundPushToTalk(hotkey) {
@@ -987,11 +1014,22 @@ class WindowManager {
         return;
       }
 
-      if (!this.winPushState.isRecording) {
+      if (!this.winPushState.isRecording && !this.winPushState.interrupted) {
         this.winPushState.isRecording = true;
         this.sendStartDictation();
       }
     }, MIN_HOLD_DURATION_MS);
+  }
+
+  // Prompt Engine: another key went down before recording began (AltGr typing).
+  // Cancel now but keep the push active until release, so a toggle stays ignored.
+  interruptWindowsPush(key) {
+    const state = this.winPushState;
+    if (!state?.active || state.isRecording || state.interrupted) return;
+    if (key && state.key && key !== state.key) return;
+    state.interrupted = true;
+    this.sendCancelDictationPreparation();
+    this.hideDictationPanel();
   }
 
   // With several dictation hotkeys bound, only the key that started the push may
@@ -1011,7 +1049,9 @@ class WindowManager {
     }
 
     const wasRecording = this.winPushState.isRecording;
+    const wasInterrupted = this.winPushState.interrupted;
     this.winPushState = null;
+    if (wasInterrupted) return; // already cancelled
 
     if (reason !== "release") this._notifyPushForceStopped(reason);
 
@@ -1393,7 +1433,8 @@ class WindowManager {
   }
 
   async setActivationModeCache(mode) {
-    const nextMode = mode === "push" ? "push" : "tap";
+    // Prompt Engine pins Hold on macOS and Windows; each key's own mode decides hold or toggle.
+    const nextMode = mode === "push" || process.platform !== "linux" ? "push" : "tap";
     const success = await this.hotkeyManager.setActivationMode(nextMode);
     if (!success) return false;
     this._cachedActivationMode = nextMode;

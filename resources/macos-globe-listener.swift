@@ -3,6 +3,11 @@ import Darwin
 
 var fnIsDown = false
 var fnInterrupted = false
+// Right-modifier key codes currently down, tracked per key: the generic flag
+// (.option etc.) stays set while the LEFT key is held, so it cannot tell a
+// right-key release from a press.
+var rightModsDown = Set<UInt16>()
+var rightModInterrupted = false
 var lastModifierFlags: NSEvent.ModifierFlags = []
 var suppressedMouseButtons: Set<String> = []
 
@@ -304,11 +309,18 @@ guard let monitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, h
         emit("FN_UP")
     }
 
-    for (code, flag, name) in rightModifiers {
-        if keyCode == code {
-            emit(flags.contains(flag) ? "RIGHT_MOD_DOWN:\(name)" : "RIGHT_MOD_UP:\(name)")
-            break
+    // flagsChanged fires once on press and once on release of this key, so the
+    // second event for a key that is down is its release, whatever the flags say.
+    for (code, flag, name) in rightModifiers where keyCode == code {
+        if rightModsDown.contains(code) {
+            rightModsDown.remove(code)
+            emit("RIGHT_MOD_UP:\(name)")
+        } else if flags.contains(flag) {
+            rightModsDown.insert(code)
+            rightModInterrupted = false
+            emit("RIGHT_MOD_DOWN:\(name)")
         }
+        break
     }
 
     let currentModifiers = flags.intersection(modifierMask)
@@ -333,6 +345,13 @@ let keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { _ in
     if fnIsDown && !fnInterrupted {
         fnInterrupted = true
         emit("FN_INTERRUPTED")
+    }
+    // Same for a held right modifier (Right Option + e types an accent). No key identity is sent.
+    if !rightModsDown.isEmpty && !rightModInterrupted {
+        rightModInterrupted = true
+        for (code, _, name) in rightModifiers where rightModsDown.contains(code) {
+            emit("RIGHT_MOD_INTERRUPTED:\(name)")
+        }
     }
 }
 
