@@ -7,18 +7,7 @@ const assert = require("node:assert/strict");
 
 const { createDb } = require("./harness/db.js");
 const DatabaseManager = require("../../src/helpers/database.js");
-const {
-  installBrowserGlobals,
-  resetBrowserGlobals,
-  enableSync,
-  establishValidatedAuth,
-  stopSyncTimers,
-  window: windowStub,
-} = require("./harness/browserGlobals.js");
-const { createElectronApi } = require("./harness/electronApiBridge.js");
-const { createFakeCloud } = require("./harness/fakeCloud.js");
-const { joinTeamSpace } = require("./harness/teamSpace.js");
-const { SyncService } = require("../../src/services/SyncService.ts");
+require("./harness/browserGlobals.js");
 
 const CREATED_AT = "2026-03-01T10:00:00.000Z";
 
@@ -209,49 +198,4 @@ test("launch merges stored copies, keeps one counter each, and pushes no delete"
   } finally {
     reopened.db.close();
   }
-});
-
-async function setupSync(t) {
-  const db = createDb(t);
-  if (!db) return null;
-  resetBrowserGlobals();
-  installBrowserGlobals();
-  enableSync();
-  const cloud = createFakeCloud();
-  joinTeamSpace(db, cloud);
-  windowStub.electronAPI = createElectronApi(db, { cloud });
-  await establishValidatedAuth();
-  const service = new SyncService();
-  t.after(() => stopSyncTimers(service));
-  return { db, cloud, service };
-}
-
-test("full pulls of a cloud row with no client id keep one copy, and its delete reaches it", async (t) => {
-  const ctx = await setupSync(t);
-  if (!ctx) return;
-  const { db, cloud, service } = ctx;
-  const upload = cloud.seedTranscription({
-    client_transcription_id: null,
-    text: "an uploaded recording",
-    created_at: CREATED_AT,
-  });
-
-  await service.syncAll(true);
-  await service.pullTranscriptions(true);
-  await service.pullTranscriptions(true);
-  assert.equal(copiesOf(db, upload.id).length, 1);
-
-  // A copy an older build stored, which launch left because its text differs.
-  db.db
-    .prepare(
-      `INSERT INTO transcriptions (text, status, client_transcription_id, cloud_id, sync_status,
-         created_at, account_id)
-       SELECT 'an earlier text', status, 'older-copy', cloud_id, 'synced', created_at, account_id
-       FROM transcriptions WHERE cloud_id = ?`
-    )
-    .run(upload.id);
-
-  cloud.deleteTranscription(upload.id);
-  await service.syncAll(true);
-  assert.equal(copiesOf(db, upload.id).length, 0, "every copy goes with the cloud row");
 });

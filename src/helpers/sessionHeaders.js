@@ -1,6 +1,8 @@
+const { AUTH_URL, API_URL } = require("./upstreamEndpoints");
+
 const OPENWHISPR_HOST_PATTERNS = [
-  "https://auth.openwhispr.com/*",
-  "https://api.openwhispr.com/*",
+  `${AUTH_URL}/*`,
+  `${API_URL}/*`,
   "http://localhost:3000/*",
   "http://127.0.0.1:3000/*",
 ];

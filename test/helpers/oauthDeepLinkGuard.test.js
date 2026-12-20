@@ -514,14 +514,14 @@ test("resolveSessionReplacement protects existing live sessions from silent acco
 });
 
 test("auth bridge validation rejects untrusted origins and cross-site requests", () => {
-  const authUrl = "https://auth.openwhispr.com";
+  const authUrl = "http://127.0.0.1:9";
 
-  assert.equal(isTrustedAuthBridgeOrigin("https://openwhispr.com", authUrl), true);
-  assert.equal(isTrustedAuthBridgeOrigin("https://auth.openwhispr.com", authUrl), true);
+  assert.equal(isTrustedAuthBridgeOrigin("http://127.0.0.1:9", authUrl), true);
+  assert.equal(isTrustedAuthBridgeOrigin("http://127.0.0.1:9", authUrl), true);
   assert.equal(isTrustedAuthBridgeOrigin("http://localhost:3000", authUrl), true);
   assert.equal(isTrustedAuthBridgeOrigin("http://127.0.0.1:5173", authUrl), true);
   assert.equal(isTrustedAuthBridgeOrigin("https://evil.example", authUrl), false);
-  assert.equal(isTrustedAuthBridgeOrigin("https://openwhispr.com.evil.example", authUrl), false);
+  assert.equal(isTrustedAuthBridgeOrigin("http://127.0.0.1:9.evil.example", authUrl), false);
   assert.equal(isTrustedAuthBridgeOrigin("null", authUrl), false);
 
   assert.deepEqual(validateAuthBridgeRequest({ origin: "https://evil.example", authUrl }), {
@@ -538,11 +538,11 @@ test("auth bridge validation rejects untrusted origins and cross-site requests",
 
   assert.deepEqual(
     validateAuthBridgeRequest({
-      origin: "https://openwhispr.com",
+      origin: "http://127.0.0.1:9",
       secFetchSite: "same-site",
       authUrl,
     }),
-    { allowed: true, reason: null, allowOrigin: "https://openwhispr.com" }
+    { allowed: true, reason: null, allowOrigin: "http://127.0.0.1:9" }
   );
 });
 
@@ -907,7 +907,7 @@ test("main.js startAuthBridgeServer enforces method, path, token rejection, body
   });
 
   const handler = harness.getBridgeHandler();
-  const trustedHeaders = { origin: "https://openwhispr.com", "sec-fetch-site": "same-site" };
+  const trustedHeaders = { origin: "http://127.0.0.1:9", "sec-fetch-site": "same-site" };
 
   // Wrong path -> 404.
   assert.equal(

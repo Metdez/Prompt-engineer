@@ -1,4 +1,3 @@
-import { prepareAffiliateCheckout } from "../stores/affiliateStore";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "./useAuth";
 import { withSessionRefresh } from "../lib/auth";
@@ -187,8 +186,6 @@ export function useUsage(): UseUsageResult | null {
       checkoutInFlightRef.current = true;
       setCheckoutLoading(true);
       try {
-        if (!(await prepareAffiliateCheckout()))
-          return { success: false, error: "REFERRAL_UNAVAILABLE" };
         if (generation !== getValidatedAuthGeneration()) return UNCONFIRMED_SESSION;
         const result = await window.electronAPI.cloudCheckout(opts, generation);
         if (generation !== getValidatedAuthGeneration()) return UNCONFIRMED_SESSION;

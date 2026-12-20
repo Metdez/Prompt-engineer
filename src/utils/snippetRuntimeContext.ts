@@ -1,6 +1,3 @@
-import { getAuthRequestContextSnapshot } from "../lib/authRequestContext";
-import { readOfflineAccountProfile } from "../lib/offlineAccountProfile";
-import { usePolicyStore } from "../stores/policyStore";
 import {
   expandSnippets,
   findReferencedSnippetVariables,
@@ -16,33 +13,9 @@ function needsProfile(needed: ReadonlySet<SnippetVariableName>): boolean {
   return PROFILE_VARIABLES.some((name) => needed.has(name));
 }
 
+// Accounts are gone, so {name}, {first_name} and {email} have no profile to read.
 async function resolveActiveProfile(): Promise<{ name: string; email: string } | null> {
-  if (typeof window === "undefined") return null;
-  if (usePolicyStore.getState().localOnly) return null;
-
-  const auth = getAuthRequestContextSnapshot();
-  const signedOutOrRejected =
-    (auth.observedGeneration !== null && !auth.hasToken) ||
-    (auth.sessionRejectedGeneration !== null &&
-      auth.sessionRejectedGeneration === auth.observedGeneration);
-  if (signedOutOrRejected) return null;
-
-  let accountId = auth.hasToken
-    ? (auth.sessionUserId ?? auth.offlineAccount?.userId ?? null)
-    : null;
-
-  if (!accountId) {
-    try {
-      const scope = await window.electronAPI?.getActiveAccountScope?.();
-      accountId = scope?.accountId ?? null;
-    } catch {
-      accountId = null;
-    }
-  }
-
-  if (!accountId) return null;
-  const profile = readOfflineAccountProfile(accountId);
-  return profile ? { name: profile.name, email: profile.email } : null;
+  return null;
 }
 
 async function readClipboardSafe(): Promise<string> {

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSettingsStore } from "../stores/settingsStore";
-import { subscribeToAnalyticsRefresh } from "../services/AnalyticsService";
 import { TONE_STYLE_PROMPT_MIN_WORDS } from "../config/toneStyle";
 
 const BANNER_DISMISSED_KEY = "toneStyleBannerDismissed";
@@ -28,10 +27,16 @@ export function useToneStylePrompt() {
 
   useEffect(() => {
     if (!pending || !window.electronAPI?.getAnalyticsSummary) return;
-    return subscribeToAnalyticsRefresh(async () => {
-      const summary = await window.electronAPI.getAnalyticsSummary();
-      setTotalWords(summary.totalWords);
-    }, false);
+    let active = true;
+    window.electronAPI
+      .getAnalyticsSummary()
+      .then((summary) => {
+        if (active) setTotalWords(summary.totalWords);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [pending]);
 
   const eligible = pending && totalWords >= TONE_STYLE_PROMPT_MIN_WORDS;

@@ -254,7 +254,7 @@ export function getOnboardingRoute(context: OnboardingRouteContext): OnboardingS
           "permissions",
           "dictation-hotkey",
           "camera",
-          "setup-choice",
+          ...setupChoice,
         ] as OnboardingStepId[]) // PE-SEAM UI5
       : [
           ...ACCOUNT_ROUTE,

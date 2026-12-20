@@ -735,3 +735,17 @@ test("a rotated token keeps a step that owns downloads up through the policy ref
   assert.equal(keeps({ lastResolvedAccountId: "someone-else" }), false, "another account reloads");
   assert.equal(keeps({ policyAccountId: null, lastResolvedAccountId: null }), false, "suspended");
 });
+
+// Prompt Engine: local-only onboarding skips the setup choice and goes to local setup.
+test("a local-only guest goes from the hotkey straight to local setup", async () => {
+  const { getOnboardingRoute } = await load();
+  assert.deepEqual(
+    getOnboardingRoute({
+      authPath: "guest",
+      setupMode: "local",
+      agentAllowed: true,
+      skipSetupChoice: true,
+    }),
+    ["auth", "permissions", "dictation-hotkey", "camera", "local-setup"]
+  );
+});
