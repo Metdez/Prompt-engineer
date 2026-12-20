@@ -154,7 +154,9 @@
       "trySuggestions": "Tente: {{suggestions}}",
       "slotConflict": "Este atalho já está sendo usado para {{slot}}.",
       "cosmicConfigReadOnly": "O OpenWhispr não conseguiu salvar seu atalho na configuração do COSMIC. Verifique se ~/.config/cosmic tem permissão de gravação.",
-      "updateFailed": "Não foi possível atualizar o atalho: {{error}}"
+      "updateFailed": "Não foi possível atualizar o atalho: {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "Atalho atualizado para: {{hotkey}}",
     "updatedVia": "Atalho atualizado para: {{hotkey}} (via {{backend}})"

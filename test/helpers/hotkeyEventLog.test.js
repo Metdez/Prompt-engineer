@@ -142,7 +142,9 @@ test("a held globalShortcut is logged once, however often it repeats", async (t)
   assert.equal(events.length, 1);
 });
 
-test("a hold key the Windows listener watches is logged by the listener, not globalShortcut", async (t) => {
+// Prompt Engine: a chord or regular key always toggles, even in Hold, so the
+// Windows listener never watches it and globalShortcut logs its press.
+test("a toggle key in Hold is logged by globalShortcut as a tap", async (t) => {
   withPlatform(t, "win32");
   const events = captureDebug(t);
   const manager = await managerWith("dictation", "F8");
@@ -151,7 +153,9 @@ test("a hold key the Windows listener watches is logged by the listener, not glo
 
   registered.get("F8")();
 
-  assert.deepEqual(events, []);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].meta.source, "global-shortcut");
+  assert.equal(events[0].meta.activationMode, "tap");
 });
 
 test("a hotkey restored after a failed change still logs its presses", (t) => {

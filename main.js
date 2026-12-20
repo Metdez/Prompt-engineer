@@ -2247,12 +2247,8 @@ async function startApp() {
       }
     });
 
-    // Right-side single modifier handling (e.g., RightOption as hotkey)
-    let rightModDownTime = 0;
-    let rightModIsRecording = false;
-    let rightModLastStopTime = 0;
-    let rightModActiveKey = null;
-
+    // Right-side single modifier handling (e.g., RightOption as hotkey).
+    // Prompt Engine: the hold lifecycle lives in windowManager.hold (src/promptengine/hotkeys/reducer.js).
     globeKeyManager.on("right-modifier-down", async (modifier) => {
       hotkeyManager.logHotkeyEvent("macos-native", "down", modifier);
       // Check voice agent slot for right-modifier
@@ -2275,22 +2271,7 @@ async function startApp() {
 
       const activationMode = windowManager.getActivationMode();
       if (activationMode === "push") {
-        if (rightModActiveKey && rightModActiveKey !== modifier) return;
-        const now = Date.now();
-        if (now - rightModLastStopTime < POST_STOP_COOLDOWN_MS) return;
-        const targetPidPromise = textEditMonitor?.captureTargetPid?.();
-        windowManager.showDictationPanel({ reposition: true, targetPidPromise });
-        windowManager.sendPrepareDictation();
-        const pressTime = now;
-        rightModActiveKey = modifier;
-        rightModDownTime = pressTime;
-        rightModIsRecording = false;
-        setTimeout(() => {
-          if (rightModDownTime === pressTime && !rightModIsRecording) {
-            rightModIsRecording = true;
-            windowManager.sendStartDictation();
-          }
-        }, MIN_HOLD_DURATION_MS);
+        windowManager.hold.down(modifier);
       } else {
         windowManager.sendToggleDictation();
       }
@@ -2301,25 +2282,8 @@ async function startApp() {
       if (hotkeyManager.slotHasHotkey("dictation", modifier)) {
         if (!isLiveWindow(windowManager.mainWindow)) return;
 
-        const activationMode = windowManager.getActivationMode();
-        if (activationMode === "push" && (!rightModActiveKey || rightModActiveKey === modifier)) {
-          if (rightModDownTime === 0 && !rightModIsRecording) {
-            // The press was ignored (dictation was processing); releasing it
-            // must not cancel preparation or hide the thinking pill.
-            debugLogger?.debug("[RightMod] Release without a registered press — ignored");
-          } else {
-            rightModActiveKey = null;
-            rightModDownTime = 0;
-            rightModLastStopTime = Date.now();
-            if (rightModIsRecording) {
-              rightModIsRecording = false;
-              windowManager.sendStopDictation();
-            } else {
-              windowManager.sendCancelDictationPreparation();
-              windowManager.hideDictationPanel();
-            }
-          }
-        }
+        // A release with no registered press (ignored while processing) does nothing.
+        windowManager.hold.up(modifier);
       }
 
       const rightModToBase = {
@@ -2333,6 +2297,9 @@ async function startApp() {
         windowManager.handleMacPushModifierUp(baseMod);
       }
     });
+
+    // Another key before recording starts (Right Option + e types an accent) cancels the hold.
+    globeKeyManager.on("right-modifier-interrupted", () => windowManager.hold.interrupt());
 
     const MAC_NATIVE_HOTKEY_SLOTS = ["dictation", "voiceAgent", "translation"];
     const syncMacNativeHotkeyConfiguration = () => {
@@ -2482,9 +2449,7 @@ async function startApp() {
       globeKeyDownTime = 0;
       globeKeyIsRecording = false;
       globeLastStopTime = 0;
-      rightModDownTime = 0;
-      rightModIsRecording = false;
-      rightModLastStopTime = 0;
+      windowManager.hold.force("reset");
       mouseButtonDownTime = 0;
       mouseButtonIsRecording = false;
       mouseButtonLastStopTime = 0;
@@ -2549,6 +2514,8 @@ async function startApp() {
 
     nativeKeyManager.on("key-down", dispatchNativeKeyDown);
     nativeKeyManager.on("key-up", dispatchNativeKeyUp);
+    // Another key before recording starts (AltGr typing) cancels the hold.
+    nativeKeyManager.on("key-interrupted", (key) => windowManager.interruptWindowsPush(key));
 
     nativeKeyManager.on("error", (error) => {
       debugLogger.warn("[Push-to-Talk] Native key listener error", { error: error.message });

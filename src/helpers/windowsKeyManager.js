@@ -184,6 +184,11 @@ class WindowsKeyManager extends EventEmitter {
       return;
     }
 
+    if (line === "KEY_INTERRUPTED") {
+      this.emit("key-interrupted", key);
+      return;
+    }
+
     debugLogger.debug("[WindowsKeyManager] Unknown output", { key, line });
   }
 

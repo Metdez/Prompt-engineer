@@ -279,7 +279,8 @@ test("Windows refuses listener-only hotkeys when the key listener is missing", a
       "OpenWhispr's key listener isn't available."
     );
     assert.equal(await manager.setActivationMode("push"), false);
-    assert.equal(manager.getEffectiveDefaultHotkey(), "F8");
+    // Prompt Engine: without the listener only the Alt+Space toggle can work.
+    assert.equal(manager.getEffectiveDefaultHotkey(), "Alt+Space");
     const refused = manager.setupShortcuts("Control+Super", callback);
     assert.match(refused.error, /Windows key listener/);
     assert.equal(refused.reason, "native_listener_unavailable");
@@ -288,7 +289,7 @@ test("Windows refuses listener-only hotkeys when the key listener is missing", a
 
     manager.nativeListenerProbe = () => ({ available: true });
     assert.equal(manager.supportsPushToTalk("F8"), true);
-    assert.equal(manager.getEffectiveDefaultHotkey(), "Control+Super");
+    assert.equal(manager.getEffectiveDefaultHotkey(), "RightAlt,Alt+Space");
     assert.equal(manager.setupShortcuts("Control+Super", callback).success, true);
     assert.equal(manager.setupShortcuts("RightControl", callback).success, true);
   });
@@ -332,17 +333,17 @@ async function startWithSavedHotkey(manager, savedHotkey) {
 
 // The saved hotkey stays saved, so every launch retries it; the user is told what
 // runs instead rather than being asked to pick a hotkey that already works.
-test("Windows startup moves a saved modifier-only hotkey to F8 without the key listener", async () => {
+test("Windows startup moves a saved modifier-only hotkey to the Alt+Space toggle without the key listener", async () => {
   await withPlatform("win32", async () => {
     const manager = new HotkeyManager();
     manager.nativeListenerProbe = denyProbe("binary_missing");
 
     const told = await startWithSavedHotkey(manager, "Control+Super");
 
-    assert.equal(manager.getCurrentHotkey(), "F8");
+    assert.equal(manager.getCurrentHotkey(), "Alt+Space");
     assert.deepEqual(told.failures, []);
-    assert.deepEqual(told.active, ["F8"]);
-    assert.deepEqual(told.fallbacks, [{ original: "Control+Super", fallback: "F8" }]);
+    assert.deepEqual(told.active, ["Alt+Space"]);
+    assert.deepEqual(told.fallbacks, [{ original: "Control+Super", fallback: "Alt+Space" }]);
   });
 });
 
@@ -373,8 +374,7 @@ test("Windows suggestions skip keys other slots hold and never come back empty",
     const manager = new HotkeyManager();
     manager.nativeListenerProbe = denyProbe("binary_missing");
     assert.deepEqual(manager.getSuggestions("Control+Shift+K"), [
-      "F8",
-      "F9",
+      "Control+Alt+Space",
       "Control+Shift+Space",
     ]);
 
