@@ -47,6 +47,8 @@ describe("PE-SEAM S3: cleanup system prompt", () => {
 // Upstream code may import only the facade (and contract types) from src/promptengine.
 const PE_IMPORT = /(?:from\s*|require\(\s*|import\(\s*)["']([^"']*promptengine\/[^"']*)["']/g;
 const ALLOWED = /promptengine\/(host|contracts)(\.ts|\.js)?$/;
+// Named exceptions, each listed in FORK-DIFFS.md. Main process cannot use the renderer facade.
+const EXCEPTIONS = new Set(["src/helpers/windowManager.js: ../promptengine/hotkeys/reducer"]);
 
 export function badPromptEngineImports(source: string): string[] {
   return [...source.matchAll(PE_IMPORT)].map((m) => m[1]).filter((spec) => !ALLOWED.test(spec));
@@ -77,6 +79,9 @@ describe("upstream import boundary", () => {
     const offenders = files.flatMap((f) =>
       badPromptEngineImports(readFileSync(f, "utf8")).map((spec) => `${f}: ${spec}`)
     );
-    assert.deepEqual(offenders, []);
+    assert.deepEqual(
+      offenders.filter((o) => !EXCEPTIONS.has(o)),
+      []
+    );
   });
 });
