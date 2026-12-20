@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { guard, snippetFor, SNIPPET_DEFAULTS } from "../../../src/promptengine/prompt/index.ts";
 import { LEXICON_SAMPLES } from "../../../src/promptengine/prompt/lexicon.ts";
 
-const snippet = SNIPPET_DEFAULTS.plan_first.text;
+// A short fixed instruction: the guard is independent of what a preset says (the model never sees it).
+const snippet =
+  "Don't write or change any code yet. Read what's relevant, then give me a short numbered plan: the steps, the files each touches and the main risk. Stop there and wait for my go-ahead.";
 const T =
   "um so the login page at src/auth/session.ts times out after 30 seconds can you uh figure out why getSessionTTL returns zero";
 const GOOD =

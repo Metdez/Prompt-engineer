@@ -79,7 +79,7 @@ test("edit a snippet, see it marked Edited, then reset it to the default", async
   const p = await page(t);
   await click(p.win, "Edit Swarm");
   const area = () => p.win.document.querySelector('[role="dialog"] textarea');
-  assert.match(area().value, /^Don't stop to ask me questions/);
+  assert.match(area().value, /^<skill name="dispatching-parallel-agents" source="https:\/\/github\.com\/obra\/superpowers\//);
   await setValue(p.win, area(), "Go wide and fast.");
   assert.match(text(p.win), /17 characters/);
   await click(p.win, "Save");
@@ -90,7 +90,7 @@ test("edit a snippet, see it marked Edited, then reset it to the default", async
   await click(p.win, "Edit Swarm");
   assert.equal(area().value, "Go wide and fast.");
   await click(p.win, "Reset to default");
-  assert.match(area().value, /^Don't stop to ask me questions/);
+  assert.match(area().value, /^<skill name="dispatching-parallel-agents" source="https:\/\/github\.com\/obra\/superpowers\//);
   assert.equal(buttonByText(p.win, "Reset to default").disabled, true);
   await click(p.win, "Save");
   assert.deepEqual(p.stored().snippets, {});
