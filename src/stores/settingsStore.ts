@@ -752,7 +752,8 @@ function migrateProviderSettings() {
   if (localStorage.getItem("_providerSettingsMigrated") === "1") return;
 
   const cloudMode = localStorage.getItem("cloudTranscriptionMode");
-  const useLocal = localStorage.getItem("useLocalWhisper") === "true";
+  // A fresh install has no stored value and takes the local default.
+  const useLocal = (localStorage.getItem("useLocalWhisper") ?? "true") === "true";
   const provider = localStorage.getItem("cloudTranscriptionProvider");
 
   const transcriptionMode = deriveTranscriptionMode(useLocal, cloudMode, provider);
@@ -771,7 +772,10 @@ function migrateProviderSettings() {
   const reasoningProvider = localStorage.getItem("reasoningProvider");
   localStorage.setItem(
     "reasoningMode",
-    deriveLegacyReasoningMode(reasoningMode, reasoningProvider)
+    // A fresh install has nothing to migrate and takes the local default.
+    reasoningMode === null && reasoningProvider === null
+      ? "local"
+      : deriveLegacyReasoningMode(reasoningMode, reasoningProvider)
   );
 
   if (reasoningProvider === "custom" && reasoningMode === "byok") {
@@ -2048,7 +2052,7 @@ export const MAX_TRANSLATION_TARGETS = 5;
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
   agentName: readString("agentName", "OpenWhispr").trim() || "OpenWhispr",
   uiLanguage: "en",
-  useLocalWhisper: readBoolean("useLocalWhisper", false),
+  useLocalWhisper: readBoolean("useLocalWhisper", true),
   whisperModel: readString("whisperModel", "base"),
   localTranscriptionProvider: readLocalProvider("localTranscriptionProvider"),
   parakeetModel: readString("parakeetModel", ""),
@@ -2269,9 +2273,9 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   isSignedIn: readBoolean("isSignedIn", false),
 
   transcriptionMode: (() => {
-    const v = readString("transcriptionMode", "openwhispr");
+    const v = readString("transcriptionMode", "local");
     if (v === "openwhispr" || v === "providers" || v === "local" || v === "self-hosted") return v;
-    return "openwhispr" as InferenceMode;
+    return "local" as InferenceMode;
   })(),
   remoteTranscriptionType: (() => {
     const v = readString("remoteTranscriptionType", "lan");
@@ -2281,7 +2285,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   remoteTranscriptionModel: readString("remoteTranscriptionModel", ""),
   selfHostedSttHeaders: { dictation: [], upload: [], meeting: [] },
   cleanupMode: (() => {
-    const v = readString("cleanupMode", "openwhispr");
+    const v = readString("cleanupMode", "local");
     if (
       v === "openwhispr" ||
       v === "providers" ||
@@ -2290,7 +2294,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
       v === "enterprise"
     )
       return v;
-    return "openwhispr" as InferenceMode;
+    return "local" as InferenceMode;
   })(),
   cleanupRemoteUrl: readString("cleanupRemoteUrl", ""),
   keepLocalModelLoaded: readBoolean("keepLocalModelLoaded", false),
