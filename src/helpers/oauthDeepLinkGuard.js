@@ -9,7 +9,8 @@ const EXCHANGE_TIMEOUT_MS = 15000;
 const STATE_PATTERN = /^[A-Za-z0-9_-]{22,128}$/;
 const CODE_PATTERN = /^[A-Za-z0-9_-]{16,256}$/;
 const TOKEN_PARAMS = ["bearer_token", "token"];
-const TRUSTED_WEB_ORIGINS = new Set(["https://openwhispr.com", "https://www.openwhispr.com"]);
+const { WEB_ORIGIN, WWW_ORIGIN } = require("./upstreamEndpoints");
+const TRUSTED_WEB_ORIGINS = new Set([WEB_ORIGIN, WWW_ORIGIN]);
 
 function base64url(bytes) {
   return Buffer.from(bytes).toString("base64url");

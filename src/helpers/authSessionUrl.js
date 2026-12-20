@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const DEFAULT_AUTH_URL = "https://auth.openwhispr.com";
+const { AUTH_URL: DEFAULT_AUTH_URL } = require("./upstreamEndpoints");
 const DEV_ENV_FILES = [".env.development.local", ".env.development", ".env.local", ".env"];
 
 // Better Auth adds /api/auth only when the configured base URL has no path.

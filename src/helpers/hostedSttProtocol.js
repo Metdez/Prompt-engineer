@@ -4,12 +4,9 @@ const HOSTED_STT_WIRE_PROVIDER = "orukeet";
 const HOSTED_STT_WIRE_PIPELINE_FIELD = "orukeetPipeline";
 const HOSTED_STT_WIRE_LANGUAGE_ROUTING_FIELD = "orukeetLanguageRouting";
 const HOSTED_STT_WIRE_CLEANUP_FIELD = "orukeetCleanup";
-const HOSTED_STT_BASE_URL = "https://orukeet.gizmovoice.ai";
-const HOSTED_STT_MANAGED_ORIGINS = Object.freeze([
-  HOSTED_STT_BASE_URL,
-  "https://orukeet.openwhispr.com",
-  "https://inference.gizmovoice.ai",
-]);
+const { HOSTED_STT_ORIGINS } = require("./upstreamEndpoints");
+const HOSTED_STT_BASE_URL = HOSTED_STT_ORIGINS[0];
+const HOSTED_STT_MANAGED_ORIGINS = Object.freeze([...HOSTED_STT_ORIGINS]);
 const HOSTED_STT_MODEL = "orukeet-v0.1.0";
 const HOSTED_STT_PCM_PROTOCOL = "orukeet.pcm.v1";
 const HOSTED_STT_PIPELINE_PROTOCOL = "orukeet.pipeline.v2";

@@ -2,6 +2,11 @@ import { createAuthClient } from "better-auth/react";
 import { ssoClient } from "@better-auth/sso/client";
 import { openExternalLink } from "../utils/externalLinks";
 import {
+  ADMIN_URL as UPSTREAM_ADMIN_URL,
+  AUTH_URL as UPSTREAM_AUTH_URL,
+  WEB_ORIGIN,
+} from "../helpers/upstreamEndpoints.js";
+import {
   authContextFetch,
   handleAuthRequestError,
   handleAuthRequestResponse,
@@ -28,7 +33,7 @@ async function deviceAwareAuthFetch(...args: Parameters<typeof fetch>): Promise<
   return authContextFetch(...args);
 }
 
-export const AUTH_URL = import.meta.env.VITE_AUTH_URL || "https://auth.openwhispr.com";
+export const AUTH_URL = import.meta.env.VITE_AUTH_URL || UPSTREAM_AUTH_URL;
 // Recorded by the API as the origin of an account created here; sent only when
 // Electron names the platform, so an unknown one stays unknown.
 const REGISTRATION_OS: string | undefined = (
@@ -253,7 +258,7 @@ export async function withSessionRefresh<T>(operation: () => Promise<T>): Promis
   }
 }
 
-const DESKTOP_OAUTH_CALLBACK_URL = "https://openwhispr.com/auth/desktop-callback";
+const DESKTOP_OAUTH_CALLBACK_URL = `${WEB_ORIGIN}/auth/desktop-callback`;
 
 async function buildDesktopOAuthCallbackUrl(): Promise<string> {
   const [protocol, attempt] = await Promise.all([
@@ -334,7 +339,7 @@ export async function requestPasswordReset(email: string): Promise<{ error?: Err
   try {
     const { error } = await authClient.requestPasswordReset({
       email: email.trim(),
-      redirectTo: "https://openwhispr.com/reset-password",
+      redirectTo: `${WEB_ORIGIN}/reset-password`,
     });
     if (error) {
       return { error: toAuthActionError(error, "Failed to send reset email") };
@@ -388,7 +393,7 @@ export async function changePassword(params: {
   }
 }
 
-export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || "https://admin.openwhispr.com";
+export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || UPSTREAM_ADMIN_URL;
 
 /**
  * Open the enterprise admin console signed in: the desktop session lives in

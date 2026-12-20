@@ -3,7 +3,8 @@ const crypto = require("crypto");
 const { openExternalUrl } = require("./externalUrlOpener");
 
 const OAUTH_TIMEOUT_MS = 120000;
-const DEFAULT_DESKTOP_CALLBACK_URL = "https://openwhispr.com/auth/desktop-callback";
+const { WEB_ORIGIN } = require("./upstreamEndpoints");
+const DEFAULT_DESKTOP_CALLBACK_URL = `${WEB_ORIGIN}/auth/desktop-callback`;
 
 const PROTOCOL_BY_CHANNEL = {
   development: "openwhispr-dev",

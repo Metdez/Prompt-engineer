@@ -1647,6 +1647,7 @@ async function startApp() {
   // later, so offline startup and settings migrations see a usable catalog.
   const registryMetadata = require("./src/models/registryMetadata.json");
   configureInstalledModels(path.join(app.getPath("userData"), "installed-models.json"));
+  process.env.OPENWHISPR_MODEL_REGISTRY_MODE = "bundled"; // settings show catalog updates off
   registryLoader = createRegistryLoader({
     cachePath: path.join(app.getPath("userData"), "model-registry.json"),
     bundledSnapshot: {
@@ -1656,6 +1657,8 @@ async function startApp() {
     clientContract: registryMetadata.clientContract,
     trustedKeys: registryTrustedKeys,
     appVersion: app.getVersion(),
+    // Prompt Engine ships its catalog bundled and never polls upstream's registry.
+    isEnabled: () => false,
     applySnapshot: (snapshot) =>
       replaceRegistryData({
         ...snapshot,
@@ -2092,8 +2095,6 @@ async function startApp() {
   trayManager.setWindowManager(windowManager);
   trayManager.setCreateControlPanelCallback(() => windowManager.createControlPanelWindow());
   await trayManager.createTray();
-
-  updateManager.checkForUpdatesOnStartup();
 
   if (process.platform === "darwin") {
     const { isGlobeLikeHotkey, isMouseButtonHotkey } = require("./src/helpers/hotkeyManager");

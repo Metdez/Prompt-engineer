@@ -1,6 +1,8 @@
 import type { NoteAccessGrant, NoteAccessState, ShareSettings } from "../../types/electron";
 
-const SHARE_VIEWER_BASE_URL = "https://notes.openwhispr.com";
+import { NOTES_ORIGIN } from "../../helpers/upstreamEndpoints.js";
+
+const SHARE_VIEWER_BASE_URL = NOTES_ORIGIN;
 
 type ShareLinkSettings = Pick<ShareSettings, "visibility" | "token_prefix">;
 

@@ -81,7 +81,9 @@ const ABSENT_SNAPSHOT = {
   managed: false,
   policy: null,
   requireSignIn: false,
-  localOnly: false,
+  // Prompt Engine: local-only with no policy, so guest onboarding, the auth client
+  // refusal and the network guard's non-loopback block are all on.
+  localOnly: true,
 };
 // A deployment a reader found and this build rejects (a wrong shape), as
 // opposed to a reader that couldn't read one.

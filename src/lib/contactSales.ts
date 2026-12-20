@@ -1,1 +1,3 @@
-export const CONTACT_SALES_URL = "https://openwhispr.com/contact-sales";
+import { WEB_ORIGIN } from "../helpers/upstreamEndpoints.js";
+
+export const CONTACT_SALES_URL = `${WEB_ORIGIN}/contact-sales`;
