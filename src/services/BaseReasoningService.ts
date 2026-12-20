@@ -81,6 +81,7 @@ export abstract class BaseReasoningService {
       config.cleanupScript,
       config.cleanupPrompt,
       config.cleanupEnglishVariant,
+      // PE-SEAM S3
       config.modeInstruction
     );
   }
