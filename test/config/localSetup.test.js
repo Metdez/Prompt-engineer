@@ -232,7 +232,7 @@ test("rows follow memory needs on top of the table, per platform", async () => {
   assert.equal(row(mac8, "assistant").reason, "memory");
   assert.deepEqual(row(mac8, "cleanup").line, {
     key: "notEnoughMemory",
-    model: "OpenWhispr Text Edit 2B",
+    model: "Qwen3.5 2B",
     neededGb: 16,
     haveGb: 8,
   });
@@ -344,11 +344,11 @@ test("rows carry the registry name, icon and download", async () => {
   assert.equal(whisper.download.kind, "whisper");
   assert.equal(whisper.download.bytes, registry.whisperModels.small.expectedSizeBytes);
   const cleanup = row(p, "cleanup");
-  assert.equal(cleanup.providerIcon, "openwhispr-local");
+  assert.equal(cleanup.providerIcon, "qwen");
   assert.deepEqual(cleanup.download, {
     kind: "llm",
-    id: "openwhispr-text-edit-2b-v1-q4_k_m",
-    bytes: 1274396960,
+    id: "qwen3.5-2b-q4_k_m",
+    bytes: 1396198496,
   });
   assert.deepEqual(
     p.rows.map((r) => r.id),
@@ -576,12 +576,12 @@ test("sizes match what Settings shows", async () => {
   assert.equal(await size(mac({}), ["nb"]), "466 MB");
   assert.equal(await size(mac({}), ["hi"]), "650 MB");
   const p = await plan(pc({ gpu: rtx }));
-  assert.equal(rowSizeLabel(row(p, "cleanup"), null), "1.3 GB");
+  assert.equal(rowSizeLabel(row(p, "cleanup"), null), "1.4 GB");
   assert.equal(rowSizeLabel(row(p, "assistant"), null), "2.7 GB");
-  assert.equal(rowSizeLabel(row(p, "cleanup"), p.graphicsPack), "1.2 GB");
+  assert.equal(rowSizeLabel(row(p, "cleanup"), p.graphicsPack), "1.3 GB");
   // The real pack hides in the rounding; a larger one shows it is folded in.
   const bigPack = { ...p.graphicsPack, bytes: 0.5 * 2 ** 30 };
-  assert.equal(rowSizeLabel(row(p, "cleanup"), bigPack), "1.7 GB");
+  assert.equal(rowSizeLabel(row(p, "cleanup"), bigPack), "1.8 GB");
 });
 
 test("speech download reservations use the expected archive bytes", async () => {
@@ -602,7 +602,7 @@ test("enabledDownloads folds the graphics pack into the first switched-on text r
   const parakeet = ["dictation", ["openwhispr-ribbon-1"]];
   assert.deepEqual(ids(enabledDownloads(p, { cleanup: true, assistant: true })), [
     parakeet,
-    ["cleanup", ["openwhispr-text-edit-2b-v1-q4_k_m", "llama-vulkan"]],
+    ["cleanup", ["qwen3.5-2b-q4_k_m", "llama-vulkan"]],
     ["assistant", ["qwen3.5-4b-q4_k_m"]],
   ]);
   assert.deepEqual(ids(enabledDownloads(p, { cleanup: false, assistant: true })), [
@@ -615,7 +615,7 @@ test("enabledDownloads folds the graphics pack into the first switched-on text r
   const slow = await plan(pc({}));
   assert.deepEqual(ids(enabledDownloads(slow, { cleanup: true, assistant: true })), [
     parakeet,
-    ["cleanup", ["openwhispr-text-edit-2b-v1-q4_k_m"]],
+    ["cleanup", ["qwen3.5-2b-q4_k_m"]],
   ]);
 });
 
@@ -701,9 +701,9 @@ const factors = { whisper: 1.2, parakeet: 2.5, llm: 1.2, llamaVulkan: 1.5 };
 const space = (gb) => ({ availableBytes: gb * GB, factors });
 const llmBytes = (id) =>
   registry.localProviders.flatMap((p) => p.models).find((m) => m.id === id).sizeBytes;
-// mac-m5-pro English: Ribbon 1 508.5 MB ×2.5, Text Edit 2B ×1.2, Qwen 4B ×1.2 ≈ 6.25 GB in all.
+// mac-m5-pro English: Ribbon 1 508.5 MB ×2.5, Qwen 2B ×1.2, Qwen 4B ×1.2 ≈ 6.39 GB in all.
 const DICTATION_NEED = registry.parakeetModels["openwhispr-ribbon-1"].expectedSizeBytes * 2.5;
-const CLEANUP_NEED = llmBytes("openwhispr-text-edit-2b-v1-q4_k_m") * 1.2;
+const CLEANUP_NEED = llmBytes("qwen3.5-2b-q4_k_m") * 1.2;
 const ASSISTANT_NEED = llmBytes("qwen3.5-4b-q4_k_m") * 1.2;
 
 test("managed Fourier setup can install the bundle with three GB free", async () => {
@@ -724,7 +724,7 @@ test("required bytes apply each download's reserve factor", async () => {
   const items = enabledDownloads(p, { cleanup: true, assistant: true }).flatMap((r) => r.items);
   const total = DICTATION_NEED + CLEANUP_NEED + ASSISTANT_NEED;
   assert.ok(Math.abs(localSetupRequiredBytes(items, factors) - total) < 1);
-  assert.ok(Math.abs(total / GB - 6.25) < 0.01);
+  assert.ok(Math.abs(total / GB - 6.39) < 0.01);
 
   const gpuPlan = await plan(pc({ gpu: rtx }));
   const gpuItems = enabledDownloads(gpuPlan, { cleanup: true, assistant: false }).flatMap(
