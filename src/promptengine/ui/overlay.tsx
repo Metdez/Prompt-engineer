@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { Video } from "../../components/icons";
 import { useCopyFeedback } from "../../hooks/useCopyFeedback";
 import type { LiveState, PromptResult } from "../contracts.ts";
+import { promptEngine } from "../host.ts";
 import { ModeIcon, modeStyle, useModeLabel } from "./modes";
 
 export const TOAST_MS = 4000;
@@ -92,6 +93,8 @@ export function PEOverlay({
   const [shown, setShown] = useState<PromptResult | null>(null);
   const [hovered, setHovered] = useState(false);
   const [announce, setAnnounce] = useState("");
+
+  useEffect(() => promptEngine.subscribe(setLive), []);
 
   useEffect(() => {
     const id = result && firedId(result);

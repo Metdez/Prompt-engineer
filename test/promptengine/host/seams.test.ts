@@ -51,9 +51,12 @@ const ALLOWED = /promptengine\/(host|contracts)(\.ts|\.js)?$/;
 const EXCEPTIONS = new Set([
   // Main process cannot use the renderer facade.
   "src/helpers/windowManager.js: ../promptengine/hotkeys/reducer",
-  // UI mount entry points (Interface PR #10).
+  "main.js: ./src/promptengine/main/privacy.js",
+  // UI mount entry points (PE-SEAM UI2-UI4).
   "src/App.jsx: ./promptengine/ui/overlay",
+  "src/hooks/useAudioRecording.js: ../promptengine/ui/overlay",
   "src/components/SettingsPage.tsx: ../promptengine/ui/PromptEngineSettings",
+  "src/components/ui/TranscriptionItem.tsx: ../../promptengine/ui/HistoryMode",
 ]);
 
 export function badPromptEngineImports(source: string): string[] {
