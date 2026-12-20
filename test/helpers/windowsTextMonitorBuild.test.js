@@ -59,7 +59,7 @@ test("Windows text monitor build script and CI workflow link oleacc and user32",
     "utf8"
   );
   const workflow = fs.readFileSync(
-    path.join(__dirname, "../../.github/workflows/build-windows-text-monitor.yml"),
+    path.join(__dirname, "../../.github/workflows/gate.yml"),
     "utf8"
   );
 
