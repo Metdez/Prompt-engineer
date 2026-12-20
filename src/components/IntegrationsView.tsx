@@ -17,6 +17,7 @@ import { IntegrationsPane, UpsellBar } from "./integrations/IntegrationsPane";
 import { SkillsPane } from "./integrations/SkillsPane";
 import { McpPane } from "./integrations/McpPane";
 import { CliPane } from "./integrations/CliPane";
+import { DOCS_ORIGIN } from "../helpers/upstreamEndpoints.js";
 import { ApiAccessNotice } from "./integrations/ApiAccessNotice";
 import type { SkillChatStart, SkillOpenRequest } from "../types/skills";
 import {
@@ -27,7 +28,7 @@ import {
   type SectionMeta,
 } from "./integrations/integrationsSections";
 
-const API_DOCS_URL = "https://docs.openwhispr.com/api/overview";
+const API_DOCS_URL = `${DOCS_ORIGIN}/api/overview`;
 const { mcp: McpIcon, cli: CliIcon } = INTEGRATIONS_SECTION_ICONS;
 
 interface IntegrationsViewProps {

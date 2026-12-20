@@ -388,7 +388,7 @@ test("Business downgrade offers contact sales when the portal can't serve it", a
   const businessCard = card(container, "business");
   assert.equal(Boolean(findButton(businessCard, pricingKey("downgrade"))), false);
   await React.act(async () => findButton(businessCard, pricingKey("enterprise.cta")).click());
-  assert.deepEqual(state.openedUrls, ["https://openwhispr.com/contact-sales"]);
+  assert.deepEqual(state.openedUrls, ["http://127.0.0.1:9/contact-sales"]);
 });
 
 test("Manage and Business Downgrade are full-width h-8 secondary pills", async (t) => {
@@ -440,7 +440,7 @@ test("workspace plan actions keep console/sales separate and recover from portal
     await React.act(async () => happyWindow.dispatchEvent(new happyWindow.Event("focus")));
   }
   assert.equal(state.consoleOpens, 1);
-  assert.deepEqual(state.openedUrls, ["https://openwhispr.com/contact-sales"]);
+  assert.deepEqual(state.openedUrls, ["http://127.0.0.1:9/contact-sales"]);
   assert.equal(entitlementRefreshes, 0);
   assert.deepEqual(state.workspaceRefreshes, []);
   let rejectPortal;

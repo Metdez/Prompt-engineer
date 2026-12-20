@@ -516,7 +516,7 @@ test("a free workspace that can't check out offers no Business button and contac
     [CONTACT_SALES]
   );
   await clickGrid("enterprise", CONTACT_SALES);
-  assert.deepEqual(state.opened, ["https://openwhispr.com/contact-sales"]);
+  assert.deepEqual(state.opened, ["http://127.0.0.1:9/contact-sales"]);
   assert.deepEqual(state.enterpriseDialogs, []);
 });
 

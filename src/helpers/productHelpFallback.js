@@ -1,6 +1,8 @@
 import topics from "../config/productHelpTopics.json" with { type: "json" };
 
-export const DOCS_ORIGIN = "https://docs.openwhispr.com";
+import { DOCS_ORIGIN } from "./upstreamEndpoints.js";
+
+export { DOCS_ORIGIN };
 
 export function bundledHelp(topic, reason) {
   const article = topics[topic];

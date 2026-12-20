@@ -170,8 +170,9 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   useEffect(() => {
     if (!localOnly || session.currentStepId !== "auth") return;
     setAuthPath("guest");
+    setSetupMode("local");
     goTo("permissions");
-  }, [localOnly, session.currentStepId, setAuthPath, goTo]);
+  }, [localOnly, session.currentStepId, setAuthPath, setSetupMode, goTo]);
 
   const handleLogout = useCallback(async () => {
     await signOut();
@@ -416,7 +417,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         setupMode: session.setupMode,
         agentAllowed,
         requiredModelsPending,
-        skipSetupChoice: skipSetupChoiceForEnterprise,
+        skipSetupChoice: skipSetupChoiceForEnterprise || localOnly,
       }),
     [
       agentAllowed,
@@ -424,6 +425,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       session.authPath,
       session.setupMode,
       skipSetupChoiceForEnterprise,
+      localOnly,
     ]
   );
   const currentStepId = reconcileStepWithRoute(session.currentStepId, route);
