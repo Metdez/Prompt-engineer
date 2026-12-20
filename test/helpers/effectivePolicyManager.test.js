@@ -420,6 +420,8 @@ test("required sign-in permits desktop sign-in token exchange on control origins
 
 test("the network guard enforces only a device policy, and not while a verdict loads", () => {
   const provider = "https://api.openai.com/v1/audio/transcriptions";
+  // Prompt Engine's absent policy is local-only; this checks upstream's cloud-allowed device.
+  const absentDevice = { ...normalizeDeviceValues({}), localOnly: false };
   const failed = resolveEffectivePolicy(absentDevice, { success: false, code: "X" }, member);
   const unresolvable = resolveEffectivePolicy(
     absentDevice,
