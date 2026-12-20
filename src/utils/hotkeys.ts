@@ -4,6 +4,7 @@
  */
 
 import { getPlatform, type Platform } from "./platform.ts";
+import { PLATFORM_DEFAULT_HOTKEYS } from "../helpers/defaultHotkeys.js";
 
 export function isGlobeLikeHotkey(hotkey: string): boolean {
   return hotkey === "GLOBE" || hotkey === "Fn";
@@ -121,8 +122,8 @@ function formatModifierPart(part: string, platform: Platform): string {
  */
 export function formatHotkeyLabel(hotkey?: string | null): string {
   const platform = getPlatform();
-  const resolvedHotkey = hotkey && hotkey.trim() !== "" ? hotkey : getDefaultHotkey();
-  return formatHotkeyLabelForPlatform(resolvedHotkey, platform);
+  if (!hotkey || hotkey.trim() === "") return formatHotkeyListLabel(getDefaultHotkey());
+  return formatHotkeyLabelForPlatform(hotkey, platform);
 }
 
 /**
@@ -131,7 +132,7 @@ export function formatHotkeyLabel(hotkey?: string | null): string {
  */
 export function formatHotkeyListLabel(value?: string | null): string {
   const list = parseHotkeyList(value);
-  if (list.length === 0) return formatHotkeyLabel(value);
+  if (list.length === 0) return formatHotkeyListLabel(getDefaultHotkey());
   return list.map((hotkey) => formatHotkeyLabel(hotkey)).join(" / ");
 }
 
@@ -195,13 +196,12 @@ export function isCompoundHotkey(hotkey: string): boolean {
 }
 
 /**
- * Gets the default hotkey for the current platform.
- * - macOS: GLOBE key (Fn key on modern Macs)
- * - Windows/Linux: Control+Super (Ctrl+Win / Ctrl+Super)
+ * Gets the default hotkey list for the current platform: the same table main registers
+ * (hold key, then the toggle). Linux keeps upstream's Control+Super.
  */
 export function getDefaultHotkey(): string {
   const platform = getPlatform();
-  return platform === "darwin" ? "GLOBE" : "Control+Super";
+  return (PLATFORM_DEFAULT_HOTKEYS as Record<string, string>)[platform] ?? "Control+Super";
 }
 
 /**

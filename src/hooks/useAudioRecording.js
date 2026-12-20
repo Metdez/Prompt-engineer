@@ -984,6 +984,7 @@ export const useAudioRecording = (toast, options = {}) => {
         if (isRecording && !wasRecordingRef.current)
           promptEngine.begin({
             source: getSettings().activationMode === "push" ? "pushToTalk" : "toggle",
+            micDeviceId: audioManagerRef.current?.cachedMicDeviceId || undefined,
           });
         if (!isRecording && wasRecordingRef.current) promptEngine.end();
         wasRecordingRef.current = isRecording;

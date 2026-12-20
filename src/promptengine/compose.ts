@@ -79,7 +79,7 @@ export function composeParts(env: ComposeEnv = {}): HostParts {
       return raw ? readSettings(raw) : null;
     },
     capture: {
-      start(s, live) {
+      start(s, live, micDeviceId) {
         report = live;
         const library = readLibrary(store()?.getItem(LIBRARY_KEY) ?? null);
         recognize = createGestureRecognizer({ library }); // one recogniser per recording
@@ -87,7 +87,7 @@ export function composeParts(env: ComposeEnv = {}): HostParts {
           .begin({
             cameraEnabled: cameraMayOpen(s), // never before the OS permission was asked
             cameraDeviceId: s.camDeviceId ?? null,
-            micDeviceId: null, // shortcut: the meter uses the default mic; pass upstream's selected mic if loudness misfires on a second mic
+            micDeviceId, // the mic upstream recorded with; capture falls back to the default if it is gone
           })
           .catch(() => {});
       },

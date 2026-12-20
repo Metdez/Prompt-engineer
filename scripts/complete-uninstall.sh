@@ -60,9 +60,9 @@ for crash in "$HOME/Library/Application Support/CrashReporter"/OpenWhispr_*; do
 done
 shopt -u nullglob
 
-read -r -p "Remove downloaded models and the local search index (~/.cache/openwhispr, ~/.cache/whisper, ~/Library/Application Support/whisper)? [y/N]: " wipe_models
+read -r -p "Remove downloaded models and the local search index (~/.cache/prompt-engine, ~/.cache/whisper, ~/Library/Application Support/whisper)? [y/N]: " wipe_models
 if [[ "$wipe_models" =~ ^[Yy]$ ]]; then
-  remove_target "$HOME/.cache/openwhispr"
+  remove_target "$HOME/.cache/prompt-engine"
   remove_target "$HOME/.cache/whisper"
   remove_target "$HOME/Library/Application Support/whisper"
 fi

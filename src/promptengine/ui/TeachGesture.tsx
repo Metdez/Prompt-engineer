@@ -28,6 +28,7 @@ import { GESTURE_DEFAULTS } from "../gestures/defaults.ts";
 import { SNIPPET_DEFAULTS } from "../prompt/snippets.ts";
 import { useModeLabel } from "./modes";
 import { useSettings } from "./useSettings";
+import { CAMERA_CHANNEL } from "../signals/capture/camera.ts";
 
 export const SAMPLES = 24;
 
@@ -168,6 +169,7 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
   const [step, setStep] = useState<Step>("explain");
   const [cameraOn, setCameraOn] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [recording, setRecording] = useState(false); // a recording holds the camera
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(0);
   const [problems, setProblems] = useState<string[]>([]);
@@ -188,6 +190,24 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
     };
   }, [teacher]);
 
+  // A recording anywhere stops the teacher (and answers its start with "off"): show why, back to step 1.
+  useEffect(() => {
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel(CAMERA_CHANNEL);
+      channel.onmessage = (e) => {
+        if (e.data !== "recording") return;
+        setRecording(true);
+        setCameraOn(false);
+        setBusy(false);
+        setStep((s) => (s === "review" ? s : "explain"));
+      };
+    } catch {
+      /* no BroadcastChannel: no recording can hold the camera */
+    }
+    return () => channel?.close();
+  }, []);
+
   useEffect(() => {
     if (!cameraOn) return;
     if (videoRef.current) teacher.attachPreview(videoRef.current);
@@ -201,9 +221,11 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
 
   const startCamera = async (next: Step) => {
     setUnavailable(false);
+    setRecording(false);
     setProblems([]);
     try {
       const { camera } = await teacher.start({ camDeviceId: settings.camDeviceId });
+      if (camera === "off") return setRecording(true);
       if (camera !== "live") throw new Error(camera);
       setCameraOn(true);
       setStep(next);
@@ -346,9 +368,13 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
         </div>
       )}
 
-      {(problems.length > 0 || unavailable) && (
+      {(problems.length > 0 || unavailable || recording) && (
         <ul className="space-y-1 text-xs text-secondary" aria-live="polite" data-testid="pe-hints">
-          {unavailable && <li>{t("promptEngine.teach.unavailable")}</li>}
+          {recording ? (
+            <li>{t("promptEngine.teach.recording")}</li>
+          ) : (
+            unavailable && <li>{t("promptEngine.teach.unavailable")}</li>
+          )}
           {[
             ...new Set(
               problems

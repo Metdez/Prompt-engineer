@@ -28,7 +28,7 @@ export interface HostParts {
   settings: () => Partial<PESettings> | null;
   /** Signal capture: opens camera and meters on start; stop releases them and returns the recording's timeline. */
   capture: {
-    start: (settings: Partial<PESettings>, live: (update: LiveUpdate) => void) => void;
+    start: (settings: Partial<PESettings>, live: (update: LiveUpdate) => void, micDeviceId: string | null) => void;
     stop: () => SignalTimeline;
   };
   decide: DecideMode;
@@ -72,7 +72,10 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
   let active = false;
   let session = 0; // bumps on every begin, so a late report from an old capture is ignored
   let snapshot: Partial<PESettings> | null = null; // settings as they were at begin()
-  let timeline: SignalTimeline | null = null; // frozen at end()
+  // The last ended recording, frozen at end(). A new begin() leaves it alone, so a paste that lands
+  // after the next recording started still gets its own recording's mode.
+  let timeline: SignalTimeline | null = null;
+  let endedSettings: Partial<PESettings> | null = null;
   let decision: ModeDecision | null = null; // decided once per recording, on first use after end()
   let camera: CameraState = "off";
   let frames: FrameFeatures[] = [];
@@ -106,8 +109,8 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
   const decided = (): ModeDecision => {
     if (decision) return decision;
     decision = NONE;
-    if (timeline && snapshot) {
-      const [t, s] = [timeline, snapshot];
+    if (timeline && endedSettings) {
+      const [t, s] = [timeline, endedSettings];
       guard("decide", () => {
         decision = parts.decide(t, engineConfig(s)) ?? NONE;
       });
@@ -135,10 +138,8 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
   };
 
   return {
-    begin() {
+    begin(options) {
       last = null;
-      decision = null;
-      timeline = null;
       const s = settings();
       if (active || !s) return;
       active = true;
@@ -148,13 +149,15 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
       frames = [];
       leader = null;
       liveAt = 0;
-      guard("capture start", () => parts.capture.start(s, onLive(session)));
+      guard("capture start", () => parts.capture.start(s, onLive(session), options?.micDeviceId ?? null));
       emit();
     },
 
     end() {
       if (!active) return;
       active = false;
+      decision = null;
+      endedSettings = snapshot;
       timeline = EMPTY_TIMELINE;
       guard("capture stop", () => {
         timeline = parts.capture.stop() ?? EMPTY_TIMELINE;

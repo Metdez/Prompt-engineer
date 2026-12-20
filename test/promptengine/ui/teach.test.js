@@ -113,6 +113,30 @@ test("a camera that is unavailable is stopped and explained", async (t) => {
   assert.doesNotMatch(text(d.win), /Camera on/);
 });
 
+test("a recording in progress blocks the camera with a short message", async (t) => {
+  const teacher = fakeTeacher({ camera: "off" }); // the teacher answers off when a recording holds it
+  const d = await open(t, teacher);
+  await click(d.win, "Start camera");
+  assert.match(text(d.win), /A recording is in progress/);
+  assert.doesNotMatch(text(d.win), /Camera on|isn't available/);
+  assert.match(text(d.win), /Step 1 of 3/);
+});
+
+test("a recording that takes the camera from an idle dialog clears Camera on", async (t) => {
+  const teacher = fakeTeacher();
+  const d = await open(t, teacher);
+  await click(d.win, "Start camera");
+  assert.match(text(d.win), /Camera on/);
+  const recording = new BroadcastChannel("pe.camera");
+  recording.postMessage("recording");
+  recording.close();
+  await new Promise((r) => setTimeout(r, 20));
+  await flush();
+  assert.doesNotMatch(text(d.win), /Camera on/);
+  assert.match(text(d.win), /A recording is in progress/);
+  assert.match(text(d.win), /Step 1 of 3/);
+});
+
 test("resting hand, then the sign, then name and save: numbers only, mapped in settings", async (t) => {
   const teacher = fakeTeacher();
   const d = await open(t, teacher);
