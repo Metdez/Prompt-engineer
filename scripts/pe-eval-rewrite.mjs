@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 // Dev-only rewrite eval (PRMT-06). Runs the 30-prompt set against a llama-server you
-// already started, through the real cleanup prompt, modeBlock, guard and finalize, with
+// already started, through the real cleanup prompt, guard and finalize, with
 // the request the app sends (temperature 0, thinking off, the bridge's max_tokens).
 // Never downloads anything.
 //
-//   node --import tsx scripts/pe-eval-rewrite.mjs <llama-server url> <A|B> [out.jsonl]
+//   node --import tsx scripts/pe-eval-rewrite.mjs <llama-server url> [out.jsonl]
 //
-// A: the model gets the mode instruction and writes the whole prompt.
-// B: the model only cleans the transcript; finalize appends the fixed snippet in code.
+// The model only cleans the transcript; finalize appends the fixed snippet in code (strategy B,
+// docs/eval/rewrite-2026-12.md). The A arm, where the model writes the instruction, is in git history.
 // Writes one JSON line per run (prompt x mode) and prints a summary.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  modeBlock,
   finalize,
   guard,
   snippetFor,
@@ -24,10 +23,10 @@ import { protectedTokens, words, FILLERS } from "../src/promptengine/prompt/guar
 import { getCleanupSystemPrompt, wrapCleanupTranscript } from "../src/config/prompts.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [url, strategy, outPath] = process.argv.slice(2);
-if (!url || !["A", "B"].includes(strategy)) {
+const [url, outPath] = process.argv.slice(2);
+if (!url) {
   console.error(
-    "usage: node --import tsx scripts/pe-eval-rewrite.mjs <llama-server url> <A|B> [out.jsonl]"
+    "usage: node --import tsx scripts/pe-eval-rewrite.mjs <llama-server url> [out.jsonl]"
   );
   process.exit(2);
 }
@@ -89,6 +88,8 @@ function score(transcript, snippet, text) {
   };
 }
 
+// The app's default cleanup prompt; the mode never reaches the model.
+const system = getCleanupSystemPrompt("Assistant", [], "en", "en");
 const out = outPath ? fs.createWriteStream(outPath) : null;
 const rows = [];
 for (const p of set.prompts) {
@@ -100,19 +101,7 @@ for (const p of set.prompts) {
       sensitivity: 0.6,
       ...(isMode(id) ? {} : { snippet: id }),
     };
-    const block = strategy === "A" ? modeBlock(decision, {}) : null;
-    const system = getCleanupSystemPrompt(
-      "Assistant",
-      [],
-      "en",
-      "en",
-      null,
-      undefined,
-      undefined,
-      undefined,
-      block ?? undefined
-    );
-    const user = wrapCleanupTranscript(p.text, Boolean(block));
+    const user = wrapCleanupTranscript(p.text);
     let r;
     const t0 = Date.now();
     try {
@@ -128,7 +117,6 @@ for (const p of set.prompts) {
     const row = {
       id: p.id,
       mode: id,
-      strategy,
       cold: rows.length === 0,
       ...r,
       guard: verdict,
@@ -155,7 +143,6 @@ for (const r of rows)
 console.log(
   JSON.stringify(
     {
-      strategy,
       runs: rows.length,
       guardPass: count((r) => r.guard?.ok),
       via: {

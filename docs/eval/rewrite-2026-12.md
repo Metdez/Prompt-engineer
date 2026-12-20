@@ -61,8 +61,10 @@ Scored on the text that would be pasted. 2 of the 60 runs per arm are the filler
 
 What changed in code:
 
-- `modeBlock` returns `null`, so the model never receives the instruction. Strategy A is not kept as a setting: keeping it would cost the intent-check and wrapper code for a path the data says is worse. It is in git history (this PR's first commit) and reproducible with the script there (`scripts/pe-eval-rewrite.mjs <url> A`).
+- `modeBlock` returns `null`, so the model never receives the instruction. Strategy A is not kept as a setting: keeping it would cost the intent-check and wrapper code for a path the data says is worse. It is in git history (commit b41c685) and reproducible with the script there (`scripts/pe-eval-rewrite.mjs <url> A`).
 - `finalize`: valid model output + snippet appended in code, `via: "llm"`. A rejected or missing reply pastes the transcript + snippet, `via: "snippet"`, as before.
+
+**Shipped path re-run:** after the change, the 2B on the GPU through the final `finalize` (`2b-gpu-final.jsonl`): guard 60/60, 58 `llm` + 2 filler-only `passthrough`, instruction word for word in 58/60, one paragraph 60/60, cold 0.92 s, warm p50 0.40 s, p95 0.64 s.
 
 **Owner check:** CLAUDE.md says "A mode becomes hidden instructions to the local rewrite model, or a fixed snippet if the model is off." With B, the mode is always the fixed snippet and the model only cleans. That rule's wording needs the owner's sign-off or an edit.
 

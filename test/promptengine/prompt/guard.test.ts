@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guard, SNIPPET_DEFAULTS } from "../../../src/promptengine/prompt/index.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { guard, snippetFor, SNIPPET_DEFAULTS } from "../../../src/promptengine/prompt/index.ts";
 import { LEXICON_SAMPLES } from "../../../src/promptengine/prompt/lexicon.ts";
 
 const snippet = SNIPPET_DEFAULTS.plan_first.text;
@@ -137,4 +139,27 @@ test("a transcript tag the speaker dictated is not an echoed tag", () => {
 test("a transcript word that only contains an opener does not excuse it", () => {
   const t = "where is the retry limit for the upload queue set";
   assert.equal(reason("Here is where the retry limit for the upload queue is set.", t), "opener");
+});
+
+test("every recorded 2B cleanup from the 2026-12 eval passes (no false rejects)", () => {
+  const dir = join(__dirname, "eval");
+  const said = Object.fromEntries(
+    JSON.parse(readFileSync(join(dir, "prompts.json"), "utf8")).prompts.map(
+      (p: { id: string; text: string }) => [p.id, p.text]
+    )
+  );
+  let n = 0;
+  for (const file of ["2b-gpu-B.jsonl", "2b-cpu-B.jsonl", "2b-gpu-B-spec.jsonl"])
+    for (const line of readFileSync(join(dir, "results", file), "utf8")
+      .trim()
+      .split("\n")) {
+      const r = JSON.parse(line);
+      assert.deepEqual(
+        guard(said[r.id], r.text, snippetFor(r.mode)!),
+        { ok: true },
+        `${file} ${r.id}`
+      );
+      n++;
+    }
+  assert.equal(n, 180);
 });
