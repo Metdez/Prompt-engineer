@@ -443,7 +443,9 @@ class ReasoningService extends BaseReasoningService {
     // transform, so zero temperature and a delimited transcript.
     const isCleanup = !config.systemPrompt;
     const systemPrompt = config.systemPrompt || this.getSystemPrompt(agentName, config);
-    const userPrompt = isCleanup ? wrapCleanupTranscript(text) : text;
+    const userPrompt = isCleanup
+      ? wrapCleanupTranscript(text, Boolean(config.modeInstruction))
+      : text;
 
     const messages = [
       { role: "system", content: systemPrompt },

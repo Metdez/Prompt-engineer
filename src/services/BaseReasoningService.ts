@@ -50,6 +50,8 @@ export interface ReasoningConfig {
   requestId?: string;
   requiresAgent?: boolean;
   inferenceScope?: InferenceScope;
+  /** Prompt Engine: hidden mode block appended to the end of the cleanup system prompt. */
+  modeInstruction?: string;
 }
 
 export abstract class BaseReasoningService {
@@ -78,7 +80,8 @@ export abstract class BaseReasoningService {
       config.toneStyle,
       config.cleanupScript,
       config.cleanupPrompt,
-      config.cleanupEnglishVariant
+      config.cleanupEnglishVariant,
+      config.modeInstruction
     );
   }
 
