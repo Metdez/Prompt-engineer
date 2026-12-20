@@ -28,6 +28,7 @@ import { getCachedPlatform, showInFolderLabelKey } from "../../utils/platform";
 import { formatMmSs } from "../../utils/formatDuration";
 import { describeProviderError } from "../../utils/describeProviderError";
 import { asCloudNetworkError } from "../../helpers/providerHttpErrors.js";
+import { HistoryRowMode } from "../../promptengine/ui/HistoryMode"; // PE-SEAM UI4
 
 const platform = getCachedPlatform();
 
@@ -310,6 +311,7 @@ export default function TranscriptionItem({
             {item.text}
           </p>
         )}
+        {isTranscribed && <HistoryRowMode row={item} />}
         {hasKeptText && (
           <p dir="auto" className={cn("mt-2", TRANSCRIPT_TEXT_CLASS)}>
             {item.text}

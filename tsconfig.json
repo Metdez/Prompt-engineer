@@ -1,18 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "strict": true,
     "noEmit": true,
-    "allowImportingTsExtensions": true,
-    "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "outDir": "./dist",
-    "rootDir": ".",
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["src/promptengine/**/*.ts", "test/promptengine/**/*.ts", "test/contracts.test.ts"],
-  "exclude": ["node_modules", "hand-gesture-recognition-mediapipe"]
+  "include": ["src/promptengine/**/*.ts", "test/promptengine/**/*.ts"]
 }

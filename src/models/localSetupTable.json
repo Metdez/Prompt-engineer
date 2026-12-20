@@ -10,7 +10,7 @@
       "other": "small",
       "olderMac": "small"
     },
-    "cleanup": "openwhispr-text-edit-2b-v1-q4_k_m",
+    "cleanup": "qwen3.5-2b-q4_k_m",
     "assistant": "qwen3.5-4b-q4_k_m"
   },
   "classification": {

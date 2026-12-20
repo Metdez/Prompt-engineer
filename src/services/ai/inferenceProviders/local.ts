@@ -25,10 +25,10 @@ export const localProvider: InferenceProvider = {
     // and wrapper for default dictation cleanup; see cleanupPromptProfiles.ts.
     const candidateProfile = getCleanupPromptProfile(model, {
       ...config,
-      hasCustomCleanupPrompt: hasEffectiveCustomCleanupPrompt(
-        config,
-        useSettingsStore.getState().customPrompts.cleanup
-      ),
+      // PE-SEAM S3: a mode instruction rides on the general prompt, so tuned profiles step aside.
+      hasCustomCleanupPrompt:
+        hasEffectiveCustomCleanupPrompt(config, useSettingsStore.getState().customPrompts.cleanup) ||
+        !!config.modeInstruction,
     });
     // A profile that can't take a tone (S1-mini) gives way only to one an app
     // rule names. Tone & Style's own tones leave the model's trained request alone.
@@ -73,7 +73,9 @@ export const localProvider: InferenceProvider = {
     }
 
     const systemPrompt = config.systemPrompt || ctx.getSystemPrompt(agentName, config);
-    const userContent = config.systemPrompt ? text : wrapCleanupTranscript(text);
+    const userContent = config.systemPrompt
+      ? text
+      : wrapCleanupTranscript(text, Boolean(config.modeInstruction));
     const result = await window.electronAPI.processLocalReasoning(userContent, model, agentName, {
       ...config,
       systemPrompt,

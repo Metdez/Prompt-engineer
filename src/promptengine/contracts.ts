@@ -1,199 +1,172 @@
-// K1-K6: the single file every seam speaks through.
-// This module has no Electron dependency and is imported by both processes.
+// Prompt Engine contracts K1-K6. No imports; everything here is JSON-serialisable.
+// Additive changes only: a new optional field is fine, a rename or removal needs every area to agree.
+// Signal names are neutral measurements. Nothing here names or describes a person's state.
 
-// ---------------------------------------------------------------------------
-// K1 — Frame features and timeline
-// ---------------------------------------------------------------------------
+// ───────── ids (stored in SQLite and settings) ─────────
+export type BuiltinModeId = "swarm" | "research_first" | "keep_going" | "plan_first" | "grill_me" | "review_it";
+export type SnippetId = "prove_it" | "test_first" | "simplify" | "diagnose_first" | "careful";
+/** A mode the engine can decide. Custom ids are plain strings so a seventh mode is data, not a type edit. */
+export type ModeId = BuiltinModeId | "none" | (string & {});
+/** What a gesture can be mapped to: a mode or a library snippet. */
+export type GestureTarget = ModeId | SnippetId;
 
+/** MediaPipe canned labels we act on, plus geometry / taught gestures as `gesture:<name>`. */
+export type GestureId = "Victory" | "Thumb_Up" | "Open_Palm" | "Thumb_Down" | `gesture:${string}`;
+
+export interface ModeDescriptor {
+  id: ModeId;
+  label: string; // shown in the UI; the only thing a toast ever names
+  gestureOnly: boolean; // true = no face / voice evidence can select it
+}
+
+/** The mode list is data. Adding an entry here (or at runtime) needs no other code edit. */
+export const MODES: readonly ModeDescriptor[] = [
+  { id: "swarm", label: "Swarm", gestureOnly: false },
+  { id: "research_first", label: "Research first", gestureOnly: false },
+  { id: "keep_going", label: "Keep going", gestureOnly: false },
+  { id: "plan_first", label: "Plan first", gestureOnly: true },
+  { id: "grill_me", label: "Grill me", gestureOnly: true },
+  { id: "review_it", label: "Review it", gestureOnly: true },
+];
+
+export const DEFAULT_GESTURE_MAP: Readonly<Record<string, GestureTarget>> = {
+  Victory: "swarm",
+  "gesture:l": "research_first",
+  "gesture:ok": "keep_going",
+  Thumb_Up: "keep_going",
+  Open_Palm: "plan_first",
+  "gesture:call_me": "grill_me",
+  Thumb_Down: "review_it",
+};
+
+/** Tie-break order: on a near-tie, earlier wins (Research first beats Swarm). */
+export const DEFAULT_PRIORITY: readonly ModeId[] = ["research_first", "swarm", "keep_going"];
+
+// ───────── K1  capture → engine (also fixtures and live meters) ─────────
+export type CameraState = "live" | "off" | "unavailable"; // unavailable = denied, busy, missing, or no frame in 3 s
+
+/** Capture may emit only these blendshapes (keeps timelines small). Adding a name is additive. */
 export const USED_BLENDSHAPES = [
-  'browDownLeft',
-  'browDownRight',
-  'browInnerUp',
-  'browOuterUpLeft',
-  'browOuterUpRight',
-  'mouthSmileLeft',
-  'mouthSmileRight',
-  'mouthFrownLeft',
-  'mouthFrownRight',
-  'eyeSquintLeft',
-  'eyeSquintRight',
-  'jawOpen',
+  "browDownLeft", "browDownRight", "browInnerUp", "mouthSmileLeft", "mouthSmileRight",
+  "mouthFrownLeft", "mouthFrownRight", "noseSneerLeft", "noseSneerRight",
+  "eyeSquintLeft", "eyeSquintRight", "jawOpen", "eyeLookUpLeft", "eyeLookUpRight",
 ] as const;
 
-export type BlendshapeName = (typeof USED_BLENDSHAPES)[number];
-
 export interface FrameFeatures {
-  t: number;
-  rms: number;
-  loudnessDb: number;
-  loudnessRelative: number;
-  pauseMs: number;
-  blendshapes: Record<BlendshapeName, number>;
-  head: { pitch: number; yaw: number; roll: number };
-  headMotion: number;
-  hand: {
-    detected: boolean;
-    landmarks: number[] | null;
-    gesture: string | null;
-    gestureScore: number;
+  t: number; // ms since begin(), strictly increasing
+  warmup?: boolean; // camera not delivering yet: face / gesture / handVel null, motion 0
+  face: null | {
+    blendshapes: Record<string, number>; // MediaPipe names, 0..1, from the un-mirrored frame
+    headPose: { yaw: number; pitch: number; roll: number }; // degrees
+    confidence?: number; // 0..1 when the detector reports one
   };
-  handMotion: number;
-  frameMotion: number;
+  gesture: null | { id: string; score: number }; // a confirmed, held GestureId
+  handVel: number | null; // peak wrist speed in face-widths per second; null = no hand
+  motion: number; // whole-frame difference over the session noise floor; about 1 = still
+  loudnessZ: number; // robust z against this user and device baseline; 0 = usual speaking level
+  speaking: boolean; // voice activity; the engine derives pauses from it
 }
 
 export interface SignalTimeline {
-  frames: FrameFeatures[];
+  camera: CameraState;
   durationMs: number;
+  frames: FrameFeatures[]; // capped at the last 120 s
 }
 
-export type CameraState = 'idle' | 'running' | 'denied' | 'absent' | 'error';
-
-// ---------------------------------------------------------------------------
-// K2 — Mode engine
-// ---------------------------------------------------------------------------
-
+// ───────── K2  engine ─────────
 export interface Evidence {
-  mode: string;
-  score: number;
-  fired: boolean;
-  topReason: string;
+  signal: string; // neutral name: "loudness_p90", "brow_down", "pause_max", "gesture"
+  value: number;
+  u: number; // 0..1 contribution after thresholds
+  tStart: number;
+  tEnd: number;
 }
 
 export interface ModeDecision {
-  mode: string | null;
+  mode: ModeId;
+  confidence: number; // 0..1
   evidence: Evidence[];
-  firedFromGesture: boolean;
+  sensitivity: number;
+  snippet?: SnippetId; // set when a held gesture is mapped to a library snippet instead of a mode
 }
 
 export interface EngineConfig {
-  sensitivity: number;
-  loudness: {
-    loudMinDb: number;
-    shoutDb: number;
-    shoutHoldMs: number;
-    pauseTriggerMs: number;
-    pauseHoldMs: number;
-    pauseQuietRms: number;
-  };
-  motion: {
-    handMotionLow: number;
-    handMotionHigh: number;
-    frameMotionLow: number;
-    frameMotionHigh: number;
-    motionWindowMs: number;
-  };
-  expression: {
-    frownMin: number;
-    frownHoldMs: number;
-    browMin: number;
-    browHoldMs: number;
-    smileMin: number;
-    smileHoldMs: number;
-    nodMinDeg: number;
-    nodMinCycles: number;
-    nodWindowMs: number;
-    tiltMinDeg: number;
-    tiltHoldMs: number;
-  };
-  gesture: {
-    minScore: number;
-    holdMs: number;
-    releaseMs: number;
-  };
-  decision: {
-    gestureBias: number;
-    voiceOnlyBias: number;
-    tieMargin: number;
-    minEvidence: number;
-  };
-  enabledModes: string[];
+  sensitivity: number; // 0..1, default 0.6 (liberal)
+  gestureMap: Record<string, GestureTarget>; // unmapped labels are ignored
+  disabled: ModeId[];
+  priority: ModeId[];
 }
 
-export type DecideMode = (
-  timeline: SignalTimeline,
-  config: EngineConfig,
-) => ModeDecision;
+/** Pure: no clock, no randomness. An empty timeline decides "none". Never throws. */
+export type DecideMode = (timeline: SignalTimeline, config: EngineConfig) => ModeDecision;
 
-// ---------------------------------------------------------------------------
-// K3 — Prompt layer
-// ---------------------------------------------------------------------------
+// ───────── K3  prompt layer, and what the UI and SQLite receive ─────────
+/** Sparse user overrides: only edited snippets are stored. Key = ModeId (never "none") or SnippetId. */
+export type SnippetOverrides = Record<string, string>;
 
-export type Snippets = Record<string, string>;
+export interface FinalPrompt {
+  text: string; // one paragraph, no trailing newline
+  via: "llm" | "snippet" | "passthrough";
+  rejected?: string; // named guard reason when the model output was not used
+}
 
-export type FinalPrompt =
-  | { kind: 'rewritten'; text: string }
-  | { kind: 'snippet-appended'; text: string; snippet: string }
-  | { kind: 'raw-transcript'; text: string; reason: string };
+export interface PromptLayer {
+  /** Hidden instruction appended to the end of the cleanup system prompt; null for "none". */
+  modeBlock(decision: ModeDecision, overrides: SnippetOverrides): string | null;
+  /** Never throws. Anything but valid model output becomes transcript + snippet in the same paragraph. */
+  finalize(input: {
+    rawTranscript: string;
+    llmText: string | null;
+    decision: ModeDecision;
+    overrides: SnippetOverrides;
+  }): FinalPrompt;
+}
 
 export interface PromptResult {
-  final: FinalPrompt;
-  pastedText: string;
-  validation: { passed: boolean; reason?: string };
+  text: string;
+  rawTranscript: string;
+  decision: ModeDecision;
+  via: FinalPrompt["via"];
+  at: number; // epoch ms
 }
 
-export type PromptLayer = (opts: {
-  transcript: string;
-  mode: string | null;
-  snippets: Snippets;
-  guard: string;
-  rewrite: (params: {
-    system: string;
-    content: string;
-  }) => Promise<string>;
-  timeoutMs: number;
-}) => Promise<PromptResult>;
-
-// ---------------------------------------------------------------------------
-// K4 — Host facade
-// ---------------------------------------------------------------------------
-
+// ───────── K4  the facade the fork calls: the ONLY thing upstream code imports ─────────
 export interface LiveState {
-  recording: boolean;
-  cameraState: CameraState;
-  leading: { mode: string; score: number } | null;
-  currentRms: number;
-  currentMotion: number;
+  camera: CameraState;
+  armed: ModeId; // leading mode while recording, for the pill
 }
 
 export interface PromptEngineHost {
-  beginSession(ctx: { sessionId: string; language: string }): void;
-  endSession(): void;
-  cancelSession(): void;
-  setCameraState(state: CameraState): void;
-  onFrame(features: FrameFeatures): void;
-  modeBlock(mode: string | null): string;
-  finalize(input: {
-    transcript: string;
-    cleanupEnabled: boolean;
-  }): Promise<FinalPrompt>;
-  onLiveUpdate(cb: (state: LiveState) => void): () => void;
+  /** Sync, never throws. */
+  begin(options: { source: "toggle" | "pushToTalk"; micDeviceId?: string }): void;
+  /** Sync, never throws. Called on every way a recording ends, cancel included. Camera tracks stop here. */
+  end(): void;
+  /** null on any failure, when disabled, or for "none". */
+  modeBlock(): Promise<string | null>;
+  /** Never throws. Worst case returns the raw transcript unchanged. */
+  finalize(input: { rawTranscript: string; llmText: string | null }): Promise<PromptResult>;
+  lastResult(): PromptResult | null; // cleared by the next begin()
+  subscribe(listener: (state: LiveState) => void): () => void;
 }
 
-// ---------------------------------------------------------------------------
-// K5 — Settings and gesture storage
-// ---------------------------------------------------------------------------
-
+// ───────── K5  data at rest (localStorage key "pe.settings.v1") ─────────
 export interface PESettings {
+  version: 1;
   enabled: boolean;
-  camera: { enabled: boolean; deviceId: string | null };
   sensitivity: number;
-  voiceOnlyFallback: boolean;
-  enabledModes: string[];
-  snippets: Snippets;
-  guard: string;
-  rewriteEnabled: boolean;
-  rewriteTimeoutMs: number;
-  hotkeyToggle: string;
-  hotkeyHold: string;
+  cameraEnabled: boolean;
+  camDeviceId?: string;
+  llmRewrite: boolean;
+  snippets: SnippetOverrides;
+  gestureMap: Record<string, GestureTarget>;
+  disabled: ModeId[];
 }
 
 export interface GestureTemplate {
-  id: string;
-  name: string;
-  landmarks: number[];
-  samples: number;
-  target: string;
-  createdAt: number;
+  id: `gesture:${string}`;
+  label: string;
+  vectors: number[][]; // normalised hand-landmark vectors; numbers only, never an image
+  target?: GestureTarget;
 }
 
 export interface GestureLibraryFile {
@@ -201,73 +174,22 @@ export interface GestureLibraryFile {
   templates: GestureTemplate[];
 }
 
-// ---------------------------------------------------------------------------
-// K6 — Gesture teacher
-// ---------------------------------------------------------------------------
-
-export type TeachTarget =
-  | { kind: 'mode'; mode: string }
-  | { kind: 'snippet'; snippetKey: string };
-
-export interface TeachSession {
-  target: TeachTarget;
-  framesNeeded: number;
-  framesCaptured: number;
-  done: boolean;
+// ───────── K6  UI ↔ capture for "Teach a gesture" and live meters ─────────
+export interface TeacherFrame extends FrameFeatures {
+  landmarks: number[] | null; // 42 numbers (21 x,y pairs, 0..1 in frame space) for drawing the hand
+  recognized: string | null;
 }
 
 export interface GestureTeacher {
-  start(target: TeachTarget, frames?: number): TeachSession;
-  addFrame(landmarks: number[]): TeachSession;
-  abort(): void;
+  /** Opens the camera. Only ever called from an explicit user action. */
+  start(options?: { camDeviceId?: string }): Promise<{ camera: CameraState }>;
+  /** Shows the live picture in an element the UI owns. Mirroring is the UI's job. */
+  attachPreview(video: HTMLVideoElement): void;
+  onFrame(listener: (frame: TeacherFrame) => void): () => void;
+  /** Resolves with n normalised vectors. */
+  captureSamples(n: number, onProgress?: (captured: number, total: number) => void): Promise<number[][]>;
+  /** One still picture to one template vector; the picture is never stored. */
+  fromImage(image: Blob): Promise<number[] | null>;
+  /** Stops every camera track. */
+  stop(): void;
 }
-
-// ---------------------------------------------------------------------------
-// Mode list — data, not a union type. Adding a 7th mode requires no code edits.
-// ---------------------------------------------------------------------------
-
-export interface ModeDescriptor {
-  id: string;
-  label: string;
-  signalSources: ('voice' | 'motion' | 'expression' | 'gesture')[];
-  gestureOnly: boolean;
-}
-
-export const MODES: ModeDescriptor[] = [
-  {
-    id: 'swarm',
-    label: 'Swarm',
-    signalSources: ['voice', 'motion', 'expression', 'gesture'],
-    gestureOnly: false,
-  },
-  {
-    id: 'research_first',
-    label: 'Research first',
-    signalSources: ['voice', 'expression', 'gesture'],
-    gestureOnly: false,
-  },
-  {
-    id: 'keep_going',
-    label: 'Keep going',
-    signalSources: ['expression', 'gesture'],
-    gestureOnly: false,
-  },
-  {
-    id: 'plan_first',
-    label: 'Plan first',
-    signalSources: ['gesture'],
-    gestureOnly: true,
-  },
-  {
-    id: 'grill_me',
-    label: 'Grill me',
-    signalSources: ['gesture'],
-    gestureOnly: true,
-  },
-  {
-    id: 'review_it',
-    label: 'Review it',
-    signalSources: ['gesture'],
-    gestureOnly: true,
-  },
-];

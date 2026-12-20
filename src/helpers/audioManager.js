@@ -270,6 +270,7 @@ import {
   STT_EXPERIMENT_CONFIG_TTL_MS,
 } from "./dictationStreamingRouting";
 import { selectedFourierBatch } from "./fourierPilotSelection";
+import { promptEngine } from "../promptengine/host";
 
 const REASONING_CACHE_TTL = 30000; // 30 seconds
 
@@ -3629,6 +3630,10 @@ class AudioManager {
         {
           ...config,
           busyWaitMs: DICTATION_MODEL_BUSY_WAIT_MS,
+          // PE-SEAM S2
+          ...(config?.inferenceScope === "dictationCleanup" && {
+            modeInstruction: await promptEngine.modeBlock(),
+          }),
         },
         onScriptHandled
       );
@@ -3641,6 +3646,9 @@ class AudioManager {
         resultLength: result.length,
         success: true,
       });
+      // PE-SEAM S4: tells finalize the text is model output, not the transcript.
+      if (config?.inferenceScope === "dictationCleanup" && hasTextContent(result))
+        this.pendingCleanupApplied = true;
 
       return result;
     } catch (error) {
@@ -3746,8 +3754,10 @@ class AudioManager {
       ...(this.pendingDeliveryOverrides
         ? { deliveryOverrides: this.pendingDeliveryOverrides }
         : {}),
+      ...(this.pendingCleanupApplied ? { cleanupApplied: true } : {}), // PE-SEAM S4
       historyRoute: this._historyRoute(),
     };
+    this.pendingCleanupApplied = false;
     this.pendingAssistantConversation = null;
     this.pendingSelectionEdit = null;
     this.pendingCleanupFailure = null;
@@ -5848,7 +5858,7 @@ class AudioManager {
   async saveTranscription(
     text,
     rawText = null,
-    { clientTranscriptionId, analyticsOccurredAt, historyRoute } = {}
+    { clientTranscriptionId, analyticsOccurredAt, historyRoute, mode, via } = {}
   ) {
     const { dataRetentionEnabled, audioRetentionDays } = getEffectiveRetentionPreferences();
     if (!dataRetentionEnabled) {
@@ -5885,6 +5895,7 @@ class AudioManager {
         clientTranscriptionId: eventId,
         ...(historyRoute ?? this._historyRoute()),
         analyticsOccurredAt: occurredAt.toISOString(),
+        ...(mode ? { mode, via } : {}), // PE-SEAM S5
       });
       if (result?.id) syncService.debouncedPush("transcription", result.id);
 
@@ -7411,6 +7422,7 @@ class AudioManager {
 
   _requestStreamingCancellation() {
     this._streamingCancellationGeneration += 1;
+    this.pendingCleanupApplied = false; // PE-SEAM S4
     this._cancelPendingStreamingFinal?.();
     this._assemblyAiAudioQueue?.cancel();
     ReasoningService.cancelAllRequests();

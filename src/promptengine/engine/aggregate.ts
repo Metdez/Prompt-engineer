@@ -1,238 +1,96 @@
-export function quantile(sorted: number[], p: number): number | null {
-  if (sorted.length === 0) return null;
-  const idx = p * (sorted.length - 1);
-  const lo = Math.floor(idx);
-  const hi = Math.ceil(idx);
-  if (lo === hi) return sorted[lo];
-  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
-}
+// Pure, time-based aggregators. Every duration is in ms from `t`, never a frame count,
+// so 10 Hz and 15 Hz timelines give the same answer. None of these see sensitivity.
 
-export function quantileUnsorted(xs: number[], p: number): number | null {
-  if (xs.length === 0) return null;
-  return quantile([...xs].sort((a, b) => a - b), p);
-}
-
-export interface SustainedPeakResult {
+export interface Agg {
   raw: number;
   tStart: number;
   tEnd: number;
 }
 
-export function sustainedPeak(
-  ts: number[],
-  xs: number[],
-  holdMs: number,
-  q: number,
-): SustainedPeakResult {
-  let best: SustainedPeakResult | null = null;
-  for (let i = 0; i < ts.length; i++) {
-    const w: number[] = [];
-    let j = i;
-    while (j >= 0 && ts[i] - ts[j] < holdMs) {
-      w.push(xs[j]);
-      j--;
-    }
-    if (j < 0 && ts[i] - ts[0] < holdMs * 0.75) continue;
-    const sorted = [...w].sort((a, b) => a - b);
-    const v = quantile(sorted, q);
-    if (v === null) continue;
-    if (best === null || v > best.raw) {
-      best = { raw: v, tStart: ts[j + 1], tEnd: ts[i] };
-    }
+/** Nearest-rank quantile (lower index), p in [0,1]. */
+export function quantile(xs: number[], p: number): number {
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.floor(p * (s.length - 1))];
+}
+
+/**
+ * The highest value held for about `holdMs`: the largest q-quantile over any window that spans
+ * at least 3/4 of `holdMs`. A one-frame spike or a flicker cannot count.
+ */
+export function sustainedPeak(ts: number[], xs: number[], holdMs: number, q: number): Agg | null {
+  let best: Agg | null = null;
+  for (let i = 0, j = 0; i < ts.length; i++) {
+    while (ts[i] - ts[j] > holdMs) j++;
+    if (ts[i] - ts[j] < holdMs * 0.75) continue;
+    const v = quantile(xs.slice(j, i + 1), q);
+    if (!best || v > best.raw) best = { raw: v, tStart: ts[j], tEnd: ts[i] };
   }
-  return best ?? { raw: 0, tStart: 0, tEnd: 0 };
+  return best;
 }
 
-export interface NodResult {
-  amplitude: number;
-  tStart: number;
-  tEnd: number;
-}
-
+/**
+ * Nod amplitude in degrees: detrend pitch with a centred moving average, find zigzag extrema with a
+ * fixed reversal gate, and return the largest A such that three consecutive half-swings, each
+ * minMs..maxMs long and together within spanMs, all swing at least A.
+ */
 export function nodAmplitude(
-  ts: number[],
-  pitch: number[],
-  gateDeg = 3,
-  minSwingMs = 150,
-  maxSwingMs = 600,
-  minCycles = 3,
-  windowMs = 1500,
-): NodResult {
-  if (ts.length < 5) return { amplitude: 0, tStart: 0, tEnd: 0 };
-
-  const smoothed = detrendMovingAvg(ts, pitch, 1100);
-  const extrema = zigzag(ts, smoothed, gateDeg);
-
-  const halfSwings: { amp: number; tStart: number; tEnd: number }[] = [];
-  for (let i = 1; i < extrema.length; i++) {
-    const dt = extrema[i].t - extrema[i - 1].t;
-    if (dt >= minSwingMs && dt <= maxSwingMs) {
-      halfSwings.push({
-        amp: Math.abs(extrema[i].v - extrema[i - 1].v),
-        tStart: extrema[i - 1].t,
-        tEnd: extrema[i].t,
-      });
-    }
-  }
-
-  if (halfSwings.length < minCycles) return { amplitude: 0, tStart: 0, tEnd: 0 };
-
-  let bestAmp = 0;
-  let bestStart = 0;
-  let bestEnd = 0;
-
-  for (let i = 0; i <= halfSwings.length - minCycles; i++) {
-    const span = halfSwings[i + minCycles - 1].tEnd - halfSwings[i].tStart;
-    if (span > windowMs) continue;
-    let minAmp = Infinity;
-    for (let j = i; j < i + minCycles; j++) {
-      minAmp = Math.min(minAmp, halfSwings[j].amp);
-    }
-    if (minAmp > bestAmp) {
-      bestAmp = minAmp;
-      bestStart = halfSwings[i].tStart;
-      bestEnd = halfSwings[i + minCycles - 1].tEnd;
-    }
-  }
-
-  return { amplitude: bestAmp, tStart: bestStart, tEnd: bestEnd };
-}
-
-function detrendMovingAvg(
-  ts: number[],
-  xs: number[],
-  windowMs: number,
-): number[] {
-  const out: number[] = new Array(xs.length);
-  const halfW = windowMs / 2;
-  for (let i = 0; i < xs.length; i++) {
-    let sum = 0;
-    let count = 0;
-    for (let j = 0; j < xs.length; j++) {
-      if (Math.abs(ts[j] - ts[i]) <= halfW) {
-        sum += xs[j];
-        count++;
-      }
-    }
-    out[i] = count > 0 ? xs[i] - sum / count : 0;
-  }
-  return out;
-}
-
-interface Extremum {
-  t: number;
-  v: number;
-}
-
-function zigzag(ts: number[], xs: number[], gate: number): Extremum[] {
-  if (xs.length < 2) return [];
-  const extrema: Extremum[] = [{ t: ts[0], v: xs[0] }];
-  let dir = 0;
-  let pivot = xs[0];
-  let pivotT = ts[0];
-
-  for (let i = 1; i < xs.length; i++) {
-    const diff = xs[i] - pivot;
+  ts: number[], xs: number[],
+  o: { gate: number; minMs: number; maxMs: number; spanMs: number; detrendMs: number },
+): Agg | null {
+  const d = xs.map((x, i) => {
+    let sum = 0, n = 0;
+    for (let j = 0; j < xs.length; j++) if (Math.abs(ts[j] - ts[i]) <= o.detrendMs / 2) { sum += xs[j]; n++; }
+    return x - sum / n;
+  });
+  const ext: number[] = []; // indexes of extrema
+  let dir = 0, c = 0, hi = 0, lo = 0;
+  for (let i = 1; i < d.length; i++) {
     if (dir === 0) {
-      if (Math.abs(diff) >= gate) {
-        dir = diff > 0 ? 1 : -1;
-        pivot = xs[i];
-        pivotT = ts[i];
-        extrema.push({ t: pivotT, v: pivot });
-      }
-    } else if (dir === 1) {
-      if (xs[i] > pivot) {
-        pivot = xs[i];
-        pivotT = ts[i];
-        extrema[extrema.length - 1] = { t: pivotT, v: pivot };
-      } else if (pivot - xs[i] >= gate) {
-        dir = -1;
-        pivot = xs[i];
-        pivotT = ts[i];
-        extrema.push({ t: pivotT, v: pivot });
-      }
-    } else {
-      if (xs[i] < pivot) {
-        pivot = xs[i];
-        pivotT = ts[i];
-        extrema[extrema.length - 1] = { t: pivotT, v: pivot };
-      } else if (xs[i] - pivot >= gate) {
-        dir = 1;
-        pivot = xs[i];
-        pivotT = ts[i];
-        extrema.push({ t: pivotT, v: pivot });
-      }
-    }
+      if (d[i] > d[hi]) hi = i;
+      if (d[i] < d[lo]) lo = i;
+      if (d[hi] - d[lo] >= o.gate) { ext.push(Math.min(hi, lo)); dir = hi > lo ? 1 : -1; c = Math.max(hi, lo); }
+    } else if (dir * (d[i] - d[c]) > 0) c = i;
+    else if (dir * (d[c] - d[i]) >= o.gate) { ext.push(c); dir = -dir; c = i; }
   }
-  return extrema;
+  if (dir !== 0) ext.push(c);
+  let best: Agg | null = null;
+  const ok = (k: number) => { const ms = ts[ext[k + 1]] - ts[ext[k]]; return ms >= o.minMs && ms <= o.maxMs; };
+  for (let k = 0; k + 3 < ext.length; k++) {
+    if (!ok(k) || !ok(k + 1) || !ok(k + 2) || ts[ext[k + 3]] - ts[ext[k]] > o.spanMs) continue;
+    const a = Math.min(...[0, 1, 2].map((m) => Math.abs(d[ext[k + m + 1]] - d[ext[k + m]])));
+    if (!best || a > best.raw) best = { raw: a, tStart: ts[ext[k]], tEnd: ts[ext[k + 3]] };
+  }
+  return best;
 }
 
-export function longestPause(
-  ts: number[],
-  speaking: boolean[],
-  bridgeMs = 150,
-): number {
-  if (ts.length < 2) return 0;
-
-  let firstSpeech = -1;
-  let lastSpeech = -1;
-  for (let i = 0; i < speaking.length; i++) {
-    if (speaking[i]) {
-      if (firstSpeech === -1) firstSpeech = i;
-      lastSpeech = i;
-    }
-  }
-  if (firstSpeech === -1 || lastSpeech <= firstSpeech) return 0;
-
-  let maxPause = 0;
-  let pauseStart: number | null = null;
-
-  for (let i = firstSpeech; i <= lastSpeech; i++) {
-    if (!speaking[i]) {
-      if (pauseStart === null) {
-        pauseStart = ts[i];
-      }
-    } else {
-      if (pauseStart !== null) {
-        const gap = ts[i] - pauseStart;
-        if (gap >= bridgeMs) {
-          maxPause = Math.max(maxPause, gap);
-        }
-        pauseStart = null;
-      }
-    }
-  }
-
-  if (pauseStart !== null) {
-    const gap = ts[lastSpeech] - pauseStart;
-    if (gap >= bridgeMs) {
-      maxPause = Math.max(maxPause, gap);
-    }
-  }
-
-  return maxPause;
-}
-
-export function heldMs(
-  ts: number[],
-  ids: (string | null)[],
-  scores: number[],
-  id: string,
-  minScore = 0.5,
-  bridgeMs = 250,
-): number {
-  let best = 0;
-  let s: number | null = null;
-  let lastOk = 0;
-
+/**
+ * Longest silence in seconds strictly between the first and last speaking frame (xs: 1 = speaking).
+ * Speech blips shorter than bridgeMs inside the recording are treated as silence.
+ */
+export function longestPause(ts: number[], xs: number[], bridgeMs: number): Agg | null {
+  const runs: { s: number; e: number }[] = [];
   for (let i = 0; i < ts.length; i++) {
-    if (ids[i] === id && scores[i] >= minScore) {
-      if (s === null || ts[i] - lastOk > bridgeMs) {
-        s = ts[i];
-      }
-      lastOk = ts[i];
-      best = Math.max(best, lastOk - s);
-    }
+    if (!xs[i]) continue;
+    if (i > 0 && xs[i - 1] && runs.length) runs[runs.length - 1].e = ts[i];
+    else runs.push({ s: ts[i], e: ts[i] });
+  }
+  const kept = runs.filter((r, i) => i === 0 || i === runs.length - 1 || r.e - r.s >= bridgeMs);
+  let best: Agg | null = null;
+  for (let i = 1; i < kept.length; i++) {
+    const gap = kept[i].s - kept[i - 1].e;
+    if (!best || gap / 1000 > best.raw) best = { raw: gap / 1000, tStart: kept[i - 1].e, tEnd: kept[i].s };
+  }
+  return best;
+}
+
+/** Longest span (ms) of `ok` frames, gaps up to bridgeMs bridged. null when never ok. */
+export function heldSpan(ts: number[], ok: boolean[], bridgeMs: number): Agg | null {
+  let best: Agg | null = null, start = 0, last = -Infinity;
+  for (let i = 0; i < ts.length; i++) {
+    if (!ok[i]) continue;
+    if (ts[i] - last > bridgeMs) start = ts[i];
+    last = ts[i];
+    if (!best || last - start > best.raw) best = { raw: last - start, tStart: start, tEnd: last };
   }
   return best;
 }

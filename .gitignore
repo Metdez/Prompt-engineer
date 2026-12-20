@@ -340,4 +340,6 @@ resources/bin/.parakeet-coreml.*.hash
 # Prompt Engine
 Hand signles/
 .DS_Store
-hand-gesture-recognition-mediapipe/
+
+# MediaPipe runtime + models (scripts/download-mediapipe.js)
+resources/mediapipe/

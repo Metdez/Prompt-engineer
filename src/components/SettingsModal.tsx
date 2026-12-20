@@ -21,6 +21,7 @@ import {
   Key,
   Office,
   HelpCircle,
+  WandSparkles, // PE-SEAM UI3
 } from "./icons";
 import SidebarModal, { type SidebarItem } from "./ui/SidebarModal";
 import SettingsPage from "./SettingsPage";
@@ -43,6 +44,7 @@ const SECTION_ICONS: Record<SettingsSectionType, React.ComponentType<{ className
   general: Sliders,
   toneStyle: SquareSparkle,
   hotkeys: Keyboard,
+  promptEngine: WandSparkles, // PE-SEAM UI3
   plansBilling: CreditCard,
   workspaceGeneral: Settings,
   workspacePeople: Users,

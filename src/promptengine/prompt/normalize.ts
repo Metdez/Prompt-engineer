@@ -1,17 +1,18 @@
-const ZERO_WIDTH_RE = /[\u200B-\u200D\u2060\uFEFF]/g;
-const WHITESPACE_RUN_RE = /[\r\n\t\u2028\u2029 ]+/g;
+// DICT-04: one paragraph, no line break, no trailing newline, on every path.
 
-export function normalize(text: string): string {
-  return text
-    .replace(ZERO_WIDTH_RE, '')
-    .replace(WHITESPACE_RUN_RE, ' ')
+/** Target paste length (research Pitfall 7). A target, not a cut: user words are never truncated. */
+export const PASTE_TARGET_CHARS = 700;
+
+export const normalize = (s: string): string =>
+  s
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/[\s\u0085]+/g, " ")
     .trim();
-}
 
+/** Text and snippet in the same paragraph: one sentence end, one space, no blank line. */
 export function join(text: string, snippet: string): string {
-  const clean = normalize(text);
-  const trimmed = clean.replace(/[,;:\s]+$/, '');
-  const needsPeriod = !/[.!?\])"'`]/.test(trimmed);
-  const base = needsPeriod ? `${trimmed}.` : trimmed;
-  return `${base} ${snippet}`;
+  const t = normalize(text).replace(/[,;:\s]+$/, "");
+  if (!t) return normalize(snippet);
+  const ended = /[.!?]["')\]]?$/.test(t) ? t : `${t}.`;
+  return normalize(`${ended} ${snippet}`);
 }

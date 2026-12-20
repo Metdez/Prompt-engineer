@@ -1,289 +1,127 @@
-import type { FrameFeatures, SignalTimeline, EngineConfig, ModeDecision, Evidence } from '../contracts.ts';
-import type { Rules } from './defaults.ts';
-import { kOf, uMap, DEFAULT_RULES, DEFAULT_PRIORITY, DEFAULT_GESTURE_MAP } from './defaults.ts';
-import { heldMs } from './aggregate.ts';
-import { extractSignal, buildSignalIdMap, type SignalResult } from './signals.ts';
+// One recording's signal timeline -> at most one mode. Pure: no clock, no randomness, never throws.
+// Stage 1: a held, mapped gesture wins outright. Stage 2: neutral signals -> per-mode score.
+// Stage 3: candidates (score >= fireAt*k or one strong signal); among those near the top, priority decides.
+import type { DecideMode, EngineConfig, Evidence, ModeDecision, ModeId, SignalTimeline, SnippetId } from "../contracts.ts";
+import { heldSpan, longestPause, nodAmplitude, quantile, sustainedPeak, type Agg } from "./aggregate.ts";
+import { DEFAULT_RULES, type AggDef, type Frame, type Rules } from "./defaults.ts";
 
-export interface SignalTrace {
-  id: string;
-  raw: number;
-  u: number;
-  skipped?: string;
+const SNIPPETS: readonly string[] = ["prove_it", "test_first", "simplify", "diagnose_first", "careful"] satisfies SnippetId[];
+
+export interface Trace {
+  decision: ModeDecision;
+  scores: Record<string, number>; // by ModeId: every enabled evidence mode, 0..1
+  candidates: ModeId[];
+  signals: Evidence[]; // every signal that had enough data, u at this sensitivity
 }
 
-export interface ModeScore {
-  mode: string;
-  score: number;
-  signals: SignalTrace[];
-  candidate: boolean;
-  strong: boolean;
-}
-
-export interface DecisionTrace {
-  mode: string | null;
-  confidence: number;
-  firedFromGesture: boolean;
-  gestureResult: { mode: string; heldMs: number } | null;
-  modeScores: ModeScore[];
-  contenders: string[];
-  tieBreak: string | null;
-}
-
-export function createDecide(rules: Rules): {
-  decide: (timeline: SignalTimeline, config: EngineConfig) => ModeDecision;
-  explain: (timeline: SignalTimeline, config: EngineConfig) => DecisionTrace;
-} {
-  buildSignalIdMap(rules.signals);
-
-  function explain(
-    timeline: SignalTimeline,
-    config: EngineConfig,
-  ): DecisionTrace {
-    const frames = sanitize(timeline.frames);
-    const k = kOf(config.sensitivity);
-    const gestureMap = (config as unknown as Record<string, unknown>).gestureMap as Record<string, string> | undefined ?? DEFAULT_GESTURE_MAP;
-    const priority = (config as unknown as Record<string, unknown>).priority as string[] | undefined ?? DEFAULT_PRIORITY;
-    const enabledModes = new Set(config.enabledModes);
-
-    const gestureResult = runGestureStage(frames, gestureMap, enabledModes, k);
-    if (gestureResult) {
-      return {
-        mode: gestureResult.mode,
-        confidence: 1.0,
-        firedFromGesture: true,
-        gestureResult,
-        modeScores: [],
-        contenders: [gestureResult.mode],
-        tieBreak: null,
-      };
-    }
-
-    const signalResults = extractAllSignals(rules.signals, frames);
-    const modeScores = scoreAllModes(rules.modes, signalResults, rules.signals, k, enabledModes);
-
-    const fireThreshold = 0.45 * k;
-    const strongAt = 0.9;
-
-    for (const ms of modeScores) {
-      ms.candidate = ms.score >= fireThreshold || ms.strong;
-    }
-
-    const candidates = modeScores.filter((ms) => ms.candidate);
-    let mode: string | null = null;
-    let confidence = 0;
-    let contenders: string[] = [];
-    let tieBreak: string | null = null;
-
-    if (candidates.length > 0) {
-      const top = Math.max(...candidates.map((c) => c.score));
-      contenders = candidates
-        .filter((c) => c.score >= top - rules.margin)
-        .map((c) => c.mode);
-
-      const winner = priority.find((m) => contenders.includes(m));
-      if (winner) {
-        mode = winner;
-        tieBreak = contenders.length > 1 ? winner : null;
-      } else {
-        mode = contenders.sort()[0];
-      }
-
-      const winnerScore = modeScores.find((ms) => ms.mode === mode);
-      confidence = winnerScore?.score ?? 0;
-    }
-
-    return {
-      mode,
-      confidence,
-      firedFromGesture: false,
-      gestureResult: null,
-      modeScores,
-      contenders,
-      tieBreak,
-    };
-  }
-
-  function decide(
-    timeline: SignalTimeline,
-    config: EngineConfig,
-  ): ModeDecision {
-    const trace = explain(timeline, config);
-    const evidence: Evidence[] = [];
-
-    if (trace.mode !== null) {
-      if (trace.firedFromGesture && trace.gestureResult) {
-        evidence.push({
-          mode: trace.mode,
-          score: 1.0,
-          fired: true,
-          topReason: `gesture:${trace.gestureResult.mode} held ${trace.gestureResult.heldMs.toFixed(0)}ms`,
-        });
-      } else {
-        const modeScore = trace.modeScores.find((ms) => ms.mode === trace.mode);
-        if (modeScore) {
-          for (const sig of modeScore.signals.sort((a, b) => b.u - a.u)) {
-            if (sig.u > 0) {
-              evidence.push({
-                mode: trace.mode,
-                score: sig.u,
-                fired: true,
-                topReason: sig.id,
-              });
-            }
-          }
-        }
-      }
-    }
-
-    return {
-      mode: trace.mode,
-      evidence,
-      firedFromGesture: trace.firedFromGesture,
-    };
-  }
-
-  return { decide, explain };
-}
-
-function runGestureStage(
-  frames: FrameFeatures[],
-  gestureMap: Record<string, string>,
-  enabledModes: Set<string>,
-  k: number,
-): { mode: string; heldMs: number } | null {
-  if (frames.length === 0) return null;
-
-  const ts = frames.map((f) => f.t);
-  const ids = frames.map((f) => f.hand.gesture);
-  const scores = frames.map((f) => f.hand.gestureScore);
-
-  const seen = new Set<string>();
-  let best: { mode: string; heldMs: number; endT: number } | null = null;
-  const requiredHold = Math.max(150, 300 * k);
-
-  for (let i = 0; i < ids.length; i++) {
-    const gid = ids[i];
-    if (gid === null || seen.has(gid)) continue;
-    if (!Object.hasOwn(gestureMap, gid)) continue;
-
-    const targetMode = gestureMap[gid];
-    if (typeof targetMode !== 'string' || targetMode === 'none') continue;
-    if (!enabledModes.has(targetMode)) continue;
-
-    seen.add(gid);
-    const held = heldMs(ts, ids, scores, gid);
-    if (held >= requiredHold) {
-      const endT = ts[ts.length - 1];
-      if (
-        best === null ||
-        held > best.heldMs ||
-        (held === best.heldMs && endT > best.endT)
-      ) {
-        best = { mode: targetMode, heldMs: held, endT };
-      }
-    }
-  }
-
-  return best ? { mode: best.mode, heldMs: best.heldMs } : null;
-}
-
-function extractAllSignals(
-  signals: Record<string, { needs: string; agg: object; lo: number; hi: number; floor?: number; speechDiscount?: number }>,
-  frames: FrameFeatures[],
-): Record<string, SignalResult> {
-  const results: Record<string, SignalResult> = {};
-  for (const [id, def] of Object.entries(signals)) {
-    results[id] = extractSignal(def as never, frames);
-  }
-  return results;
-}
-
-function scoreAllModes(
-  modes: Record<string, { evidence: { signal: string; weight: number }[] }>,
-  signalResults: Record<string, SignalResult>,
-  signalDefs: Record<string, { lo: number; hi: number; floor?: number }>,
-  k: number,
-  enabledModes: Set<string>,
-): ModeScore[] {
-  const scores: ModeScore[] = [];
-
-  for (const [modeId, rule] of Object.entries(modes)) {
-    if (!enabledModes.has(modeId)) continue;
-
-    const traces: SignalTrace[] = [];
-    let totalScore = 0;
-    let hasStrong = false;
-
-    for (const ev of rule.evidence) {
-      const sig = signalResults[ev.signal];
-      if (!sig) continue;
-
-      const def = signalDefs[ev.signal];
-      if (!def) continue;
-
-      const u = sig.skipped
-        ? 0
-        : uMap(sig.raw, def.lo, def.hi, k, def.floor);
-
-      traces.push({ id: ev.signal, raw: sig.raw, u, skipped: sig.skipped });
-      totalScore += ev.weight * u;
-      if (u >= 0.9) hasStrong = true;
-    }
-
-    scores.push({
-      mode: modeId,
-      score: Math.min(1, totalScore),
-      signals: traces,
-      candidate: false,
-      strong: hasStrong,
+function sanitize(tl: SignalTimeline, r: Rules): Frame[] {
+  const live = tl?.camera === "live";
+  const frames = Array.isArray(tl?.frames) ? tl.frames.slice(-r.maxFrames) : [];
+  const out: Frame[] = [];
+  let last = -Infinity;
+  for (const f of frames) {
+    if (!f || !Number.isFinite(f.t) || f.t <= last) continue;
+    last = f.t;
+    const cam = live && !f.warmup;
+    const p = f.face?.headPose;
+    const faceOk = cam && !!p && Math.abs(p.yaw) <= r.face.maxYaw && Math.abs(p.pitch) <= r.face.maxPitch
+      && (f.face?.confidence ?? 1) >= r.face.minConfidence;
+    out.push({
+      t: f.t, speaking: f.speaking === true, loudnessZ: f.loudnessZ,
+      face: faceOk ? f.face : null, gesture: cam ? f.gesture ?? null : null,
+      handVel: cam ? f.handVel ?? null : null, motion: cam ? f.motion : null,
     });
-  }
-
-  return scores;
-}
-
-function sanitize(frames: FrameFeatures[]): FrameFeatures[] {
-  if (frames.length === 0) return [];
-
-  const valid = frames.filter((f) => Number.isFinite(f.t));
-  const sorted = valid.filter((f, i) => i === 0 || f.t >= valid[i - 1].t);
-  const capped = sorted.length > 2400 ? sorted.slice(-2400) : sorted;
-
-  return capped.map((f) => ({
-    ...f,
-    rms: clampFinite(f.rms, 0, 1),
-    loudnessDb: Number.isFinite(f.loudnessDb) ? f.loudnessDb : 0,
-    loudnessRelative: clampFinite(f.loudnessRelative, 0, 10),
-    pauseMs: Number.isFinite(f.pauseMs) && f.pauseMs >= 0 ? f.pauseMs : 0,
-    blendshapes: clampBlendshapes(f.blendshapes),
-    head: {
-      pitch: clampFinite(f.head.pitch, -90, 90),
-      yaw: clampFinite(f.head.yaw, -90, 90),
-      roll: clampFinite(f.head.roll, -90, 90),
-    },
-    headMotion: clampFinite(f.headMotion, 0, 100),
-    hand: {
-      detected: f.hand.detected,
-      landmarks: f.hand.landmarks,
-      gesture: f.hand.gesture,
-      gestureScore: clampFinite(f.hand.gestureScore, 0, 1),
-    },
-    handMotion: clampFinite(f.handMotion, 0, 100),
-    frameMotion: clampFinite(f.frameMotion, 0, 100),
-  }));
-}
-
-function clampFinite(x: number, lo: number, hi: number): number {
-  if (!Number.isFinite(x)) return lo;
-  return Math.min(hi, Math.max(lo, x));
-}
-
-function clampBlendshapes(
-  bs: FrameFeatures['blendshapes'],
-): FrameFeatures['blendshapes'] {
-  const out = {} as FrameFeatures['blendshapes'];
-  for (const key of Object.keys(bs) as (keyof typeof bs)[]) {
-    out[key] = clampFinite(bs[key], 0, 1);
   }
   return out;
 }
+
+function aggregate(a: AggDef, ts: number[], xs: number[]): Agg | null {
+  if (a.kind === "quantile") return { raw: quantile(xs, a.p), tStart: ts[0], tEnd: ts[ts.length - 1] };
+  if (a.kind === "sustainedPeak") return sustainedPeak(ts, xs, a.holdMs, a.q);
+  if (a.kind === "nod") return nodAmplitude(ts, xs, a);
+  return longestPause(ts, xs, a.bridgeMs);
+}
+
+export function explain(r: Rules, timeline: SignalTimeline, config: EngineConfig): Trace {
+  const s = Number.isFinite(config?.sensitivity) ? Math.min(1, Math.max(0, config.sensitivity)) : r.defaultSensitivity;
+  const k = 1.5 - s; // thresholds are stated at k = 1; k runs 1.5 (s = 0) to 0.5 (s = 1)
+  const frames = sanitize(timeline, r);
+  const disabled = new Set<string>(config?.disabled ?? []);
+  const none: ModeDecision = { mode: "none", confidence: 0, evidence: [], sensitivity: s };
+
+  // Stage 2: signals. Only the u() bounds see k, so every score is monotone in sensitivity.
+  const signals: Evidence[] = [];
+  const bySignal = new Map<string, Evidence>();
+  for (const [id, def] of Object.entries(r.signals)) {
+    const ts: number[] = [], xs: number[] = [];
+    for (const f of frames) {
+      let v = def.from(f);
+      if (v === null || !Number.isFinite(v)) continue;
+      if (def.speechDiscount !== undefined && f.speaking) v *= def.speechDiscount;
+      ts.push(f.t);
+      xs.push(v);
+    }
+    const a = ts.length >= def.minFrames ? aggregate(def.agg, ts, xs) : null;
+    if (!a) continue;
+    const lo = Math.max(def.lo * k, def.floor), hi = Math.max(def.hi * k, lo + 1e-6);
+    const e = { signal: id, value: a.raw, u: Math.min(1, Math.max(0, (a.raw - lo) / (hi - lo))), tStart: a.tStart, tEnd: a.tEnd };
+    signals.push(e);
+    bySignal.set(id, e);
+  }
+
+  // Stage 3: per-mode score and candidates.
+  const scores: Record<string, number> = {};
+  const evidence: Record<string, Evidence[]> = {};
+  const candidates: ModeId[] = [];
+  for (const [mode, rule] of Object.entries(r.modes)) {
+    if (mode === "none" || disabled.has(mode) || !rule.evidence.length) continue;
+    let sum = 0, strong = false;
+    const used: { e: Evidence; c: number }[] = [];
+    for (const { signal, weight } of rule.evidence) {
+      const e = bySignal.get(signal);
+      if (!e || weight <= 0 || e.u <= 0) continue;
+      sum += weight * e.u;
+      strong ||= e.u >= r.strongAt;
+      used.push({ e, c: weight * e.u });
+    }
+    scores[mode] = Math.min(1, sum);
+    evidence[mode] = used.sort((a, b) => b.c - a.c || (a.e.signal < b.e.signal ? -1 : 1)).map((x) => x.e);
+    if (scores[mode] >= r.fireAt * k || strong) candidates.push(mode);
+  }
+
+  // Stage 1 (checked last, wins first): the longest-held mapped, enabled gesture.
+  const map = config?.gestureMap ?? {};
+  let g: (Agg & { id: string; target: string }) | null = null;
+  for (const id of new Set(frames.map((f) => f.gesture?.id))) {
+    if (typeof id !== "string" || !Object.hasOwn(map, id)) continue;
+    const target = map[id];
+    if (typeof target !== "string" || target === "none" || disabled.has(target)) continue;
+    const h = heldSpan(frames.map((f) => f.t), frames.map((f) => f.gesture?.id === id && f.gesture.score >= r.gesture.minScore), r.gesture.bridgeMs);
+    if (!h || h.raw < Math.max(r.gesture.minHoldMs, r.gesture.holdMs * k)) continue;
+    if (!g || h.raw > g.raw || (h.raw === g.raw && (h.tEnd > g.tEnd || (h.tEnd === g.tEnd && id < g.id)))) g = { ...h, id, target };
+  }
+  if (g) {
+    const ev: Evidence = { signal: `gesture:${g.id.replace(/^gesture:/, "")}`, value: g.raw, u: 1, tStart: g.tStart, tEnd: g.tEnd };
+    const decision: ModeDecision = SNIPPETS.includes(g.target)
+      ? { mode: "none", confidence: 1, evidence: [ev], sensitivity: s, snippet: g.target as SnippetId }
+      : { mode: g.target, confidence: 1, evidence: [ev], sensitivity: s };
+    return { decision, scores, candidates, signals };
+  }
+
+  if (!candidates.length) return { decision: none, scores, candidates, signals };
+  const top = Math.max(...candidates.map((m) => scores[m]));
+  const contenders = candidates.filter((m) => scores[m] >= top - r.margin);
+  const order = [...(config?.priority ?? []), ...[...contenders].sort()];
+  const mode = order.find((m) => contenders.includes(m))!;
+  return { decision: { mode, confidence: scores[mode], evidence: evidence[mode], sensitivity: s }, scores, candidates, signals };
+}
+
+export const createDecide = (rules: Rules): DecideMode => (timeline, config) => {
+  try {
+    return explain(rules, timeline, config).decision;
+  } catch {
+    return { mode: "none", confidence: 0, evidence: [], sensitivity: rules.defaultSensitivity };
+  }
+};
+
+export const decide: DecideMode = createDecide(DEFAULT_RULES);
