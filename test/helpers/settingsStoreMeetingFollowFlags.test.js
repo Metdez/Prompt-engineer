@@ -238,22 +238,19 @@ test("Note Recording modes survive the follow-flag migration", async (t) => {
 
   // Prompt Engine: migrateProviderSettings derives nothing on empty storage, so
   // the copy persists no mode and each scope keeps its store default.
-  await t.test(
-    "a fresh install copies no mode and keeps the store defaults",
-    async () => {
-      const { state } = await load({});
-      assert.equal(storage.getItem("meetingTranscriptionMode"), null);
-      assert.equal(storage.getItem("noteFormattingMode"), null);
-      assert.equal(storage.getItem("meetingUseLocalWhisper"), null);
-      assert.equal(storage.getItem("meetingCloudTranscriptionMode"), null);
-      assert.equal(storage.getItem("noteFormattingCloudMode"), null);
-      assert.equal(storage.getItem("meetingFollowsTranscription"), "false", "latched empty");
-      assert.equal(state.meetingTranscriptionMode, "openwhispr");
-      assert.equal(state.transcriptionMode, "local");
-      assert.equal(countWrites("meetingTranscriptionMode"), 0);
-      assert.equal(countWrites("noteFormattingMode"), 0);
-    }
-  );
+  await t.test("a fresh install copies no mode and keeps the store defaults", async () => {
+    const { state } = await load({});
+    assert.equal(storage.getItem("meetingTranscriptionMode"), null);
+    assert.equal(storage.getItem("noteFormattingMode"), null);
+    assert.equal(storage.getItem("meetingUseLocalWhisper"), null);
+    assert.equal(storage.getItem("meetingCloudTranscriptionMode"), null);
+    assert.equal(storage.getItem("noteFormattingCloudMode"), null);
+    assert.equal(storage.getItem("meetingFollowsTranscription"), "false", "latched empty");
+    assert.equal(state.meetingTranscriptionMode, "openwhispr");
+    assert.equal(state.transcriptionMode, "local");
+    assert.equal(countWrites("meetingTranscriptionMode"), 0);
+    assert.equal(countWrites("noteFormattingMode"), 0);
+  });
 
   await t.test("a profile that latched before the modes existed is re-derived", async () => {
     const { mod, state } = await load(LATCHED_LOCAL);
