@@ -56,11 +56,11 @@ try {
 
 const VALID_CHANNELS = new Set(["development", "staging", "production"]);
 const DEFAULT_OAUTH_PROTOCOL_BY_CHANNEL = {
-  development: "openwhispr-dev",
-  staging: "openwhispr-staging",
-  production: "openwhispr",
+  development: "promptengine-dev",
+  staging: "promptengine-staging",
+  production: "promptengine",
 };
-const BASE_WINDOWS_APP_ID = "com.gizmolabs.openwhispr";
+const BASE_WINDOWS_APP_ID = "io.github.metdez.promptengine";
 const DEFAULT_AUTH_BRIDGE_PORT = 5199;
 
 function isElectronBinaryExec() {
@@ -99,7 +99,7 @@ function configureChannelUserDataPath() {
     return;
   }
 
-  const isolatedPath = path.join(app.getPath("appData"), `OpenWhispr-${APP_CHANNEL}`);
+  const isolatedPath = path.join(app.getPath("appData"), `Prompt Engine-${APP_CHANNEL}`);
   app.setPath("userData", isolatedPath);
 }
 
@@ -276,20 +276,20 @@ const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
   if (!initialLinuxControl) {
     console.warn(
-      "[Startup] Could not acquire the single-instance lock; another OpenWhispr instance may already be running. Exiting."
+      "[Startup] Could not acquire the single-instance lock; another Prompt Engine instance may already be running. Exiting."
     );
   }
   app.exit(0);
 } else if (initialLinuxControl) {
-  process.stderr.write("OpenWhispr is not running.\n");
+  process.stderr.write("Prompt Engine is not running.\n");
   app.exit(1);
 }
 
 const isLiveWindow = (window) => window && !window.isDestroyed();
 
 // Ensure macOS menus use the proper casing for the app name
-if (process.platform === "darwin" && app.getName() !== "OpenWhispr") {
-  app.setName("OpenWhispr");
+if (process.platform === "darwin" && app.getName() !== "Prompt Engine") {
+  app.setName("Prompt Engine");
 }
 
 // Add global error handling for uncaught exceptions
