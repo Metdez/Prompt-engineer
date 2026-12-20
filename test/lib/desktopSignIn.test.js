@@ -50,7 +50,7 @@ for (const [path, prefix] of [
       const callback = new URL(url.searchParams.get("callbackURL"));
       assert.equal(
         `${callback.origin}${callback.pathname}`,
-        "https://openwhispr.com/auth/desktop-callback"
+        "http://127.0.0.1:9/auth/desktop-callback"
       );
       assert.equal(callback.searchParams.get("protocol"), "openwhispr-dev");
       assert.equal(callback.searchParams.get("code_challenge"), CHALLENGE);

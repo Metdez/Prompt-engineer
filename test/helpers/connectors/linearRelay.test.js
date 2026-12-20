@@ -10,7 +10,7 @@ const {
   memoryCredentials,
 } = require("./linearFixtures");
 
-const RELAY = "https://openwhispr.com/auth/linear/callback";
+const RELAY = "http://127.0.0.1:9/auth/linear/callback";
 const silentLogger = { info() {}, warn() {}, error() {} };
 
 // The real loopback flow, with Electron's shell replaced so opening the

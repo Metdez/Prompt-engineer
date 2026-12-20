@@ -202,7 +202,7 @@ test("a Free workspace's owner sees Usage at top and all four plans with per-pla
   assert.deepEqual(state.opened, [
     "https://checkout.stripe.test/session",
     "https://checkout.stripe.test/session",
-    "https://openwhispr.com/contact-sales",
+    "http://127.0.0.1:9/contact-sales",
   ]);
 });
 

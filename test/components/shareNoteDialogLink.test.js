@@ -373,7 +373,7 @@ test("an invite-only note copies the invitation link and never rotates", async (
   linkButton.onClick();
   await settle();
 
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/invite/${PREFIX}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/invite/${PREFIX}`]);
   assert.equal(callsTo("rotateToken").length, 0);
 });
 
@@ -402,7 +402,7 @@ test("a link share with no local token does not rotate until the replacement is 
   await settle();
 
   assert.equal(callsTo("rotateToken").length, 1);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/n/${NEW_TOKEN}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/n/${NEW_TOKEN}`]);
   assert.deepEqual(state.persisted.at(-1), {
     noteId: 7,
     updates: { is_shared: 1, share_token: NEW_TOKEN },
@@ -435,7 +435,7 @@ test("a current stored token is copied as the viewer link", async (t) => {
   linkButton.onClick();
   await settle();
 
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/n/${TOKEN}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/n/${TOKEN}`]);
   assert.equal(callsTo("rotateToken").length, 0);
 });
 
@@ -450,7 +450,7 @@ test("creating a link on a private note copies the token the server just minted"
   await settle();
 
   assert.equal(callsTo("updateShareSettings").length, 1);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/n/${TOKEN}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/n/${TOKEN}`]);
   assert.equal(callsTo("rotateToken").length, 0);
 });
 
@@ -464,7 +464,7 @@ test("an invite-only note with no prefix yet rotates without asking and copies t
   await settle();
 
   assert.equal(callsTo("rotateToken").length, 1);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/invite/${NEW_PREFIX}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/invite/${NEW_PREFIX}`]);
   assert.equal(state.toasts.length, 0);
 });
 
@@ -480,7 +480,7 @@ test("creating a link that returns no token rotates once the share is off privat
   await settle();
 
   assert.equal(callsTo("rotateToken").length, 1);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/n/${NEW_TOKEN}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/n/${NEW_TOKEN}`]);
 });
 
 test("confirming the replacement copies instead when a refresh made the note invite-only", async (t) => {
@@ -497,7 +497,7 @@ test("confirming the replacement copies instead when a refresh made the note inv
   await settle();
 
   assert.equal(callsTo("rotateToken").length, 0);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/invite/${PREFIX}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/invite/${PREFIX}`]);
 });
 
 test("confirming the replacement after the note went private says the copy failed", async (t) => {
@@ -555,7 +555,7 @@ test("copy on open waits for the refreshed share instead of the cached one", asy
   });
 
   assert.equal(callsTo("getShareSettings").length, 1);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/invite/${PREFIX}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/invite/${PREFIX}`]);
   assert.equal(callsTo("rotateToken").length, 0);
   assert.equal(state.cache.get(CLOUD_ID).rawToken, null, "the stale token leaves the cache");
 });
@@ -565,7 +565,7 @@ test("reopening from the link segment waits for a new refresh too", async (t) =>
     copyLinkOnOpen: true,
     entry: { share: shareSettings("link", PREFIX), invitations: [], rawToken: TOKEN },
   });
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/n/${TOKEN}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/n/${TOKEN}`]);
 
   await setOpen(false);
   // Meanwhile the note becomes invite-only on another device.
@@ -573,8 +573,8 @@ test("reopening from the link segment waits for a new refresh too", async (t) =>
   await setOpen(true);
 
   assert.deepEqual(clipboardWrites, [
-    `https://notes.openwhispr.com/n/${TOKEN}`,
-    `https://notes.openwhispr.com/invite/${NEW_PREFIX}`,
+    `http://127.0.0.1:9/n/${TOKEN}`,
+    `http://127.0.0.1:9/invite/${NEW_PREFIX}`,
   ]);
 });
 
@@ -620,7 +620,7 @@ test("a second confirm click while the replacement runs does not rotate again", 
   await act(settle);
 
   assert.equal(callsTo("rotateToken").length, 1);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/n/${NEW_TOKEN}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/n/${NEW_TOKEN}`]);
 });
 
 test("synthetic scope rows offer no permission or remove controls", async (t) => {
@@ -745,7 +745,7 @@ test("a backed-up Private note shares its existing identity without moving or an
   assert.deepEqual(callsTo("getShareSettings")[0].args, [CLOUD_ID]);
   assert.equal(callsTo("ensureNoteSynced").length, 0);
   assert.equal(callsTo("moveNote").length, 0);
-  assert.deepEqual(clipboardWrites, [`https://notes.openwhispr.com/n/${TOKEN}`]);
+  assert.deepEqual(clipboardWrites, [`http://127.0.0.1:9/n/${TOKEN}`]);
   assert.deepEqual(state.persisted, [{ noteId: 7, updates: { is_shared: 1 } }]);
 });
 
