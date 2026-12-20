@@ -5,7 +5,6 @@ const { installBrowserGlobals } = require("../lib/rendererTestHarness");
 
 const aliases = {
   transcription: ["speechToText", "dictation"],
-  uploadTranscription: ["speechToText", "upload"],
   meetings: ["llms", "noteFormatting"],
   intelligence: ["llms", "dictationCleanup"],
   aiModels: ["llms", "dictationCleanup"],
@@ -92,11 +91,11 @@ test("construction is write-free, preferences hydrate on first visit and clicks 
   initial.getState().persistCurrentTab();
   assert.equal(writes, 1);
   const navigation = createSettingsNavigationStore("general");
-  storage.setItem("settings.speechToTextTab", JSON.stringify("upload"));
+  storage.setItem("settings.speechToTextTab", JSON.stringify("noteRecording"));
   navigation.getState().openSettings("speechToText");
   assert.equal(
     navigation.getState().speechTab,
-    "upload",
+    "noteRecording",
     "first visit reads the current preference"
   );
   navigation.getState().selectSpeechTab("dictation");
@@ -107,14 +106,14 @@ test("construction is write-free, preferences hydrate on first visit and clicks 
   };
   navigation.getState().selectLlmTab("dictationAgent");
   assert.equal(navigation.getState().llmTab, "noteFormatting");
-  navigation.getState().selectSpeechTab("upload");
+  navigation.getState().selectSpeechTab("noteRecording");
   assert.equal(
     navigation.getState().speechTab,
     "dictation",
     "failed click cannot change selection"
   );
-  navigation.getState().openSettings("uploadTranscription");
-  assert.equal(navigation.getState().speechTab, "upload", "explicit route still applies in memory");
+  navigation.getState().openSettings("noteRecording");
+  assert.equal(navigation.getState().speechTab, "noteRecording", "explicit route still applies in memory");
   navigation.getState().dismissGpuBanner();
   assert.equal(
     navigation.getState().gpuBannerDismissed,
@@ -188,14 +187,14 @@ test("explicit sub-tab requests, user sub-tab persistence across visits, and rep
   const { storage } = installBrowserGlobals(t);
   const navigation = createSettingsNavigationStore();
 
-  // User picks Upload under Speech-to-Text, visits General, and returns: preference is preserved.
+  // User picks Note recording under Speech-to-Text, visits General, and returns: preference is preserved.
   navigation.getState().openSettings("speechToText");
-  navigation.getState().selectSpeechTab("upload");
-  assert.equal(storage.getItem("settings.speechToTextTab"), JSON.stringify("upload"));
+  navigation.getState().selectSpeechTab("noteRecording");
+  assert.equal(storage.getItem("settings.speechToTextTab"), JSON.stringify("noteRecording"));
   navigation.getState().openSettings("general");
   navigation.getState().openSettings("speechToText");
-  assert.equal(navigation.getState().speechTab, "upload");
-  assert.equal(storage.getItem("settings.speechToTextTab"), JSON.stringify("upload"));
+  assert.equal(navigation.getState().speechTab, "noteRecording");
+  assert.equal(storage.getItem("settings.speechToTextTab"), JSON.stringify("noteRecording"));
 
   // Tone & Style -> LLMs explicit dictationCleanup sub-tab overrides prior Note Formatting tab.
   navigation.getState().openSettings("llms");

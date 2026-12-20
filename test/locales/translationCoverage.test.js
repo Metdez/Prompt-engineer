@@ -62,12 +62,7 @@ const ARABIC_PLURAL_BASES = [
   "workspaces.invite.rateLimitedLeft",
   "workspaces.invite.seatCostMany",
   "workspaces.invite.seatCostManyUnpriced",
-  "notes.spaces.noteCount",
   "notes.spaces.invitedTo",
-  "notes.folders.subfolderCount",
-  "notes.addToFolder.addCount",
-  "notes.overview.meta.folders",
-  "notes.overview.meta.members",
   "dictionary.wordsReady",
   "dictionary.dragonImport.found",
   "dictionary.dragonImport.confirm",
@@ -93,8 +88,6 @@ const ARABIC_PLURAL_BASES = [
   "skills.toasts.uploaded",
   "skills.upload.fileCount",
   "skills.upload.submitCount",
-  "notes.speaker.turnCount",
-  "notes.speaker.scopeAllTurns",
   "dictionary.snippets.variablesCount",
   "agentMode.confirmation.deleteNotesBatchPrompt",
   "agentMode.confirmation.deleteNotesBatchAllSharedPrompt",
@@ -109,8 +102,6 @@ const ARABIC_PLURAL_BASES = [
 ];
 const ARABIC_NUMBER_NEUTRAL_TEMPLATES = {
   "workspaces.invite.seatUsage": "المقاعد المستخدمة: {{used}} من أصل {{seats}}",
-  "notes.upload.partialWarningCount":
-    "عدد الأجزاء الصوتية التي تعذر تفريغها: {{failed}} من أصل {{total}}.",
   "emailVerification.resendIn": "إعادة الإرسال بعد {{seconds}} ث",
   "insights.wpmCoverage": "استنادًا إلى نسبة {{count}}% من الكلمات المقاسة",
   "dictionary.promptLimitNotice":
@@ -522,7 +513,6 @@ const OLD_TEAM_NOUN = {
 };
 const GROUP_FREE_PREFIXES = ["settingsPage.workspace.", "notes.spaces."];
 const GROUP_FREE_KEYS = [
-  "notes.structureIntro.teamSpace.description",
   "workspaces.invite.roleDescription.admin",
 ];
 const GROUP_VERB_PREFIXES = ["settingsPage.workspace.teams.paywall"];

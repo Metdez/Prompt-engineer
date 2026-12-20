@@ -64,13 +64,10 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
   await render("speechToText", "noteRecording");
   assert.equal(observed.mounted, 2, "visiting Note Recording mounts its picker lazily");
   assert.deepEqual(observed.activity, { dictation: false, meeting: true });
-  await render("speechToText", "upload");
-  assert.equal(observed.mounted, 3, "visiting Upload mounts its picker lazily");
-  assert.deepEqual(observed.activity, { dictation: false, meeting: false, upload: true });
   await render("workspace");
   assert.deepEqual(
     observed.activity,
-    { dictation: false, meeting: false, upload: false },
+    { dictation: false, meeting: false },
     "real section exit pauses all retained routine readers"
   );
   await update({ customDictionary: ["OpenWhispr"] });
@@ -79,19 +76,7 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
   assert.equal(observed.pickers.dictation.props.selectedLocalModel, "small");
   await update({ meetingWhisperModel: "medium" });
   assert.equal(observed.pickers.meeting.props.selectedLocalModel, "medium");
-  await update({ uploadWhisperModel: "tiny" });
-  assert.equal(observed.pickers.upload.props.selectedLocalModel, "tiny");
-  await update({ uploadTranscriptionMode: "providers" });
-  assert.deepEqual(
-    {
-      context: observed.pickers.upload.props.transcriptionContext,
-      mode: observed.pickers.upload.props.mode,
-    },
-    { context: "upload", mode: "cloud" },
-    "Upload BYOK uses a cloud picker in the upload context, independently of local Dictation/Meeting"
-  );
-  await update({ uploadTranscriptionMode: "local" });
-  const disposalsAfterUploadModeChange = observed.disposed;
+  const disposalsAfterModelChange = observed.disposed;
   await React.act(async () => observed.pickers.dictation.setProgress(42));
   assert.equal(observed.pickers.dictation.draft, "unsaved");
   assert.equal(observed.pickers.dictation.progress, 42, "hidden child work stays live");
@@ -115,21 +100,21 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
   assert.equal(observed.modes.at(-1).modes.find((mode) => mode.id === "openwhispr").disabled, true);
   await React.act(async () => observed.locale.setState({ t: (key) => "translated:" + key }));
   assert.match(container.textContent, /translated:settingsPage.transcription.vad.title/);
-  await render("speechToText", "upload");
-  assert.equal(observed.tabs.selectedId, "upload");
-  assert.deepEqual(observed.activity, { dictation: false, meeting: false, upload: true });
+  await render("speechToText", "noteRecording");
+  assert.equal(observed.tabs.selectedId, "noteRecording");
+  assert.deepEqual(observed.activity, { dictation: false, meeting: true });
   await render("speechToText", "dictation");
   assert.equal(observed.tabs.selectedId, "dictation");
   assert.equal(observed.pickers.dictation.draft, "unsaved");
   assert.equal(
     observed.disposed,
-    disposalsAfterUploadModeChange,
+    disposalsAfterModelChange,
     "section and subtab changes retain picker lifetimes"
   );
   await React.act(async () => observed.policy.setState({ forcedMode: "openwhispr" }));
   assert.equal(
     observed.disposed,
-    disposalsAfterUploadModeChange + 3,
+    disposalsAfterModelChange + 2,
     "a policy mode change still reaches retained children"
   );
   await React.act(async () => observed.policy.setState({ forcedMode: undefined }));

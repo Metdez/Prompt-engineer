@@ -18,43 +18,6 @@
       "chineseScriptSimplified": "简体",
       "chineseScriptTraditional": "繁体"
     },
-    "noteFiles": {
-      "title": "将笔记保存为文件",
-      "description": "自动将笔记和转录保存为磁盘上的文件，按文件夹分类",
-      "path": "保存位置",
-      "changePath": "更改位置",
-      "rebuild": "重建所有文件",
-      "rebuildDescription": "将所有笔记和转录重新同步到磁盘",
-      "rebuildError": {
-        "title": "重建失败",
-        "description": "无法重建笔记文件。请确保已启用该功能，并且文件夹可写。"
-      }
-    },
-    "granolaImport": {
-      "title": "从 Granola 导入",
-      "description": "从 Granola 的 CSV 导出文件导入会议笔记",
-      "howTo": "在 Granola 中:Settings → Profile → Export historical data → Generate CSV。导出文件将通过邮件发送,通常在几小时内送达。",
-      "chooseFile": "选择 CSV 文件",
-      "preview": {
-        "title": "从 Granola 导入",
-        "summary": "共找到 {{total}} 条笔记:{{newCount}} 条新笔记,{{duplicateCount}} 条已导入",
-        "warnings": "{{warningCount}} 行存在问题(已跳过或导入时缺少日期)",
-        "confirm": "导入 {{newCount}} 条笔记",
-        "nothingNew": "此文件中的笔记均已导入。"
-      },
-      "done": {
-        "title": "导入完成",
-        "summary": "已将 {{imported}} 条笔记导入到“Imported”文件夹,跳过 {{skipped}} 条重复项"
-      },
-      "error": {
-        "title": "导入失败",
-        "EMPTY_FILE": "文件为空。",
-        "HEADERS_UNRECOGNIZED": "这看起来不像 Granola 的 CSV 导出文件。",
-        "NO_DATA_ROWS": "此文件中未找到笔记。",
-        "FILE_TOO_LARGE": "此文件过大,无法导入。",
-        "generic": "读取文件时出错。"
-      }
-    },
     "meeting": {
       "speakerDetection": {
         "title": "识别并标记发言者",
@@ -260,7 +223,6 @@
     "managedConfigUnavailable": "托管企业访问不可用。请重新登录或联系管理员。",
     "managedConfigAmbiguous": "您组织的托管设置不一致。请联系管理员。",
     "managedPolicyConflict": "托管访问已被您工作区的策略阻止。请联系管理员。",
-    "resizePanel": "调整面板大小",
     "managedDevice": "受管理的设备",
     "managedDeviceAndWorkspace": "受管理的设备和工作区",
     "deviceLocalOnly": "此设备仅使用本地处理。云端功能不可用，已登录过的账户也不例外。",
@@ -4028,19 +3990,12 @@
       "generic": "无法完成更改，请重试。"
     },
     "sidebar": {
-      "newNote": "新建笔记",
-      "searchNotes": "搜索笔记",
-      "templatesAndActions": "模板和操作"
+      "searchNotes": "搜索笔记"
     },
     "spaces": {
-      "privateSpaces": "私密",
-      "teamSpaces": "Teamspaces",
       "personal": "私密",
-      "privateTooltip": "只有你能看到这里的文件夹和笔记。",
-      "newSpace": "新建 Teamspace",
       "nameAndIconLabel": "名称和图标",
       "changeEmoji": "更改表情符号",
-      "settings": "设置",
       "couldNotRename": "无法重命名空间",
       "couldNotChangeEmoji": "无法更改表情",
       "deleteSpace": "删除空间",
@@ -4052,41 +4007,8 @@
       "deleteTypeName": "输入 {{space}} 以确认",
       "couldNotDelete": "无法删除空间",
       "deleted": "已删除 {{space}}",
-      "moveTo": "移动到",
-      "moveToSpace": "移动到空间…",
-      "searchSpaces": "搜索空间...",
-      "noSpacesFound": "未找到空间",
-      "spaceRoot": "空间根目录",
-      "moveConfirm": "移动",
-      "copyToPrivate": "复制到私密",
-      "moveToWorkspacePrivate": "移动到 {{workspace}} › 私密",
-      "workspacePrivate": "{{workspace}} › 私密",
-      "confirmCopyTitle": "复制到私密？",
-      "confirmCopy": "笔记仍保留在 {{space}} 中。",
-      "copiedToPrivate": "已复制到“私密”",
-      "couldNotCopyNote": "无法复制笔记",
-      "openCopy": "打开",
-      "noteAlreadyInTeam": "“{{title}}”已在 {{space}} 中。如需保留私密副本，请使用“复制到私密”。",
-      "folderAlreadyInTeam": "“{{name}}”已在 {{space}} 中。如需保留私密副本，请对其中的笔记使用“复制到私密”。",
-      "workspacesLoading": "工作区仍在加载中，请稍后再试。",
-      "cantMoveIntoLegacy": "{{space}} 不属于任何工作区，无法将笔记移入其中。",
-      "confirmMoveInTitle": "移动到 {{space}}？",
-      "confirmMoveIn": "{{space}} 中的所有人都将能查看和编辑此笔记。此后笔记将无法移出 Teamspace。",
-      "confirmMoveInFolder": "{{space}} 中的所有人都将能查看和编辑此文件夹及其笔记。此后文件夹及其笔记将无法移出 Teamspace。",
-      "confirmMoveInFolderSubfolders": "{{space}} 中的所有人都将能查看和编辑此文件夹，包括其中的 {{subfolders}}和 {{notes}}。此后文件夹及其笔记将无法移出 Teamspace。",
-      "confirmMoveInSubfolder": "{{space}} 中的所有人都将能查看和编辑此子文件夹及其笔记。它将成为 {{space}} 中的顶层文件夹，此移动无法撤销。",
-      "cantMoveOut": "笔记无法移出 Teamspace。",
-      "cantMoveTeammate": "只有笔记所有者或工作区管理员才能将其移至其他空间。",
       "moved": "已将“{{title}}”移动到 {{target}}",
-      "couldNotMove": "无法移动文件夹",
-      "couldNotMoveNote": "无法移动笔记",
       "folderNameTaken": "无法移动“{{name}}”：该位置已存在同名文件夹",
-      "undo": "撤销",
-      "emptySpace": "还没有笔记。这里的笔记对 {{space}} 中的所有人可见。",
-      "emptyTeamHint": "与你共享的空间将显示在这里。",
-      "emptyTeamTitle": "暂无共享空间",
-      "noteCount_one": "{{count}} 条笔记",
-      "noteCount_other": "{{count}} 条笔记",
       "accessRevoked": "你已无法访问 {{space}}",
       "accessRevokedActiveNote": "你已无法访问 {{space}} — “{{title}}”在此设备上不再可用",
       "movedToPersonal": "你已无法访问 {{space}}，“{{title}}”已移至“私密”",
@@ -4094,10 +4016,6 @@
       "deleteDeniedNote": "“{{title}}”未被删除——只有笔记所有者或管理员才能删除它",
       "updateDeniedFolder": "你没有权限更改“{{name}}”——未同步的内容已保存到“私密”",
       "deleteDeniedFolder": "“{{name}}”未被删除——只有管理员才能删除空间文件夹",
-      "conflictBanner": "此笔记存在更新的版本。",
-      "conflictRefresh": "刷新",
-      "conflictKeep": "继续编辑",
-      "editedBy": "由 {{name}} 编辑 · {{time}}",
       "members": {
         "stillViaTeams": "{{name}} 仍可通过 {{teams}} 访问",
         "roleUpdated": "角色已更新",
@@ -4118,128 +4036,34 @@
         "loadError": "无法加载团队。"
       }
     },
-    "deviceNotes": {
-      "title": "在此设备上",
-      "info": "这些笔记尚未分配给任何账户。移动笔记即可保留并编辑。",
-      "infoLabel": "关于此设备上的笔记",
-      "moveNote": "移动到我的私密",
-      "moveFolder": "将文件夹移动到我的私密",
-      "moveAll": "全部移动到我的私密",
-      "moveAllTo": "全部移动到文件夹",
-      "moved": "已移动到你的私密",
-      "movedCount_one": "已将 {{count}} 条笔记移动到你的私密",
-      "movedCount_other": "已将 {{count}} 条笔记移动到你的私密",
-      "moveFailed": "无法移动此笔记",
-      "moveFolderFailed": "无法移动这些笔记",
-      "banner": "此笔记尚未分配给任何账户。",
-      "notesHeading": "笔记",
-      "summaryHeading": "AI 摘要",
-      "transcriptHeading": "转录"
-    },
-    "structureIntro": {
-      "title": "笔记存放在哪里",
-      "description": "Prompt Engine 将个人想法与协作内容分开，让合适的人看到合适的笔记。",
-      "personal": {
-        "title": "私密",
-        "description": "只有你能看到这里的文件夹和笔记。"
-      },
-      "workspace": {
-        "title": "工作区",
-        "description": "集中管理工作区的成员、角色和 Teamspace。"
-      },
-      "teamSpace": {
-        "title": "Teamspace",
-        "description": "工作区内的共享区域。添加人员或团队以授予访问权限。"
-      },
-      "contents": "每个空间都可以包含文件夹和笔记，每个文件夹还可以包含子文件夹。",
-      "done": "知道了",
-      "reopen": "了解空间的组织方式"
-    },
     "folders": {
       "defaults": {
         "personal": "个人",
         "meetings": "会议",
         "videos": "视频"
       },
-      "title": "文件夹",
-      "soon": "即将推出",
-      "folderName": "文件夹名称",
-      "topLevel": "顶层",
-      "couldNotCreate": "无法创建文件夹",
-      "couldNotRename": "无法重命名文件夹",
-      "couldNotDelete": "无法删除文件夹",
-      "deleteTitle": "删除文件夹？",
-      "deleteDescription": "这将永久删除「{{name}}」及其 {{count}} 条笔记。此操作无法撤销。",
-      "deleteDescriptionEmpty": "这将永久删除「{{name}}」。此操作无法撤销。",
-      "deleteDescriptionSubfolders": "这将永久删除「{{name}}」，包括其中的 {{subfolders}}和 {{notes}}。此操作无法撤销。",
-      "subfolderCount_one": "{{count}} 个子文件夹",
-      "subfolderCount_other": "{{count}} 个子文件夹",
-      "deleteConfirm": "删除文件夹和笔记",
-      "recordingInFolder": "此文件夹中的“{{title}}”正在录制。请先停止录制，再删除文件夹。"
+      "title": "文件夹"
     },
     "list": {
-      "title": "笔记",
-      "newNote": "新建笔记",
       "untitled": "无标题",
       "untitledNote": "无标题笔记",
-      "shared": "已分享",
       "timeNow": "刚刚",
       "minutesAgo": "{{count}} 分钟前",
       "hoursAgo": "{{count}} 小时前",
       "daysAgo": "{{count}} 天前"
     },
-    "createMenu": {
-      "note": "笔记",
-      "assistantChat": "助手聊天",
-      "chooseType": "选择要创建的内容"
-    },
     "editor": {
-      "untitled": "无标题",
-      "noteTitle": "笔记标题",
       "stop": "停止",
       "transcribe": "转录",
-      "processing": "处理中...",
       "export": "导出",
-      "asMarkdown": "导出为 Markdown",
-      "asPlainText": "导出为纯文本",
-      "asTranscriptText": "导出为纯文本 (.txt)",
-      "asSubtitles": "导出为字幕 (.srt)",
-      "asJson": "导出为 JSON (.json)",
-      "asTranscriptMarkdown": "导出为 Markdown (.md)",
       "raw": "原始内容",
-      "aiSummary": "AI 摘要",
-      "saving": "保存中",
-      "transcriptEmptyTitle": "暂无转录",
-      "transcriptEmptyDescription": "开始录音后，所说的一切都会显示在这里。",
-      "startRecording": "开始录制",
       "retryingConnection": "正在重新连接以开始转录…",
       "connectionStartFailed": "无法开始转录。请检查网络连接，然后重试。",
-      "retryConnection": "重新连接",
-      "generateSummary": "生成 AI 摘要",
-      "generateWithTemplate": "使用{{template}}生成",
-      "startWriting": "开始书写...",
-      "tabToLeave": "按 Esc，再按 Tab 或 Shift+Tab 离开编辑器。",
-      "staleIndicator": "内容在增强后已更改",
       "live": "实时",
-      "transcript": "转录",
-      "notes": "你的笔记",
-      "conversationWillAppear": "对话将显示在这里...",
       "linkedEvent": "关联日程",
-      "noFolder": "无文件夹",
       "participants": "参与者",
-      "table": {
-        "actions": "表格操作",
-        "insertRowAbove": "在上方插入行",
-        "insertRowBelow": "在下方插入行",
-        "insertColumnLeft": "在左侧插入列",
-        "insertColumnRight": "在右侧插入列",
-        "deleteRow": "删除行",
-        "deleteColumn": "删除列",
-        "deleteTable": "删除表格"
-      },
       "format": {
         "toolbar": "格式",
-        "withShortcut": "{{action}}（{{shortcut}}）",
         "bold": "粗体",
         "italic": "斜体",
         "strike": "删除线",
@@ -4364,122 +4188,25 @@
           "title": "目录",
           "empty": "添加标题以生成目录。"
         }
-      },
-      "lostNoteCopy": {
-        "title": "你最近的编辑已保存到新笔记",
-        "description": "“{{title}}”在这些编辑保存前已被删除，因此它们已保存到“私密”中的一条新笔记。",
-        "open": "打开笔记"
-      },
-      "muteMic": "静音麦克风",
-      "unmuteMic": "取消麦克风静音",
-      "micMuted": "麦克风已静音"
+      }
     },
     "participants": {
       "attendee": "位参会者",
       "attendees": "位参会者",
-      "addAttendees": "添加参会者",
-      "addPlaceholder": "添加参会者...",
-      "typeEmail": "输入邮箱以添加...",
       "me": "（我）"
     },
-    "eventLink": {
-      "selectEvent": "选择日历事件",
-      "searchPlaceholder": "搜索事件…",
-      "back": "返回",
-      "removeEvent": "移除日历事件",
-      "allDay": "全天",
-      "noEventsOnDay": "这一天没有事件",
-      "searchOtherDays": "搜索以查找其他日期的事件",
-      "outsideWindow": "只能关联最近 {{days}} 天内的事件",
-      "noResults": "没有匹配的事件",
-      "noCalendar": "请在“集成”中连接日历以关联事件",
-      "loadFailed": "无法加载日历事件",
-      "join": "加入",
-      "calendar": "日历",
-      "openInGoogle": "在 Google Calendar 中打开",
-      "openInOutlook": "在 Outlook 中打开",
-      "linkedEvent": "日历事件",
-      "unavailable": "此设备上的日历中没有这个事件"
-    },
     "upload": {
-      "title": "上传音频",
-      "using": "使用 {{model}}",
-      "dropOrBrowse": "拖放音频或视频文件，或点击浏览",
-      "supportedFormats": "MP3、WAV、M4A、MP4、MOV 及大多数其他音频或视频格式",
-      "unsupportedFiles": "已跳过 {{names}}：不支持的音频或视频格式。",
-      "dropToUpload": "拖放以上传",
-      "transcribe": "转录",
-      "cancel": "取消",
-      "transcribingCloud": "正在通过云端转录...",
-      "transcribingLocal": "正在本地转录...",
-      "transcribingProvider": "正在通过 {{provider}} 转录...",
-      "cancelTranscription": "取消转录",
-      "transcriptionComplete": "转录完成",
       "partialWarning": "部分音频内容无法转录。",
-      "partialWarningCount": "{{total}}个音频片段中有{{failed}}个无法转写。",
-      "diarizationWarning": "无法应用说话人识别。转写已保存，但不包含说话人标签。",
       "chunkLossExceeded": "由于网络问题丢失了过多音频。请检查网络连接后重试。",
-      "openNote": "打开笔记",
-      "uploadAnother": "上传另一个",
-      "retry": "重试",
-      "startOver": "重新开始",
-      "newFolder": "新建文件夹",
-      "folderName": "文件夹名称",
-      "create": "创建",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "自定义",
-      "selectFolder": "选择文件夹",
       "transcriptionFailed": "转录失败",
-      "errorOccurred": "发生错误",
       "noSpeechDetected": "未在此音频中检测到语音。",
-      "noProviderTitle": "尚未设置转录服务商",
-      "noProviderDescription": "添加 API Key 或下载本地模型以开始转录。",
-      "noProviderAction": "打开转录设置",
-      "fileTooLarge": "此文件超过了 500 MB 的大小限制。",
-      "largeFileNote": "大文件将被分割并平行转录。",
-      "chunkProgress": "正在转录第 {{completed}} 部分，共 {{total}} 部分...",
-      "paidPlanRequired": "超过 25 MB 的文件需要付费计划才能使用云端转录。大文件通过 OpenWhispr Cloud 处理，确保可靠、高质量的结果。",
-      "byokTooLarge": "第三方 API 密钥仅支持 {{size}} MB 以内的文件。",
-      "byokTooLargeDetail": "超过 {{size}} MB 的文件由 OpenWhispr Cloud 负责分割、并行处理和重组——无需依赖第三方服务限制，即可获得可靠的结果。",
-      "byokTooLargeNeedsAccount": "创建账户并升级到付费计划，即可使用 OpenWhispr Cloud 转录更大的文件。",
-      "byokTooLargeNeedsUpgrade": "升级到付费计划，即可使用 OpenWhispr Cloud 转录更大的文件。",
-      "switchToCloudForLargeFiles": "切换到 OpenWhispr Cloud 来转录此文件。",
-      "createAccount": "创建账户",
-      "upgrade": "升级",
-      "switchToCloud": "OpenWhispr Cloud",
-      "orDivider": "或",
-      "urlPlaceholder": "粘贴 YouTube 或音频 URL",
-      "urlDownloading": "正在下载音频...",
-      "urlResolving": "正在解析 URL...",
-      "urlInvalid": "无效的 URL。请粘贴 YouTube 链接或直接音频文件 URL。",
       "urlVideoUnavailable": "此视频不可用。可能是私密、已删除或受地区限制。",
       "urlPlaylistNotSupported": "不支持播放列表。请粘贴单个视频的 URL。",
       "urlContentTypeInvalid": "此 URL 不指向音频或视频文件。",
-      "urlDownloadFailed": "下载失败。请检查 URL 后重试。",
-      "urlCancelDownload": "取消下载",
-      "addToQueue": "添加到队列",
-      "queueProgress": "{{completed}}/{{total}} 已完成",
-      "cancelAll": "取消全部",
-      "clearQueue": "清除",
-      "pasteUrls": "粘贴 URL（每行一个）",
-      "speakerDetection": "说话人检测",
-      "speakerDetectionDescription": "识别音频中的不同说话人",
-      "numSpeakersPlaceholder": "自动检测",
-      "numSpeakersLabel": "说话人数",
-      "numSpeakersHint": "将自动检测说话人，不超过此人数。",
-      "downloadingModels": "正在下载模型...",
-      "openaiDiarizeNote": "将替换您的转录模型为 gpt-4o-transcribe-diarize，这是唯一支持说话人检测的 OpenAI 模型。费用可能与您选择的模型不同。",
-      "mistralDiarizeNote": "使用 Voxtral 时说话人检测无需额外费用。",
-      "groqDiarizeNote": "Groq 不支持说话人检测。将改用本地分离。",
       "batchCancelled": "已取消",
       "batchTranscriptionFailed": "转录失败",
       "batchSaveFailed": "保存笔记失败",
       "batchUnknownError": "未知错误",
-      "removeFromQueue": "从队列中移除",
-      "diarizationRunsLocally": "说话人检测在您的设备上本地运行。",
-      "urlSubmit": "添加链接",
-      "urlsSkipped": "部分链接无法添加（{{n}} 个）",
-      "queueFailed": "{{n}} 个失败",
       "urlFileTooLarge": "文件过大，无法下载。最大大小为 500 MB。",
       "urlYoutubeBlocked": "YouTube 暂时阻止了来自您网络的下载。请稍后重试。",
       "customEndpointInvalid": "自定义转写端点未配置或无效。请在设置中更新。",
@@ -4581,48 +4308,14 @@
       },
       "stoppedAccountChanged": "由于您已退出登录或切换了账号，录音已停止。",
       "stoppedPolicyUnresolved": "由于无法检查您的组织设置，录音已停止。",
-      "stoppedWorkspaceChanged": "由于您切换了工作区，录音已停止。",
-      "recordingCopy": {
-        "title": "录制已移到新笔记",
-        "description": "“{{title}}”在录制期间被删除。转录内容已保存到“私密”中的一条新笔记。",
-        "open": "打开笔记"
-      }
+      "stoppedWorkspaceChanged": "由于您切换了工作区，录音已停止。"
     },
     "meetingPill": {
       "returnToNote": "返回到录音",
       "waitingForMicrophone": "等待麦克风",
       "micMuted": "麦克风已静音"
     },
-    "context": {
-      "moveToFolder": "移动到文件夹",
-      "delete": "删除",
-      "rename": "重命名",
-      "searchFolders": "搜索文件夹...",
-      "noResults": "未找到文件夹",
-      "newFolder": "新建文件夹",
-      "newSubfolder": "新建子文件夹",
-      "showInFileManager": "在{{manager}}中显示"
-    },
     "actions": {
-      "allActions": "全部操作",
-      "selectAction": "选择操作",
-      "manage": "管理操作...",
-      "addAction": "新建操作",
-      "editAction": "编辑操作",
-      "namePlaceholder": "操作名称",
-      "descriptionPlaceholder": "简要描述（可选）",
-      "promptPlaceholder": "AI 应如何处理笔记内容？",
-      "builtIn": "内置",
-      "save": "保存",
-      "update": "更新",
-      "cancel": "取消",
-      "noActions": "暂无自定义操作",
-      "promptLabel": "提示词",
-      "emptyEditorTitle": "选择操作",
-      "emptyEditorDescription": "从列表中选择一个操作或创建新操作",
-      "done": "完成",
-      "chunkProgress": "第 {{step}} 部分，共 {{total}} 部分",
-      "emptyReply": "模型返回了空回复。请重试，或选择其他模型。",
       "builtin": {
         "generateNotes": {
           "name": "AI 摘要",
@@ -4683,78 +4376,12 @@
         }
       },
       "errors": {
-        "noModel": "未选择 AI 模型。请在设置中配置。",
-        "actionFailed": "操作失败",
-        "noEndpoint": "未设置自托管服务器 URL。请在设置中配置。",
-        "outputTruncated": "AI 模型在完成之前就用完了输出空间，因此笔记保持不变。",
-        "outputSpentThinking": "AI 模型把全部输出额度都用在了思考上，没有写出笔记，因此笔记保持不变。请在“设置 → 语言模型 → 笔记格式化”中开启“禁用思考输出”，或选择思考较少的模型，然后重试。",
-        "outputSpentThinkingDisabled": "即使已开启“禁用思考输出”，AI 模型仍把全部输出额度用在了思考上，没有写出笔记，因此笔记保持不变。请在“设置 → 语言模型 → 笔记格式化”中选择其他模型。",
-        "outputSpentThinkingOtherModel": "AI 模型把全部输出额度都用在了思考上，没有写出笔记，因此笔记保持不变。请在“设置 → 语言模型 → 笔记格式化”中选择思考较少的模型。",
-        "nothingToSummarize": "这条笔记还没有可以总结的内容，因此 AI 摘要保持不变。",
-        "saveFailed": "无法保存。请检查是否有内容过长，然后重试。"
-      },
-      "tab": "操作",
-      "output": {
-        "chat": "聊天",
-        "summary": "AI 摘要",
-        "chatHint": "此操作会在聊天中回复，不会更改已保存的 AI 摘要。",
-        "summaryHint": "此内置操作会更新已保存的 AI 摘要。你可以撤销更改。"
-      },
-      "applied": "已使用 {{name}} 更新 AI 摘要"
-    },
-    "templates": {
-      "defaultLabel": "默认摘要模板",
-      "defaultHint": "会议结束后的摘要按钮将使用此模板。",
-      "defaultBadge": "默认",
-      "saveBeforeDefault": "保存此模板后即可将其设为默认模板。",
-      "defaultSaveFailed": "无法更新默认模板，请重试。",
-      "tab": "模板",
-      "managerTitle": "模板和操作",
-      "manage": "管理模板...",
-      "select": "选择模板",
-      "regenerate": "重新生成",
-      "addTemplate": "新建模板",
-      "editTemplate": "编辑模板",
-      "namePlaceholder": "模板名称",
-      "contextLabel": "背景",
-      "contextPlaceholder": "这是什么类型的会议？摘要应侧重什么？",
-      "sectionsLabel": "章节",
-      "addSection": "添加章节",
-      "sectionHeadingPlaceholder": "章节标题",
-      "sectionInstructionPlaceholder": "这个章节写什么？",
-      "moveSectionUp": "上移章节",
-      "moveSectionDown": "下移章节",
-      "removeSection": "移除章节",
-      "noSectionsHint": "没有章节时，背景就是摘要的全部指令。",
-      "noTemplates": "暂无模板",
-      "emptyEditorTitle": "选择模板",
-      "emptyEditorDescription": "从列表中选择一个模板或创建新模板",
-      "outputHint": "应用模板会根据你的笔记和转录内容创建或替换 AI 摘要。"
+        "noEndpoint": "未设置自托管服务器 URL。请在设置中配置。"
+      }
     },
     "empty": {
       "title": "这里还没有笔记",
-      "description": "创建你的第一条笔记，开始书写",
-      "selectTitle": "选择笔记",
-      "selectDescription": "从侧边栏选择一条笔记",
-      "createNote": "创建笔记",
       "emptyFolder": "此文件夹中没有笔记"
-    },
-    "addToFolder": {
-      "title": "添加笔记",
-      "searchPlaceholder": "搜索要添加的笔记...",
-      "addExisting": "添加已有笔记",
-      "addCount": "添加 {{count}} 条笔记",
-      "noResults": "没有匹配的笔记",
-      "noNotesAvailable": "没有其他可用笔记",
-      "notAdded_one": "{{count}} 条笔记无法添加",
-      "notAdded_other": "{{count}} 条笔记无法添加"
-    },
-    "realtimeBanner": {
-      "message": "Pro 版可使用实时转录",
-      "upgrade": "升级"
-    },
-    "enhance": {
-      "title": "增强错误"
     },
     "speaker": {
       "you": "你",
@@ -4765,81 +4392,15 @@
       "identifyingSpeakers": "正在识别发言者...",
       "liveAccuracyHint": "正在识别发言者。通话结束后，标签准确性会提升。",
       "speakersIdentified": "已识别发言者",
-      "typeNamePlaceholder": "输入姓名",
-      "knownSpeakers": "已知说话者",
-      "thisIsMe": "这是我",
-      "meetingAttendees": "会议参与者",
       "assignName": "分配姓名",
-      "isThisPerson": "这是{{name}}吗？",
-      "selected": "已选 {{n}} 个",
-      "assignTo": "分配给…",
-      "deselectAll": "取消全选",
       "confirmed": "已确认",
-      "nameAssigned": "姓名已分配",
-      "state": {
-        "provisional": "临时",
-        "confirmed": "已确认",
-        "suggested": "建议",
-        "locked": "锁定"
-      },
-      "createNewPrefix": "创建",
-      "emailPlaceholder": "name@example.com",
-      "nameOrEmailPlaceholder": "输入姓名或邮箱",
-      "addContact": "添加联系人",
-      "save": "保存",
-      "cancel": "取消",
-      "pill": {
-        "identifying": "正在识别发言者",
-        "finalizing": "正在完成发言者识别…",
-        "justYou": "只有你",
-        "assumedHint": "默认 2 人——如有更多请调整",
-        "assumedHintAuto": "默认 2 人——更多发言人会自动识别",
-        "speakersLabel": "发言人数",
-        "sharedMic": "共享麦克风",
-        "sharedMicAria": "在本次录音中区分共享同一麦克风的多位发言者",
-        "sharedMicTooltip": "适用于同一房间内有两人或更多人的情况：停止录音后区分各自的声音",
-        "incAria": "增加预计发言人数",
-        "decAria": "减少预计发言人数"
-      },
-      "consentNotice": "录制他人时请务必征得同意",
-      "rosterTitle": "发言人",
-      "unmappedCount": "{{count}} 位未命名",
-      "turnCount_one": "{{count}} 条发言",
-      "turnCount_other": "{{count}} 条发言",
-      "firstAt": "首次出现于 {{time}}",
-      "confirmSuggestion": "确认 {{name}}",
-      "dismissSuggestion": "忽略建议",
-      "scopeAria": "应用发言人标签范围",
-      "scopeAllTurns_one": "全部 {{count}} 条发言",
-      "scopeAllTurns_other": "全部 {{count}} 条发言",
-      "scopeThisTurn": "仅此条发言",
-      "mergeWith": "合并到…",
-      "splitTurnAction": "拆分此条发言…",
-      "splitShort": "拆分",
-      "splitPointLabel": "在“{{sentence}}”后拆分",
-      "splitSecondSpeaker": "第二位发言人",
-      "splitAssignSecondTo": "将后半段分配给",
-      "splitOtherSpeaker": "其他…",
-      "splitConfirm": "确认拆分",
-      "waitingForSpeakersBeforeSummary": "正在等待发言人识别完成后生成摘要…",
-      "generateNow": "立即生成",
-      "summaryOutOfSyncBanner": "发言人名称已更新",
-      "summaryUpdated": "摘要已使用新的发言人名称更新",
-      "updateSummaryAction": "更新摘要",
-      "regenerateSummaryAction": "重新生成"
+      "nameAssigned": "姓名已分配"
     },
     "overview": {
       "subtitle": {
         "team": "此空间中的所有成员都可以查看这些笔记。",
         "private": "只有你可以查看这些笔记。"
       },
-      "meta": {
-        "folders_one": "{{count}} 个文件夹",
-        "folders_other": "{{count}} 个文件夹",
-        "members_one": "{{count}} 位成员",
-        "members_other": "{{count}} 位成员"
-      },
-      "subfolders": "子文件夹",
       "banner": {
         "title": {
           "team": "你的 Teamspace",
@@ -4848,46 +4409,13 @@
         "body": {
           "team": "把对话变成共享知识。将用户访谈、销售通话和团队会议发布到大家都能找到的地方。",
           "private": "将会议笔记、想法和草稿集中在一处，并随时询问此空间中的任何内容。"
-        },
-        "dismiss": "关闭"
-      },
-      "ask": {
-        "placeholder": "随便问点什么",
-        "chips": {
-          "catchUp": "帮我补上进展",
-          "keyDecisions": "列出关键决定",
-          "openActionItems": "列出待办事项"
         }
-      },
-      "invite": "邀请",
-      "author": {
-        "you": "你"
-      },
-      "emptyShowcase": {
-        "heading": "每条笔记都能做什么",
-        "customize": "自定义",
-        "templatesDescription": "定制 AI 总结笔记的结构——选择内置格式，或定义自己的章节。",
-        "browseTemplates": "浏览模板",
-        "actionsDescription": "在任意笔记上一键运行操作，起草跟进邮件、提取待办事项或精简摘要。",
-        "browseActions": "浏览操作",
-        "newTemplate": "新建",
-        "newAction": "新建"
       }
     },
     "assistantUndo": {
       "applied": "助手已更新“{{title}}”",
       "changed": "助手编辑后，这篇笔记又发生了更改，无法撤销。",
       "failed": "无法撤销编辑，请重试。"
-    },
-    "folderMore": {
-      "more": "还有 {{count}} 篇",
-      "search": "在 {{folder}} 中搜索 {{count}} 篇笔记",
-      "newest": "最新优先",
-      "openFolder": "打开文件夹",
-      "empty": "没有匹配的笔记",
-      "loading": "正在加载笔记…",
-      "retry": "无法加载笔记。重试",
-      "results": "{{count}} / {{total}} 篇笔记"
     }
   },
   "dictionary": {
@@ -5302,8 +4830,6 @@
   "sidebar": {
     "insights": "统计",
     "home": "首页",
-    "notes": "笔记",
-    "upload": "上传",
     "referral": "获取免费一个月",
     "settings": "设置",
     "getHelp": "帮助",
@@ -7036,70 +6562,14 @@
     "deleteNote": "删除笔记",
     "deleteConfirmTitle": "删除笔记？",
     "deleteConfirmDescription": "此笔记将被永久删除，无法恢复。",
-    "deleteConfirm": "删除",
-    "share": {
-      "button": "分享",
-      "dialog": {
-        "title": "分享笔记",
-        "description": "通过电子邮件邀请他人，或分享此笔记的链接。",
-        "searchPlaceholder": "搜索人员、文件夹或邮箱",
-        "noResults": "未找到匹配结果",
-        "emailLabel": "人员、文件夹或邮箱",
-        "shareButton": "分享",
-        "createLink": "创建链接",
-        "copyLink": "复制链接",
-        "copied": "已复制",
-        "replaceLink": {
-          "title": "替换分享链接？",
-          "description": "此设备上没有当前链接，因此复制时需要创建新链接。旧链接将失效，包括邀请邮件中的链接。请重新发送每个邀请，以便受邀者仍能打开此笔记。",
-          "confirm": "替换链接"
-        },
-        "export": "导出",
-        "owner": "所有者",
-        "editor": "可编辑",
-        "viewer": "可查看",
-        "teamAudience": "此 Teamspace 中的所有人",
-        "pending": "待处理",
-        "accepted": "已获得访问权限",
-        "resend": "重新发送邀请",
-        "revoke": "移除",
-        "invitationActions": "邀请操作",
-        "resendSent": "邀请已发送",
-        "resendThrottled": "邀请刚刚发送过，请一分钟后再试。",
-        "syncPrompt": "分享会在你的 Prompt Engine 云端保留此笔记的副本。在你选择分享对象之前，只有你能看到它。",
-        "syncAndShare": "同步笔记",
-        "visibility": {
-          "label": "可见性",
-          "private": "私密",
-          "privateOption": "私密 — 仅自己",
-          "link": "拥有链接的任何人",
-          "domain": "{{domain}} 内拥有链接的所有人",
-          "invited": "仅受邀者"
-        },
-        "error": {
-          "invalidEmail": "请输入有效的电子邮件地址",
-          "alreadyInvited": "{{email}} 已经被邀请",
-          "inviteFailed": "无法发送邀请。请重试。",
-          "visibilityFailed": "无法更新分享设置。请重试。",
-          "copyFailed": "无法复制链接。请重试。",
-          "revokeFailed": "无法移除邀请。请重试。",
-          "resendFailed": "无法重新发送邀请。请重试。",
-          "syncFailed": "无法同步此笔记。请重试。",
-          "loadFailed": "无法加载分享设置",
-          "retry": "重试"
-        }
-      }
-    }
+    "deleteConfirm": "删除"
   },
   "commandSearch": {
-    "allSpaces": "所有空间",
     "title": "搜索",
     "description": "搜索笔记和转录",
     "placeholder": "搜索笔记和转录…",
     "sections": {
-      "notes": "笔记",
-      "transcripts": "转录",
-      "jumpTo": "跳转到"
+      "transcripts": "转录"
     },
     "noResults": "无结果",
     "emptyState": "输入内容开始搜索",
@@ -7182,13 +6652,6 @@
       "createFailed": "无法创建 API 密钥",
       "revokeFailed": "无法撤销 API 密钥"
     }
-  },
-  "embeddedChat": {
-    "askPlaceholder": "询问关于笔记的任何问题",
-    "close": "关闭聊天",
-    "newChat": "新对话",
-    "conversationSelector": "切换对话",
-    "history": "历史记录"
   },
   "transcriptionPreview": {
     "label": "预览",

@@ -9,7 +9,7 @@ import {
 } from "../lib/settingsNav";
 
 export type { SettingsSectionType };
-export const SPEECH_TABS = ["dictation", "noteRecording", "upload"] as const;
+export const SPEECH_TABS = ["dictation", "noteRecording"] as const;
 export type SpeechTab = (typeof SPEECH_TABS)[number];
 export const LLM_TABS = [
   "dictationCleanup",

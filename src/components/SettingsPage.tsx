@@ -82,7 +82,6 @@ import LlmsKeepAlive from "./settings/LlmsSection";
 import SpeechToTextTabs from "./settings/SpeechToTextTabs";
 import { KeepAlive } from "./settings/KeepAlive";
 import { MeetingTranscriptionPanel } from "./settings/MeetingSettings";
-import { UploadTranscriptionPanel } from "./settings/UploadSettings";
 import LanguageSelector from "./ui/LanguageSelector";
 import { UI_LANGUAGE_OPTIONS } from "../locales/uiLanguages";
 import { Skeleton } from "./ui/skeleton";
@@ -641,11 +640,6 @@ export default function SettingsPage({
         <div className="space-y-6">
           <MeetingTranscriptionPanel />
           <WhisperVadSettings context="meeting" />
-        </div>
-      ),
-      upload: (
-        <div className="space-y-6">
-          <UploadTranscriptionPanel />
         </div>
       ),
     }),
@@ -3451,7 +3445,6 @@ EOF`,
             />
           }
           noteRecording={speechPanels.noteRecording}
-          upload={speechPanels.upload}
         />
       </KeepAlive>
       <HotkeysSection

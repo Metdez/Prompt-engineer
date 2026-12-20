@@ -18,43 +18,6 @@
       "chineseScriptSimplified": "簡體",
       "chineseScriptTraditional": "繁體"
     },
-    "noteFiles": {
-      "title": "將筆記儲存為檔案",
-      "description": "自動將筆記和逐字稿儲存為檔案到磁碟，按資料夾分類",
-      "path": "儲存位置",
-      "changePath": "變更位置",
-      "rebuild": "重建所有檔案",
-      "rebuildDescription": "將所有筆記和逐字稿重新同步到磁碟",
-      "rebuildError": {
-        "title": "重建失敗",
-        "description": "無法重建筆記檔案。請確認功能已啟用，且資料夾可寫入。"
-      }
-    },
-    "granolaImport": {
-      "title": "從 Granola 匯入",
-      "description": "從 Granola 的 CSV 匯出檔案匯入會議筆記",
-      "howTo": "在 Granola 中:Settings → Profile → Export historical data → Generate CSV。匯出檔案會透過電子郵件寄送,通常在幾小時內送達。",
-      "chooseFile": "選擇 CSV 檔案",
-      "preview": {
-        "title": "從 Granola 匯入",
-        "summary": "共找到 {{total}} 則筆記:{{newCount}} 則新筆記,{{duplicateCount}} 則已匯入",
-        "warnings": "{{warningCount}} 列有問題(已略過或匯入時缺少日期)",
-        "confirm": "匯入 {{newCount}} 則筆記",
-        "nothingNew": "此檔案中的筆記皆已匯入。"
-      },
-      "done": {
-        "title": "匯入完成",
-        "summary": "已將 {{imported}} 則筆記匯入「Imported」資料夾,略過 {{skipped}} 則重複項"
-      },
-      "error": {
-        "title": "匯入失敗",
-        "EMPTY_FILE": "檔案是空的。",
-        "HEADERS_UNRECOGNIZED": "這看起來不像 Granola 的 CSV 匯出檔案。",
-        "NO_DATA_ROWS": "此檔案中找不到筆記。",
-        "FILE_TOO_LARGE": "此檔案太大,無法匯入。",
-        "generic": "讀取檔案時發生錯誤。"
-      }
-    },
     "meeting": {
       "speakerDetection": {
         "title": "辨識並標記發言者",
@@ -260,7 +223,6 @@
     "managedConfigUnavailable": "託管企業存取無法使用。請重新登入或聯絡管理員。",
     "managedConfigAmbiguous": "您組織的託管設定不一致。請聯絡管理員。",
     "managedPolicyConflict": "託管存取已被您工作區的政策封鎖。請聯絡管理員。",
-    "resizePanel": "調整面板大小",
     "managedDevice": "受管理的裝置",
     "managedDeviceAndWorkspace": "受管理的裝置與工作區",
     "deviceLocalOnly": "此裝置僅使用本機處理。雲端功能無法使用，先前登入過的帳戶亦然。",
@@ -4028,19 +3990,12 @@
       "generic": "無法完成變更，請再試一次。"
     },
     "sidebar": {
-      "newNote": "新增筆記",
-      "searchNotes": "搜尋筆記",
-      "templatesAndActions": "範本與動作"
+      "searchNotes": "搜尋筆記"
     },
     "spaces": {
-      "privateSpaces": "私人",
-      "teamSpaces": "Teamspaces",
       "personal": "私人",
-      "privateTooltip": "只有你能看到這裡的資料夾和筆記。",
-      "newSpace": "新增 Teamspace",
       "nameAndIconLabel": "名稱與圖示",
       "changeEmoji": "變更表情符號",
-      "settings": "設定",
       "couldNotRename": "無法重新命名空間",
       "couldNotChangeEmoji": "無法變更表情符號",
       "deleteSpace": "刪除空間",
@@ -4052,41 +4007,8 @@
       "deleteTypeName": "輸入 {{space}} 以確認",
       "couldNotDelete": "無法刪除空間",
       "deleted": "已刪除 {{space}}",
-      "moveTo": "移動到",
-      "moveToSpace": "移動到空間…",
-      "searchSpaces": "搜尋空間...",
-      "noSpacesFound": "找不到空間",
-      "spaceRoot": "空間根目錄",
-      "moveConfirm": "移動",
-      "copyToPrivate": "複製到私人",
-      "moveToWorkspacePrivate": "移動到 {{workspace}} › 私人",
-      "workspacePrivate": "{{workspace}} › 私人",
-      "confirmCopyTitle": "複製到私人？",
-      "confirmCopy": "筆記仍會保留在 {{space}} 中。",
-      "copiedToPrivate": "已複製到「私人」",
-      "couldNotCopyNote": "無法複製筆記",
-      "openCopy": "開啟",
-      "noteAlreadyInTeam": "「{{title}}」已在 {{space}} 中。如需保留私人副本，請使用「複製到私人」。",
-      "folderAlreadyInTeam": "「{{name}}」已在 {{space}} 中。如需保留私人副本，請對其中的筆記使用「複製到私人」。",
-      "workspacesLoading": "工作區仍在載入中，請稍後再試。",
-      "cantMoveIntoLegacy": "{{space}} 不屬於任何工作區，無法將筆記移入其中。",
-      "confirmMoveInTitle": "移動到 {{space}}？",
-      "confirmMoveIn": "{{space}} 中的所有人都將能檢視和編輯這則筆記。之後筆記將無法移出 Teamspace。",
-      "confirmMoveInFolder": "{{space}} 中的所有人都將能檢視和編輯這個資料夾及其筆記。之後資料夾及其筆記將無法移出 Teamspace。",
-      "confirmMoveInFolderSubfolders": "{{space}} 中的所有人都將能檢視和編輯這個資料夾，包括其中的 {{subfolders}}和 {{notes}}。之後資料夾及其筆記將無法移出 Teamspace。",
-      "confirmMoveInSubfolder": "{{space}} 中的所有人都將能檢視和編輯這個子資料夾及其筆記。它將成為 {{space}} 中的最上層資料夾，此移動無法復原。",
-      "cantMoveOut": "筆記無法移出 Teamspace。",
-      "cantMoveTeammate": "只有筆記擁有者或工作區管理員才能將其移至其他空間。",
       "moved": "已將「{{title}}」移動到 {{target}}",
-      "couldNotMove": "無法移動資料夾",
-      "couldNotMoveNote": "無法移動筆記",
       "folderNameTaken": "無法移動「{{name}}」：該位置已存在同名資料夾",
-      "undo": "復原",
-      "emptySpace": "還沒有筆記。這裡的筆記對 {{space}} 中的所有人可見。",
-      "emptyTeamHint": "與你共享的空間將顯示在這裡。",
-      "emptyTeamTitle": "尚無共享空間",
-      "noteCount_one": "{{count}} 則筆記",
-      "noteCount_other": "{{count}} 則筆記",
       "accessRevoked": "你已無法存取 {{space}}",
       "accessRevokedActiveNote": "你已無法存取 {{space}} — 「{{title}}」在此裝置上不再可用",
       "movedToPersonal": "你已無法存取 {{space}}，「{{title}}」已移至「私人」",
@@ -4094,10 +4016,6 @@
       "deleteDeniedNote": "「{{title}}」未被刪除——只有筆記擁有者或管理員才能刪除它",
       "updateDeniedFolder": "你沒有權限變更「{{name}}」——未同步的內容已儲存到「私人」",
       "deleteDeniedFolder": "「{{name}}」未被刪除——只有管理員才能刪除空間資料夾",
-      "conflictBanner": "此筆記有更新的版本。",
-      "conflictRefresh": "重新整理",
-      "conflictKeep": "繼續編輯",
-      "editedBy": "由 {{name}} 編輯 · {{time}}",
       "members": {
         "stillViaTeams": "{{name}} 仍可透過 {{teams}} 存取",
         "roleUpdated": "角色已更新",
@@ -4118,128 +4036,34 @@
         "loadError": "無法載入團隊。"
       }
     },
-    "deviceNotes": {
-      "title": "在此裝置上",
-      "info": "這些筆記尚未指派給任何帳號。移動筆記即可保留並編輯。",
-      "infoLabel": "關於此裝置上的筆記",
-      "moveNote": "移動到我的私人",
-      "moveFolder": "將資料夾移動到我的私人",
-      "moveAll": "全部移動到我的私人",
-      "moveAllTo": "全部移動到資料夾",
-      "moved": "已移動到你的私人",
-      "movedCount_one": "已將 {{count}} 則筆記移動到你的私人",
-      "movedCount_other": "已將 {{count}} 則筆記移動到你的私人",
-      "moveFailed": "無法移動此筆記",
-      "moveFolderFailed": "無法移動這些筆記",
-      "banner": "此筆記尚未指派給任何帳號。",
-      "notesHeading": "筆記",
-      "summaryHeading": "AI 摘要",
-      "transcriptHeading": "轉錄"
-    },
-    "structureIntro": {
-      "title": "筆記存放在哪裡",
-      "description": "Prompt Engine 將個人想法與協作內容分開，讓合適的人看到合適的筆記。",
-      "personal": {
-        "title": "私人",
-        "description": "只有你能看到這裡的資料夾和筆記。"
-      },
-      "workspace": {
-        "title": "工作區",
-        "description": "集中管理工作區的成員、角色和 Teamspace。"
-      },
-      "teamSpace": {
-        "title": "Teamspace",
-        "description": "工作區內的共享區域。加入人員或團隊以授予存取權。"
-      },
-      "contents": "每個空間都可以包含資料夾和筆記，每個資料夾還可以包含子資料夾。",
-      "done": "知道了",
-      "reopen": "瞭解空間的組織方式"
-    },
     "folders": {
       "defaults": {
         "personal": "個人",
         "meetings": "會議",
         "videos": "影片"
       },
-      "title": "資料夾",
-      "soon": "即將推出",
-      "folderName": "資料夾名稱",
-      "topLevel": "最上層",
-      "couldNotCreate": "無法建立資料夾",
-      "couldNotRename": "無法重新命名資料夾",
-      "couldNotDelete": "無法刪除資料夾",
-      "deleteTitle": "刪除資料夾？",
-      "deleteDescription": "這將永久刪除「{{name}}」及其 {{count}} 則筆記。此操作無法復原。",
-      "deleteDescriptionEmpty": "這將永久刪除「{{name}}」。此操作無法復原。",
-      "deleteDescriptionSubfolders": "這將永久刪除「{{name}}」，包括其中的 {{subfolders}}和 {{notes}}。此操作無法復原。",
-      "subfolderCount_one": "{{count}} 個子資料夾",
-      "subfolderCount_other": "{{count}} 個子資料夾",
-      "deleteConfirm": "刪除資料夾和筆記",
-      "recordingInFolder": "此資料夾中的「{{title}}」正在錄製。請先停止錄製，再刪除資料夾。"
+      "title": "資料夾"
     },
     "list": {
-      "title": "筆記",
-      "newNote": "新增筆記",
       "untitled": "未命名",
       "untitledNote": "未命名筆記",
-      "shared": "已分享",
       "timeNow": "剛剛",
       "minutesAgo": "{{count}} 分鐘前",
       "hoursAgo": "{{count}} 小時前",
       "daysAgo": "{{count}} 天前"
     },
-    "createMenu": {
-      "note": "筆記",
-      "assistantChat": "助理聊天",
-      "chooseType": "選擇要建立的內容"
-    },
     "editor": {
-      "untitled": "未命名",
-      "noteTitle": "筆記標題",
       "stop": "停止",
       "transcribe": "轉錄",
-      "processing": "處理中...",
       "export": "匯出",
-      "asMarkdown": "匯出為 Markdown",
-      "asPlainText": "匯出為純文字",
-      "asTranscriptText": "匯出為純文字 (.txt)",
-      "asSubtitles": "匯出為字幕 (.srt)",
-      "asJson": "匯出為 JSON (.json)",
-      "asTranscriptMarkdown": "匯出為 Markdown (.md)",
       "raw": "原始",
-      "aiSummary": "AI 摘要",
-      "saving": "儲存中",
-      "transcriptEmptyTitle": "尚無轉錄",
-      "transcriptEmptyDescription": "開始錄音後，所說的一切都會顯示在這裡。",
-      "startRecording": "開始錄製",
       "retryingConnection": "正在重新連線以開始轉錄…",
       "connectionStartFailed": "無法開始轉錄。請檢查網路連線後再試一次。",
-      "retryConnection": "重新連線",
-      "generateSummary": "產生 AI 摘要",
-      "generateWithTemplate": "使用{{template}}產生",
-      "startWriting": "開始撰寫...",
-      "tabToLeave": "按 Esc，再按 Tab 或 Shift+Tab 離開編輯器。",
-      "staleIndicator": "內容在增強後已變更",
       "live": "即時",
-      "transcript": "轉錄",
-      "notes": "你的筆記",
-      "conversationWillAppear": "對話將顯示在這裡...",
       "linkedEvent": "關聯行程",
-      "noFolder": "無資料夾",
       "participants": "參與者",
-      "table": {
-        "actions": "表格操作",
-        "insertRowAbove": "在上方插入列",
-        "insertRowBelow": "在下方插入列",
-        "insertColumnLeft": "在左側插入欄",
-        "insertColumnRight": "在右側插入欄",
-        "deleteRow": "刪除列",
-        "deleteColumn": "刪除欄",
-        "deleteTable": "刪除表格"
-      },
       "format": {
         "toolbar": "格式",
-        "withShortcut": "{{action}}（{{shortcut}}）",
         "bold": "粗體",
         "italic": "斜體",
         "strike": "刪除線",
@@ -4364,122 +4188,25 @@
           "title": "目錄",
           "empty": "新增標題以產生目錄。"
         }
-      },
-      "lostNoteCopy": {
-        "title": "你最近的編輯已儲存到新筆記",
-        "description": "「{{title}}」在這些編輯儲存前已被刪除，因此它們已儲存到「私人」中的一則新筆記。",
-        "open": "開啟筆記"
-      },
-      "muteMic": "將麥克風靜音",
-      "unmuteMic": "取消麥克風靜音",
-      "micMuted": "麥克風已靜音"
+      }
     },
     "participants": {
       "attendee": "位與會者",
       "attendees": "位與會者",
-      "addAttendees": "新增與會者",
-      "addPlaceholder": "新增與會者...",
-      "typeEmail": "輸入電子郵件以新增...",
       "me": "（我）"
     },
-    "eventLink": {
-      "selectEvent": "選擇行事曆活動",
-      "searchPlaceholder": "搜尋活動…",
-      "back": "返回",
-      "removeEvent": "移除行事曆活動",
-      "allDay": "整天",
-      "noEventsOnDay": "這一天沒有活動",
-      "searchOtherDays": "搜尋以尋找其他日期的活動",
-      "outsideWindow": "只能連結最近 {{days}} 天內的活動",
-      "noResults": "沒有相符的活動",
-      "noCalendar": "請在「整合」中連結行事曆以連結活動",
-      "loadFailed": "無法載入行事曆活動",
-      "join": "加入",
-      "calendar": "行事曆",
-      "openInGoogle": "在 Google Calendar 中開啟",
-      "openInOutlook": "在 Outlook 中開啟",
-      "linkedEvent": "行事曆活動",
-      "unavailable": "此裝置上的行事曆中沒有這個活動"
-    },
     "upload": {
-      "title": "上傳音訊",
-      "using": "使用 {{model}}",
-      "dropOrBrowse": "拖放音訊或影片檔案，或點擊瀏覽",
-      "supportedFormats": "MP3、WAV、M4A、MP4、MOV 及大多數其他音訊或影片格式",
-      "unsupportedFiles": "已略過 {{names}}：不支援的音訊或影片格式。",
-      "dropToUpload": "拖放以上傳",
-      "transcribe": "轉錄",
-      "cancel": "取消",
-      "transcribingCloud": "透過雲端轉錄中...",
-      "transcribingLocal": "本機轉錄中...",
-      "transcribingProvider": "透過 {{provider}} 轉錄中...",
-      "cancelTranscription": "取消轉錄",
-      "transcriptionComplete": "轉錄完成",
       "partialWarning": "部分音訊內容無法轉錄。",
-      "partialWarningCount": "{{total}}個音訊片段中有{{failed}}個無法轉錄。",
-      "diarizationWarning": "無法套用說話者識別。轉錄已儲存，但不包含說話者標籤。",
       "chunkLossExceeded": "由於網路問題遺失了過多音訊。請檢查網路連線後重試。",
-      "openNote": "開啟筆記",
-      "uploadAnother": "上傳另一個",
-      "retry": "重試",
-      "startOver": "重新開始",
-      "newFolder": "新增資料夾",
-      "folderName": "資料夾名稱",
-      "create": "建立",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "自訂",
-      "selectFolder": "選擇資料夾",
       "transcriptionFailed": "轉錄失敗",
-      "errorOccurred": "發生錯誤",
       "noSpeechDetected": "未在此音訊中偵測到語音。",
-      "noProviderTitle": "尚未設定轉錄服務供應商",
-      "noProviderDescription": "新增 API Key 或下載本機模型以開始轉錄。",
-      "noProviderAction": "開啟轉錄設定",
-      "fileTooLarge": "此檔案超過 500 MB 的大小限制。",
-      "largeFileNote": "大型檔案將被分割並平行轉錄。",
-      "chunkProgress": "正在轉錄第 {{completed}} 部分，共 {{total}} 部分...",
-      "paidPlanRequired": "超過 25 MB 的檔案需要付費方案才能使用雲端轉錄。大型檔案透過 OpenWhispr Cloud 處理，確保可靠、高品質的結果。",
-      "byokTooLarge": "第三方 API 金鑰僅支援 {{size}} MB 以內的檔案。",
-      "byokTooLargeDetail": "超過 {{size}} MB 的檔案由 OpenWhispr Cloud 負責分割、平行處理和重組——無需依賴第三方服務限制，即可獲得可靠的結果。",
-      "byokTooLargeNeedsAccount": "建立帳戶並升級至付費方案，即可使用 OpenWhispr Cloud 轉錄更大的檔案。",
-      "byokTooLargeNeedsUpgrade": "升級至付費方案，即可使用 OpenWhispr Cloud 轉錄更大的檔案。",
-      "switchToCloudForLargeFiles": "切換到 OpenWhispr Cloud 來轉錄此檔案。",
-      "createAccount": "建立帳戶",
-      "upgrade": "升級",
-      "switchToCloud": "OpenWhispr Cloud",
-      "orDivider": "或",
-      "urlPlaceholder": "貼上 YouTube 或音訊 URL",
-      "urlDownloading": "正在下載音訊...",
-      "urlResolving": "正在解析 URL...",
-      "urlInvalid": "無效的 URL。請貼上 YouTube 連結或直接音訊檔案 URL。",
       "urlVideoUnavailable": "此影片無法使用。可能是私人、已移除或受地區限制。",
       "urlPlaylistNotSupported": "不支援播放清單。請貼上單一影片的 URL。",
       "urlContentTypeInvalid": "此 URL 並未指向音訊或影片檔案。",
-      "urlDownloadFailed": "下載失敗。請檢查 URL 後重試。",
-      "urlCancelDownload": "取消下載",
-      "addToQueue": "加入佇列",
-      "queueProgress": "{{completed}}/{{total}} 已完成",
-      "cancelAll": "取消全部",
-      "clearQueue": "清除",
-      "pasteUrls": "貼上 URL（每行一個）",
-      "speakerDetection": "說話者偵測",
-      "speakerDetectionDescription": "辨識音訊中的不同說話者",
-      "numSpeakersPlaceholder": "自動偵測",
-      "numSpeakersLabel": "說話人數",
-      "numSpeakersHint": "將自動偵測說話人，不超過此人數。",
-      "downloadingModels": "正在下載模型...",
-      "openaiDiarizeNote": "將替換您的轉錄模型為 gpt-4o-transcribe-diarize，這是唯一支援說話人偵測的 OpenAI 模型。費用可能與您選擇的模型不同。",
-      "mistralDiarizeNote": "使用 Voxtral 時說話人偵測無需額外費用。",
-      "groqDiarizeNote": "Groq 不支援說話人偵測。將改用本地分離。",
       "batchCancelled": "已取消",
       "batchTranscriptionFailed": "轉錄失敗",
       "batchSaveFailed": "儲存筆記失敗",
       "batchUnknownError": "未知錯誤",
-      "removeFromQueue": "從佇列中移除",
-      "diarizationRunsLocally": "說話人偵測在您的裝置上本機執行。",
-      "urlSubmit": "新增連結",
-      "urlsSkipped": "部分連結無法新增（{{n}} 個）",
-      "queueFailed": "{{n}} 個失敗",
       "urlFileTooLarge": "檔案過大，無法下載。大小上限為 500 MB。",
       "urlYoutubeBlocked": "YouTube 暫時封鎖了來自您網路的下載。請稍後再試。",
       "customEndpointInvalid": "自訂轉錄端點未設定或無效。請在設定中更新。",
@@ -4581,48 +4308,14 @@
       },
       "stoppedAccountChanged": "由於您已登出或切換了帳號，錄音已停止。",
       "stoppedPolicyUnresolved": "由於無法檢查您的組織設定，錄音已停止。",
-      "stoppedWorkspaceChanged": "由於您切換了工作區，錄音已停止。",
-      "recordingCopy": {
-        "title": "錄製已移到新筆記",
-        "description": "「{{title}}」在錄製期間被刪除。逐字稿已儲存到「私人」中的一則新筆記。",
-        "open": "開啟筆記"
-      }
+      "stoppedWorkspaceChanged": "由於您切換了工作區，錄音已停止。"
     },
     "meetingPill": {
       "returnToNote": "返回到錄音",
       "waitingForMicrophone": "等待麥克風",
       "micMuted": "麥克風已靜音"
     },
-    "context": {
-      "moveToFolder": "移動到資料夾",
-      "delete": "刪除",
-      "rename": "重新命名",
-      "searchFolders": "搜尋資料夾...",
-      "noResults": "找不到資料夾",
-      "newFolder": "新增資料夾",
-      "newSubfolder": "新增子資料夾",
-      "showInFileManager": "在{{manager}}中顯示"
-    },
     "actions": {
-      "allActions": "全部動作",
-      "selectAction": "選擇動作",
-      "manage": "管理動作...",
-      "addAction": "新增動作",
-      "editAction": "編輯動作",
-      "namePlaceholder": "動作名稱",
-      "descriptionPlaceholder": "簡要描述（選填）",
-      "promptPlaceholder": "AI 應如何處理筆記內容？",
-      "builtIn": "內建",
-      "save": "儲存",
-      "update": "更新",
-      "cancel": "取消",
-      "noActions": "尚無自訂動作",
-      "promptLabel": "提示詞",
-      "emptyEditorTitle": "選擇動作",
-      "emptyEditorDescription": "從列表中選擇一個動作或建立新動作",
-      "done": "完成",
-      "chunkProgress": "第 {{step}} 部分，共 {{total}} 部分",
-      "emptyReply": "模型傳回了空白回覆。請再試一次，或選擇其他模型。",
       "builtin": {
         "generateNotes": {
           "name": "AI 摘要",
@@ -4683,78 +4376,12 @@
         }
       },
       "errors": {
-        "noModel": "未選擇 AI 模型。請在設定中進行配置。",
-        "actionFailed": "操作失敗",
-        "noEndpoint": "未設定自架伺服器 URL。請在設定中進行配置。",
-        "outputTruncated": "AI 模型在完成之前就用完了輸出空間，因此筆記維持不變。",
-        "outputSpentThinking": "AI 模型把全部輸出額度都用在了思考上，沒有寫出筆記，因此筆記維持不變。請在「設定 → 語言模型 → 筆記格式化」中開啟「停用思考輸出」，或選擇思考較少的模型，然後重試。",
-        "outputSpentThinkingDisabled": "即使已開啟「停用思考輸出」，AI 模型仍把全部輸出額度用在了思考上，沒有寫出筆記，因此筆記維持不變。請在「設定 → 語言模型 → 筆記格式化」中選擇其他模型。",
-        "outputSpentThinkingOtherModel": "AI 模型把全部輸出額度都用在了思考上，沒有寫出筆記，因此筆記維持不變。請在「設定 → 語言模型 → 筆記格式化」中選擇思考較少的模型。",
-        "nothingToSummarize": "這則筆記還沒有可以摘要的內容，因此 AI 摘要維持不變。",
-        "saveFailed": "無法儲存。請檢查是否有內容過長，然後再試一次。"
-      },
-      "tab": "動作",
-      "output": {
-        "chat": "聊天",
-        "summary": "AI 摘要",
-        "chatHint": "此動作會在聊天中回覆，不會變更已儲存的 AI 摘要。",
-        "summaryHint": "此內建動作會更新已儲存的 AI 摘要。你可以復原變更。"
-      },
-      "applied": "已使用 {{name}} 更新 AI 摘要"
-    },
-    "templates": {
-      "defaultLabel": "預設摘要範本",
-      "defaultHint": "會議結束後的摘要按鈕將使用此範本。",
-      "defaultBadge": "預設",
-      "saveBeforeDefault": "儲存此範本後即可將其設為預設範本。",
-      "defaultSaveFailed": "無法更新預設範本，請重試。",
-      "tab": "範本",
-      "managerTitle": "範本與動作",
-      "manage": "管理範本...",
-      "select": "選擇範本",
-      "regenerate": "重新產生",
-      "addTemplate": "新增範本",
-      "editTemplate": "編輯範本",
-      "namePlaceholder": "範本名稱",
-      "contextLabel": "背景",
-      "contextPlaceholder": "這是什麼類型的會議？摘要應著重在什麼？",
-      "sectionsLabel": "段落",
-      "addSection": "新增段落",
-      "sectionHeadingPlaceholder": "段落標題",
-      "sectionInstructionPlaceholder": "這個段落要寫什麼？",
-      "moveSectionUp": "上移段落",
-      "moveSectionDown": "下移段落",
-      "removeSection": "移除段落",
-      "noSectionsHint": "沒有段落時，背景就是摘要的完整指示。",
-      "noTemplates": "尚無範本",
-      "emptyEditorTitle": "選擇範本",
-      "emptyEditorDescription": "從列表中選擇一個範本或建立新範本",
-      "outputHint": "套用範本會根據你的筆記和轉錄內容建立或取代 AI 摘要。"
+        "noEndpoint": "未設定自架伺服器 URL。請在設定中進行配置。"
+      }
     },
     "empty": {
       "title": "這裡還沒有筆記",
-      "description": "建立你的第一則筆記，開始書寫",
-      "selectTitle": "選擇筆記",
-      "selectDescription": "從側邊欄選擇一則筆記",
-      "createNote": "建立筆記",
       "emptyFolder": "此資料夾中沒有筆記"
-    },
-    "addToFolder": {
-      "title": "新增筆記",
-      "searchPlaceholder": "搜尋要新增的筆記...",
-      "addExisting": "新增現有筆記",
-      "addCount": "新增 {{count}} 則筆記",
-      "noResults": "沒有符合的筆記",
-      "noNotesAvailable": "沒有其他可用的筆記",
-      "notAdded_one": "{{count}} 則筆記無法加入",
-      "notAdded_other": "{{count}} 則筆記無法加入"
-    },
-    "realtimeBanner": {
-      "message": "Pro 方案可使用即時轉錄",
-      "upgrade": "升級"
-    },
-    "enhance": {
-      "title": "增強錯誤"
     },
     "speaker": {
       "you": "你",
@@ -4765,81 +4392,15 @@
       "identifyingSpeakers": "正在辨識發言者...",
       "liveAccuracyHint": "仍在辨識發言者。通話結束後，標籤準確度會提升。",
       "speakersIdentified": "已辨識發言者",
-      "typeNamePlaceholder": "輸入姓名",
-      "knownSpeakers": "已知發言者",
-      "thisIsMe": "這是我",
-      "meetingAttendees": "會議參與者",
       "assignName": "指派姓名",
-      "isThisPerson": "這是{{name}}嗎？",
-      "selected": "已選 {{n}} 個",
-      "assignTo": "指派給…",
-      "deselectAll": "取消全選",
       "confirmed": "已確認",
-      "nameAssigned": "姓名已指派",
-      "state": {
-        "provisional": "暫定",
-        "confirmed": "已確認",
-        "suggested": "建議",
-        "locked": "鎖定"
-      },
-      "createNewPrefix": "建立",
-      "emailPlaceholder": "name@example.com",
-      "nameOrEmailPlaceholder": "輸入姓名或電子郵件",
-      "addContact": "新增聯絡人",
-      "save": "儲存",
-      "cancel": "取消",
-      "pill": {
-        "identifying": "正在辨識發言者",
-        "finalizing": "正在完成發言者辨識…",
-        "justYou": "只有你",
-        "assumedHint": "預設 2 人——如有更多請調整",
-        "assumedHintAuto": "預設 2 人——更多發言者會自動辨識",
-        "speakersLabel": "發言人數",
-        "sharedMic": "共用麥克風",
-        "sharedMicAria": "在此錄音中區分共用同一麥克風的多位發言者",
-        "sharedMicTooltip": "適用於同一房間內有兩人或更多人的情況：停止錄音後區分各自的聲音",
-        "incAria": "增加預期發言人數",
-        "decAria": "減少預期發言人數"
-      },
-      "consentNotice": "錄製他人時請務必徵得同意",
-      "rosterTitle": "發言者",
-      "unmappedCount": "{{count}} 位未命名",
-      "turnCount_one": "{{count}} 則發言",
-      "turnCount_other": "{{count}} 則發言",
-      "firstAt": "首次出現於 {{time}}",
-      "confirmSuggestion": "確認 {{name}}",
-      "dismissSuggestion": "略過建議",
-      "scopeAria": "套用發言者標籤範圍",
-      "scopeAllTurns_one": "全部 {{count}} 則發言",
-      "scopeAllTurns_other": "全部 {{count}} 則發言",
-      "scopeThisTurn": "僅此則發言",
-      "mergeWith": "合併至…",
-      "splitTurnAction": "拆分此則發言…",
-      "splitShort": "拆分",
-      "splitPointLabel": "在「{{sentence}}」後拆分",
-      "splitSecondSpeaker": "第二位發言者",
-      "splitAssignSecondTo": "將後半段指派給",
-      "splitOtherSpeaker": "其他…",
-      "splitConfirm": "確認拆分",
-      "waitingForSpeakersBeforeSummary": "正在等待發言者辨識完成後產生摘要…",
-      "generateNow": "立即產生",
-      "summaryOutOfSyncBanner": "發言者名稱已更新",
-      "summaryUpdated": "摘要已使用新的發言者名稱更新",
-      "updateSummaryAction": "更新摘要",
-      "regenerateSummaryAction": "重新產生"
+      "nameAssigned": "姓名已指派"
     },
     "overview": {
       "subtitle": {
         "team": "此空間中的所有成員都可以檢視這些筆記。",
         "private": "只有你可以檢視這些筆記。"
       },
-      "meta": {
-        "folders_one": "{{count}} 個資料夾",
-        "folders_other": "{{count}} 個資料夾",
-        "members_one": "{{count}} 位成員",
-        "members_other": "{{count}} 位成員"
-      },
-      "subfolders": "子資料夾",
       "banner": {
         "title": {
           "team": "你的 Teamspace",
@@ -4848,46 +4409,13 @@
         "body": {
           "team": "把對話變成共享知識。將使用者訪談、銷售通話和團隊會議發佈到大家都能找到的地方。",
           "private": "將會議筆記、想法和草稿集中在一處，並隨時詢問此空間中的任何內容。"
-        },
-        "dismiss": "關閉"
-      },
-      "ask": {
-        "placeholder": "隨便問點什麼",
-        "chips": {
-          "catchUp": "幫我補上進度",
-          "keyDecisions": "列出關鍵決策",
-          "openActionItems": "列出待辦事項"
         }
-      },
-      "invite": "邀請",
-      "author": {
-        "you": "你"
-      },
-      "emptyShowcase": {
-        "heading": "每則筆記都能做什麼",
-        "customize": "自訂",
-        "templatesDescription": "自訂 AI 摘要筆記的方式——選擇內建格式，或定義自己的章節。",
-        "browseTemplates": "瀏覽範本",
-        "actionsDescription": "在任何筆記上一鍵執行動作，草擬後續郵件、整理待辦事項或精簡摘要。",
-        "browseActions": "瀏覽動作",
-        "newTemplate": "新增",
-        "newAction": "新增"
       }
     },
     "assistantUndo": {
       "applied": "助理已更新「{{title}}」",
       "changed": "助理編輯後，這篇筆記又有變更，無法復原。",
       "failed": "無法復原編輯，請再試一次。"
-    },
-    "folderMore": {
-      "more": "還有 {{count}} 篇",
-      "search": "在 {{folder}} 中搜尋 {{count}} 篇筆記",
-      "newest": "最新優先",
-      "openFolder": "開啟資料夾",
-      "empty": "沒有符合的筆記",
-      "loading": "正在載入筆記…",
-      "retry": "無法載入筆記。重試",
-      "results": "{{count}} / {{total}} 篇筆記"
     }
   },
   "dictionary": {
@@ -5302,8 +4830,6 @@
   "sidebar": {
     "insights": "統計",
     "home": "首頁",
-    "notes": "筆記",
-    "upload": "上傳",
     "referral": "獲得一個月免費",
     "settings": "設定",
     "getHelp": "說明",
@@ -7036,70 +6562,14 @@
     "deleteNote": "刪除筆記",
     "deleteConfirmTitle": "刪除筆記？",
     "deleteConfirmDescription": "此筆記將被永久刪除，無法復原。",
-    "deleteConfirm": "刪除",
-    "share": {
-      "button": "分享",
-      "dialog": {
-        "title": "分享筆記",
-        "description": "透過電子郵件邀請成員，或分享此筆記的連結。",
-        "searchPlaceholder": "搜尋人員、資料夾或電子郵件",
-        "noResults": "找不到符合的結果",
-        "emailLabel": "人員、資料夾或電子郵件",
-        "shareButton": "分享",
-        "createLink": "建立連結",
-        "copyLink": "複製連結",
-        "copied": "已複製",
-        "replaceLink": {
-          "title": "要取代分享連結嗎？",
-          "description": "此裝置上沒有目前的連結，因此複製時需要建立新連結。舊連結將會失效，包括邀請電子郵件中的連結。請重新傳送每個邀請，讓受邀者仍能開啟這則筆記。",
-          "confirm": "取代連結"
-        },
-        "export": "匯出",
-        "owner": "擁有者",
-        "editor": "可編輯",
-        "viewer": "可檢視",
-        "teamAudience": "此 Teamspace 中的所有人",
-        "pending": "待處理",
-        "accepted": "已取得存取權",
-        "resend": "重新傳送邀請",
-        "revoke": "移除",
-        "invitationActions": "邀請操作",
-        "resendSent": "邀請已傳送",
-        "resendThrottled": "邀請剛剛已傳送，請一分鐘後再試。",
-        "syncPrompt": "分享後，這則筆記會在你的 Prompt Engine 雲端保留一份副本。在你選擇分享對象之前，只有你能看到它。",
-        "syncAndShare": "同步筆記",
-        "visibility": {
-          "label": "可見性",
-          "private": "私人",
-          "privateOption": "私人 — 只有你",
-          "link": "任何擁有連結的人",
-          "domain": "{{domain}} 中擁有連結的所有人",
-          "invited": "僅限受邀者"
-        },
-        "error": {
-          "invalidEmail": "請輸入有效的電子郵件地址",
-          "alreadyInvited": "{{email}} 已被邀請",
-          "inviteFailed": "無法傳送邀請。請再試一次。",
-          "visibilityFailed": "無法更新分享設定。請再試一次。",
-          "copyFailed": "無法複製連結。請再試一次。",
-          "revokeFailed": "無法移除邀請。請再試一次。",
-          "resendFailed": "無法重新傳送邀請。請再試一次。",
-          "syncFailed": "無法同步此筆記。請再試一次。",
-          "loadFailed": "無法載入分享設定",
-          "retry": "重試"
-        }
-      }
-    }
+    "deleteConfirm": "刪除"
   },
   "commandSearch": {
-    "allSpaces": "所有空間",
     "title": "搜尋",
     "description": "搜尋筆記與轉錄",
     "placeholder": "搜尋筆記與轉錄…",
     "sections": {
-      "notes": "筆記",
-      "transcripts": "轉錄",
-      "jumpTo": "跳至"
+      "transcripts": "轉錄"
     },
     "noResults": "無結果",
     "emptyState": "輸入內容開始搜尋",
@@ -7182,13 +6652,6 @@
       "createFailed": "無法建立 API 金鑰",
       "revokeFailed": "無法撤銷 API 金鑰"
     }
-  },
-  "embeddedChat": {
-    "askPlaceholder": "詢問關於筆記的任何問題",
-    "close": "關閉聊天",
-    "newChat": "新對話",
-    "conversationSelector": "切換對話",
-    "history": "歷史記錄"
   },
   "transcriptionPreview": {
     "label": "預覽",
