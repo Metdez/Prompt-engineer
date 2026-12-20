@@ -38,7 +38,7 @@ All new code lives in `src/promptengine/` and meets the fork through a few contr
 
 ## How we work
 
-- **GSD workflow** for everything: discuss → plan → execute → verify, phase by phase.
+- **Tickets, not phases.** Work is cut into small tickets built by parallel agents, test-first, each landing as its own pull request (Matt Pocock's `to-tickets`, `tdd`, `implement` and `pr` skills). The builder brief is [.planning/AGENT-BRIEF.md](.planning/AGENT-BRIEF.md). GSD is no longer used; `.planning/` keeps the research and decisions.
 - **Research before building.** Use Firecrawl to find the most-starred repos that already solve the problem and learn from them before writing code.
 - **Design work starts with the Mobbin MCP**, then the reference apps' own material. Decide colour, type and spacing as a senior UI designer would.
 - **Ponytail on all code:** the smallest change that fully works; keep the codebase organised.
@@ -49,7 +49,9 @@ All new code lives in `src/promptengine/` and meets the fork through a few contr
 
 ## Gotchas
 
-- The project folder name ends with a space (`Prompt engineer `). Always quote paths. The GSD commit tool fails here — use plain `git`.
+- The project needs Node 24 (`~/.local/node24/bin` on the owner's Mac).
+- No agent opens the camera, microphone or a visible window on the owner's machine without the owner agreeing to that specific test.
+- The project folder name ends with a space (`Prompt engineer `). Always quote paths. Use plain `git`.
 - The repo is public. `Hand signles/` (photos with the owner's face) is git-ignored; never commit it or any camera frame.
 - Don't use OpenWhispr's tuned `openwhispr-text-edit-*` models: they ignore mode instructions and are AGPL.
 - OpenWhispr defaults to its cloud; our fork must default to local.
