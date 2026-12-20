@@ -55,6 +55,7 @@ import {
 } from "../utils/transcriptionPreview";
 import { canStartDictation } from "../utils/dictationReadiness";
 import { promptEngine } from "../promptengine/host";
+import { setResult as setPEResult } from "../promptengine/ui/overlay"; // PE-SEAM UI2
 import { recordCleanupFailure } from "../stores/cleanupFailureStore";
 import { describeTransformError } from "../utils/describeTransformError";
 import { subscribeAccountBoundary, subscribeAuthBoundary } from "../lib/authRequestContext";
@@ -1140,14 +1141,21 @@ export const useAudioRecording = (toast, options = {}) => {
               uiLanguage
             );
           }
-          // PE-SEAM S4
-          if (!result.selectionEdit?.sessionId && !result.assistantConversation)
-            result.text = (
-              await promptEngine.finalize({
-                rawTranscript: result.rawText ?? result.text,
-                llmText: result.text,
-              })
-            ).text;
+          // PE-SEAM S4: llmText only when cleanup produced it; rawText keeps "Copy original".
+          let peSaved = null;
+          if (!result.selectionEdit?.sessionId && !result.assistantConversation) {
+            const pe = await promptEngine.finalize(
+              result.cleanupApplied
+                ? { rawTranscript: result.rawText ?? result.text, llmText: result.text }
+                : { rawTranscript: result.text, llmText: null }
+            );
+            result.rawText ??= result.text;
+            result.text = pe.text;
+            // null while disabled; a library snippet picked by gesture is saved as the mode
+            if (promptEngine.lastResult())
+              peSaved = { mode: pe.decision.snippet ?? pe.decision.mode, via: pe.via };
+            setPEResult(promptEngine.lastResult()); // PE-SEAM UI2: the mode toast
+          }
 
           setTranscript(result.text);
           if (result.assistantConversation && outlivedAccount) {
@@ -1259,6 +1267,7 @@ export const useAudioRecording = (toast, options = {}) => {
 
           const persistencePromise = audioManagerRef.current
             .saveTranscription(result.text, result.rawText ?? result.text, {
+              ...peSaved, // PE-SEAM S5
               clientTranscriptionId: result.clientTranscriptionId,
               ...(result.historyRoute ? { historyRoute: result.historyRoute } : {}),
               // Spread rather than set: a result with no analytics timestamp

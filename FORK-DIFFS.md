@@ -18,14 +18,26 @@ Upstream code reaches Prompt Engine only through `src/promptengine/host.ts` (the
 | S1 | `src/hooks/useAudioRecording.js` | effect cleanup, `if (wasRecordingRef.current)` block | `promptEngine.end()` when the hook unmounts mid-recording (no state report there). | 1 |
 | S2 | `src/helpers/audioManager.js` | `processWithReasoningModel`, the `ReasoningService.processText` config | For `inferenceScope === "dictationCleanup"` only: `modeInstruction: await promptEngine.modeBlock()` (null when disabled). | 1 |
 | S3 | `src/services/BaseReasoningService.ts` → `src/config/prompts.ts` | `getSystemPrompt` passes `config.modeInstruction` to `getCleanupSystemPrompt`, which appends it last after a blank line (field `ReasoningConfig.modeInstruction`). No instruction = byte-identical upstream prompt. `wrapCleanupTranscript(text, withMode)` in `src/config/prompts/index.ts`, `ReasoningService.processText` and `local.ts` switches the transcript footer only when an instruction is present. Every provider builds its prompt via `config.systemPrompt \|\| ctx.getSystemPrompt(...)`. | 6 (landed by the prompt-layer PR #3) |
-| S4 | `src/hooks/useAudioRecording.js` | `onTranscriptionComplete`, after snippet expansion, before `setTranscript` / save / `safePaste` | `result.text = (await promptEngine.finalize({rawTranscript: result.rawText ?? result.text, llmText: result.text})).text`; skipped for selection edits and assistant conversations. | 1 |
+| S3 | `src/services/ai/inferenceProviders/local.ts` | `processText`, `hasCustomCleanupPrompt` passed to `getCleanupPromptProfile` | `\|\| !!config.modeInstruction`: with a mode instruction a tuned cleanup model gets the general prompt (which carries it) instead of its own profile. | 9 |
+| S4 | `src/hooks/useAudioRecording.js` | `onTranscriptionComplete`, after snippet expansion, before `setTranscript` / save / `safePaste` | `promptEngine.finalize(...)`: `llmText: result.text` only when `result.cleanupApplied`, else `{rawTranscript: result.text, llmText: null}`; keeps `result.rawText` for "Copy original"; skipped for selection edits and assistant conversations. | 1 / 9 |
+| S4 | `src/helpers/audioManager.js` | `processWithReasoningModel` success return; `_takePendingResultExtras`; `_requestStreamingCancellation` | `pendingCleanupApplied` set when a `dictationCleanup` call returns text, carried once as `result.cleanupApplied`, cleared on cancel. | 9 |
+| S5 | `src/hooks/useAudioRecording.js`, `src/helpers/audioManager.js` | history save options; `saveTranscription` | `{mode, via}` from the finalize result (mode = library snippet id when a gesture picked one); omitted while Prompt Engine is off. | 9 |
+| S6 | `src/helpers/database.js`, `src/types/electron.ts` | `ALTER TABLE` block; `saveTranscription` | Nullable `mode` and `via` columns (additive try/catch pattern); `via` accepts only `llm`/`snippet`/`passthrough`. `raw_text` already keeps the original. | 9 |
+| S7 | `main.js` | after `require("./src/helpers/environment")`; `installManagedNetworkGuard` call in `startApp` | `registerAssetScheme` before ready; the guard's `isAllowed` also refuses MediaPipe telemetry (upstream's guard owns the session's one `onBeforeRequest` listener); `restrictMediaPermission(defaultSession, dev URL)`; `pe-asset://mediapipe/*` served from `resources/mediapipe` (dev) or `<resources>/mediapipe` (packaged) with `application/wasm`; IPC `pe-request-camera-access`. Helpers in `src/promptengine/main/privacy.js`. | 9 |
+| S8 | `electron-builder.json`, `resources/mac/entitlements.mac.plist`, `package.json` | `extraResources`, `mac.extendInfo`; plist (both `entitlements` keys point at it); `pre*` scripts | `resources/mediapipe/` → `mediapipe/`; `NSCameraUsageDescription`; `com.apple.security.device.camera`; `npm run download:mediapipe` in `prestart`, `predev:main`, `prebuild`, `prebuild:mac`, `prebuild:win`, `prepack`, `predist`. | 9 |
+| S11 | `preload.js` | `electronAPI` | `peRequestCameraAccess()` for the settings camera switch (macOS prompt; true elsewhere). | 9 |
+| UI2 | `src/App.jsx`; `src/hooks/useAudioRecording.js` | dictation window root; S4 | `<PEOverlay/>` mount (it subscribes to the host for the chip); `setResult(promptEngine.lastResult())` after finalize for the toast. | 7 / 9 |
+| UI3 | `src/components/SettingsPage.tsx` | settings sections | `<PromptEngineSettings/>` mount. | 7 |
+| UI4 | `src/components/ui/TranscriptionItem.tsx` | under the transcript text | `<HistoryRowMode row={item}/>`: mode tag and "Copy original"; nothing for rows saved with Prompt Engine off. | 9 |
 
-Known gaps for later phases (not edits yet):
+The real parts are composed in `src/promptengine/compose.ts` (capture with the gesture recogniser in its `confirmGesture` hook, `decide`, the prompt layer, settings parsed by `ui/useSettings.ts` from `pe.settings.v1`; nothing stored = off). `host.ts` builds the app instance from it.
 
-- `src/services/ai/inferenceProviders/local.ts`: the tuned cleanup-profile path (`getCleanupPromptProfile`, top of `processText`) builds its own prompt and still bypasses S3 when a tuned model is selected. Phase 6 should add `|| !!config.modeInstruction` to its bypass check.
-- S4 passes `llmText: result.text` whether or not cleanup ran; upstream has no "cleanup applied" flag. Phase 9 adds one through `_takePendingResultExtras` in `audioManager.js`.
-- Import-boundary exception (main process): `src/helpers/windowManager.js` requires `../promptengine/hotkeys/reducer` (hotkeys PR #7) for the hold lifecycle. The renderer facade cannot serve the main process; the guard test lists this one path by name. Owner: 8.
-- S5/S6 (mode in history), S7 (session permission handlers), S8 (camera plist/entitlement), S10 (UI mount) and S11 (preload) are not wired yet.
+Import-boundary rules (checked by `test/promptengine/host/seams.test.ts`): upstream may import `promptengine/host`, `promptengine/contracts` and, for UI mounts, a component module directly under `promptengine/ui/`. Named main-process exceptions, since the renderer facade cannot serve the main process:
+
+- `src/helpers/windowManager.js` requires `../promptengine/hotkeys/reducer` (hotkeys PR #7). Owner: 8.
+- `main.js` requires `./src/promptengine/main/privacy.js` (S7). Owner: 9.
+
+Not wired yet: S10 onboarding mount (ticket `teacher`).
 
 ## Upstream files we have edited
 
@@ -43,8 +55,13 @@ As of this commit (seam rows in bold; everything else is listed for the area tha
 | `.gitignore` | Our ignores (owner photos, build output) | 1 |
 | `package.json`, `package-lock.json` | Test glob `test/**/*.test.{js,ts}`; MediaPipe pin and scripts | 1 / 3 |
 | `tsconfig.json` | New: strict typecheck for `src/promptengine/**` and its tests | 1 |
-| **`src/hooks/useAudioRecording.js`** | **S1, S4** (+ one import) | 1 |
-| **`src/helpers/audioManager.js`** | **S2** (+ one import) | 1 |
+| **`src/hooks/useAudioRecording.js`** | **S1, S4, S5, UI2** (+ two imports) | 1 / 9 |
+| **`src/helpers/audioManager.js`** | **S2, S4, S5** (+ one import) | 1 / 9 |
+| **`src/helpers/database.js`**, **`src/types/electron.ts`** | **S6**: `mode`, `via` history columns | 9 |
+| **`main.js`**, **`preload.js`** | **S7**, **S11** | 9 |
+| **`electron-builder.json`**, **`resources/mac/entitlements.mac.plist`**, **`package.json`** | **S8**: MediaPipe assets in the installer, camera usage string and entitlement, `download:mediapipe` in the build path | 9 |
+| **`src/App.jsx`**, **`src/components/SettingsPage.tsx`**, **`src/components/ui/TranscriptionItem.tsx`** | **UI2, UI3, UI4** mounts | 7 / 9 |
+| `src/components/SettingsModal.tsx`, `src/lib/settingsNav.ts`, `src/stores/settingsNavigationStore.ts`, `test/lib/settingsNav.test.js`, `design/tokens/colors.json`, `src/styles/theme-tokens.css` | Prompt Engine settings section in the nav; mode colour tokens | 7 |
 | **`src/services/BaseReasoningService.ts`** | **S3** and `ReasoningConfig.modeInstruction` | 6 |
 | **`src/config/prompts.ts`**, **`src/config/prompts/index.ts`**, **`src/services/ReasoningService.ts`**, **`src/services/ai/inferenceProviders/local.ts`** | **S3**: append the instruction; transcript footer when an instruction is present | 6 |
 | `model-registry/registry/local-gguf.json`, `src/models/modelRegistryData.json`, `src/models/registryMetadata.json`, `src/models/localSetupTable.json` | Local model catalogue: Qwen3.5 2B default | 6 |

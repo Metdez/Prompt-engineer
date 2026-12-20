@@ -463,6 +463,9 @@ export interface TranscriptionItem {
   route_kind?: string | null;
   /** The app rule this dictation ran with, so a Retry applies it again. */
   app_rule_id?: string | null;
+  /** Prompt Engine mode (or library snippet) and how its text was made; null when it was off. */
+  mode?: string | null;
+  via?: "llm" | "snippet" | "passthrough" | null;
   client_transcription_id: string;
   account_id?: string | null;
   cloud_id: string | null;

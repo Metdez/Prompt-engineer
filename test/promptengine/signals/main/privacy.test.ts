@@ -1,22 +1,56 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { blockMediaPipeTelemetry, isAppUrl, restrictMediaPermission, requestCameraAccess } =
+const { isMediaPipeTelemetry, isAppUrl, restrictMediaPermission, requestCameraAccess, registerAssetScheme, serveMediaPipeAssets } =
   require('../../../../src/promptengine/main/privacy.js');
 
 const DEV = 'http://localhost:5183';
 
 describe('MediaPipe telemetry block', () => {
-  it('cancels every request to odml.pa.googleapis.com', () => {
-    let filter: { urls: string[] } | null = null;
-    let listener: ((d: unknown, cb: (r: { cancel: boolean }) => void) => void) | null = null;
-    blockMediaPipeTelemetry({ webRequest: { onBeforeRequest: (f: typeof filter, l: typeof listener) => { filter = f; listener = l; } } });
-    assert.deepEqual(filter, { urls: ['*://odml.pa.googleapis.com/*'] });
-    let result: { cancel: boolean } | null = null;
-    listener!({ url: 'https://odml.pa.googleapis.com/v1/log' }, (r) => { result = r; });
-    assert.deepEqual(result, { cancel: true });
+  it('flags every request to odml.pa.googleapis.com and nothing else', () => {
+    assert.equal(isMediaPipeTelemetry('https://odml.pa.googleapis.com/v1/log'), true);
+    assert.equal(isMediaPipeTelemetry('http://odml.pa.googleapis.com/'), true);
+    assert.equal(isMediaPipeTelemetry('https://odml.pa.googleapis.com.evil.test/'), false);
+    assert.equal(isMediaPipeTelemetry('https://huggingface.co/x'), false);
+    assert.equal(isMediaPipeTelemetry('not a url'), false);
+  });
+});
+
+describe('MediaPipe assets served from disk', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pe-assets-'));
+  mkdirSync(join(dir, 'wasm'));
+  writeFileSync(join(dir, 'wasm', 'vision_wasm_internal.wasm'), 'W');
+  writeFileSync(join(dir, 'face_landmarker.task'), 'T');
+  writeFileSync(join(dir, '..', 'secret.js'), 'S');
+  let handler: ((r: { url: string }) => Promise<Response>) | null = null;
+  serveMediaPipeAssets({ handle: (scheme: string, h: typeof handler) => { assert.equal(scheme, 'pe-asset'); handler = h; } }, dir);
+  const get = (url: string) => handler!({ url });
+
+  it('registers one privileged scheme that fetch and wasm streaming accept', () => {
+    let schemes: unknown = null;
+    registerAssetScheme({ registerSchemesAsPrivileged: (s: unknown) => { schemes = s; } });
+    assert.deepEqual(schemes, [{ scheme: 'pe-asset', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+  });
+  it('serves wasm as application/wasm and models as bytes', async () => {
+    const wasm = await get('pe-asset://mediapipe/wasm/vision_wasm_internal.wasm');
+    assert.equal(wasm.headers.get('content-type'), 'application/wasm');
+    assert.equal(await wasm.text(), 'W');
+    const task = await get('pe-asset://mediapipe/face_landmarker.task');
+    assert.equal(task.headers.get('content-type'), 'application/octet-stream');
+  });
+  it('refuses anything outside the folder, other hosts, unknown types and missing files', async () => {
+    for (const url of [
+      'pe-asset://mediapipe/../secret.js',
+      'pe-asset://mediapipe/%2e%2e/secret.js',
+      'pe-asset://other/face_landmarker.task',
+      'pe-asset://mediapipe/missing.task',
+      'pe-asset://mediapipe/wasm',
+    ]) assert.equal((await get(url)).status, 404, url);
   });
 });
 
