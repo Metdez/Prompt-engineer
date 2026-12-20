@@ -130,6 +130,7 @@ describe("host: enabled wiring", () => {
       },
       disabled: ["grill_me"],
       priority: ["research_first", "swarm", "keep_going"],
+      cues: false, // voice and movement pick no mode unless turned on
     });
   });
 

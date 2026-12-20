@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCapture } from '../../../../src/promptengine/signals/capture/capture.ts';
 import { fakeWorld } from '../helpers/fakeMedia.ts';
+import { subscribePreview, subscribePreviewHand } from '../../../../src/promptengine/signals/capture/camera.ts';
 
 const flush = () => new Promise((r) => setImmediate(r));
 const ON = { cameraEnabled: true, cameraDeviceId: null, micDeviceId: null };
@@ -48,6 +49,28 @@ describe('PRIV-01: camera only while recording', () => {
     await begun;
     const video = w.tracks.find((t) => t.kind === 'video')!;
     assert.equal(video.stopped, true);
+  });
+});
+
+describe('the on-screen preview shows the recording\'s own stream, only while it records', () => {
+  it('gets the camera stream at begin and null at end; a camera-off recording never gets one', async () => {
+    const seen: (MediaStream | null)[] = [];
+    const off = subscribePreview((s) => seen.push(s));
+    const w = fakeWorld();
+    const cap = createCapture(w.deps);
+    await cap.begin(ON);
+    assert.equal(seen.length, 2);
+    assert.equal(seen[0], null);
+    const video = w.tracks.find((t) => t.kind === 'video')!;
+    assert.deepEqual(seen[1]!.getTracks(), [video], 'the same tracks, not a copy');
+    cap.end();
+    assert.equal(seen[2], null);
+    assert.equal(video.stopped, true);
+
+    await cap.begin(OFF);
+    cap.end();
+    assert.equal(seen.length, 3, 'camera off: nothing to preview');
+    off();
   });
 });
 
@@ -138,6 +161,40 @@ describe('the loop', () => {
     await cap.begin(ON);
     w.tick(5);
     assert.ok(cap.end().frames.every((f) => f.gesture === null));
+  });
+
+  it('each hand tick publishes the tracked hand to the preview; end clears it', async () => {
+    const w = fakeWorld();
+    const seen: (number[] | null)[] = [];
+    const off = subscribePreviewHand((h) => seen.push(h));
+    const cap = createCapture(w.deps);
+    await cap.begin(ON);
+    w.tick(6);
+    assert.ok(seen.some((h) => Array.isArray(h) && h.length === 42), 'hand landmarks reached the preview');
+    cap.end();
+    assert.equal(seen.at(-1), null);
+    off();
+  });
+
+  it('the hand task and the gesture check get the same frame copy, and its shape sets the aspect', async () => {
+    const w = fakeWorld();
+    const frame = { width: 320, height: 180 };
+    const seen: unknown[] = [];
+    const aspects: number[] = [];
+    const cap = createCapture({
+      ...w.deps,
+      frames: (s) => ({ ...w.deps.frames!(s), frame: frame as unknown as TexImageSource }),
+      loadVision: async () => {
+        const v = await w.deps.loadVision();
+        return { ...v, hand: (f) => (seen.push(f), v.hand(f)) };
+      },
+      confirmGesture: (raw, _t, _r, aspect) => (aspects.push(aspect), raw),
+    });
+    await cap.begin(ON);
+    w.tick(6);
+    cap.end();
+    assert.ok(seen.length > 0 && seen.every((f) => f === frame));
+    assert.ok(aspects.length > 0 && aspects.every((a) => Math.abs(a - 16 / 9) < 1e-9));
   });
 
   it('meters the selected mic, and the default mic when that device is gone', async () => {

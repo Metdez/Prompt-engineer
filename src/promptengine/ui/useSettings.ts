@@ -6,6 +6,8 @@ import {
   type GestureTemplate,
   type ModeId,
   type PESettings,
+  type OwnModeId,
+  type SkillId,
 } from "../contracts.ts";
 import { parseGestureLibrary } from "../gestures/library.ts";
 
@@ -31,6 +33,11 @@ const strings = (v: unknown): Record<string, string> | null =>
         Object.entries(v).filter((e): e is [string, string] => typeof e[1] === "string")
       )
     : null;
+/** Only named `<prefix>` entries (own skills or own modes); null when there are none. */
+const own = <K extends string>(v: unknown, prefix: string): Record<K, string> | null => {
+  const kept = Object.entries(strings(v) ?? {}).filter(([id, name]) => id.startsWith(prefix) && name.trim());
+  return kept.length ? (Object.fromEntries(kept) as Record<K, string>) : null;
+};
 const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
 
 export function readSettings(raw: string | null): PESettings {
@@ -52,6 +59,9 @@ export function readSettings(raw: string | null): PESettings {
     ...(typeof v.camDeviceId === "string" ? { camDeviceId: v.camDeviceId } : {}),
     ...(v.cameraAsked === true ? { cameraAsked: true } : {}),
     llmRewrite: bool(v.llmRewrite, d.llmRewrite),
+    ...(v.cues === true ? { cues: true } : {}),
+    ...(own(v.skills, "skill:") ? { skills: own<SkillId>(v.skills, "skill:")! } : {}),
+    ...(own(v.modes, "mode:") ? { modes: own<OwnModeId>(v.modes, "mode:")! } : {}),
     snippets: strings(v.snippets) ?? {},
     gestureMap: strings(v.gestureMap) ?? { ...d.gestureMap },
     disabled: Array.isArray(v.disabled)
@@ -89,7 +99,7 @@ interface SettingsState {
   settings: PESettings;
   library: GestureTemplate[];
   update: (patch: Partial<Omit<PESettings, "version">>) => void;
-  /** Adds templates, replacing any with the same id. */
+  /** Adds templates; one with an id already saved replaces it in place. */
   saveTemplates: (templates: GestureTemplate[]) => void;
 }
 
@@ -102,9 +112,18 @@ export const useSettings = create<SettingsState>((set, get) => ({
     set({ settings });
   },
   saveTemplates: (templates) => {
-    const ids = new Set(templates.map((t) => t.id));
-    const library = [...get().library.filter((t) => !ids.has(t.id)), ...templates];
+    const byId = new Map(templates.map((t) => [t.id, t]));
+    const old = get().library;
+    const library = [
+      ...old.map((t) => byId.get(t.id) ?? t),
+      ...templates.filter((t) => !old.some((o) => o.id === t.id)),
+    ];
     write(LIBRARY_KEY, { version: 1, templates: library });
     set({ library });
   },
 }));
+
+// The Settings window can add a skill or change settings while the dictation panel stays open: keep each window's copy current.
+globalThis.window?.addEventListener?.("storage", (e: StorageEvent) => {
+  if (e.key === SETTINGS_KEY) useSettings.setState({ settings: readSettings(e.newValue) });
+});

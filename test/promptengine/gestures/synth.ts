@@ -1,5 +1,6 @@
 // SYNTHETIC hand model for tests only: a jointed hand projected orthographically. Not camera data.
-// Hand frame: x across the palm (thumb side negative for a right hand), y along the fingers, z out of the palm toward the camera.
+// Hand frame: x across the palm (thumb side negative for a LEFT hand), y along the fingers, z out of the palm toward the camera.
+// That is MediaPipe's un-mirrored convention: a right palm to the camera shows its thumb on the image's right.
 import type { HandObservation, Landmark } from '../../../src/promptengine/gestures/index.ts';
 
 type V3 = [number, number, number];
@@ -74,7 +75,7 @@ export function makeHand(pose: Pose, place: Place, rnd: () => number = () => 0.5
   const [cr, sr] = [Math.cos(rad(place.roll ?? 0)), Math.sin(rad(place.roll ?? 0))];
   const gauss = () => (rnd() + rnd() + rnd() - 1.5) * 2 * noise;
   return pts.map(([x0, y0, z0]) => {
-    if (place.left) x0 = -x0;
+    if (!place.left) x0 = -x0;
     const x1 = x0 * cy + z0 * sy, z1 = -x0 * sy + z0 * cy; // yaw
     const y2 = y0 * cp - z1 * sp, z2 = y0 * sp + z1 * cp; // pitch
     const x3 = x1 * cr - y2 * sr, y3 = x1 * sr + y2 * cr; // roll
@@ -92,7 +93,7 @@ export const POSES = {
   l: { thumb: { angle: 90, curl: 0 }, curls: [0, 1, 1, 1] },
   ok: { thumb: { angle: 40, curl: 0 }, curls: [0.55, 0, 0, 0], pinch: true },
   palm: { thumb: { angle: 50, curl: 0 }, curls: [0, 0, 0, 0] },
-  thumb: { thumb: { angle: 90, curl: 0 }, curls: [1, 1, 1, 1] }, // roll -90 = up, +90 = down (right hand)
+  thumb: { thumb: { angle: 90, curl: 0 }, curls: [1, 1, 1, 1] }, // roll 90 = up, -90 = down (right hand)
   callMe: { thumb: { angle: 70, curl: 0 }, curls: [1, 1, 1, 0] },
   fist: { thumb: { angle: 50, curl: 1 }, curls: [1, 1, 1, 1] },
   pointingUp: { thumb: { angle: 50, curl: 1 }, curls: [0, 1, 1, 1] },
@@ -176,9 +177,9 @@ export const SESSION_SPECS: SessionSpec[] = [
   { label: 'l_left', expect: 'gesture:l', pose: POSES.l, place: { ...OWNER, left: true, wrist: [0.45, 1.05] }, canned: 'None' },
   { label: 'ok', expect: 'gesture:ok', pose: POSES.ok, place: OWNER, canned: 'None' },
   { label: 'ok_left', expect: 'gesture:ok', pose: POSES.ok, place: { ...OWNER, left: true, roll: -15 }, canned: null },
-  { label: 'thumb_up', expect: 'Thumb_Up', pose: POSES.thumb, place: { wrist: [0.5, 0.7], scale: 0.22, roll: -90 }, canned: 'Thumb_Up' },
-  { label: 'thumb_up_left', expect: 'Thumb_Up', pose: POSES.thumb, place: { wrist: [0.5, 0.7], scale: 0.22, roll: 90, left: true }, canned: null },
-  { label: 'thumb_down', expect: 'Thumb_Down', pose: POSES.thumb, place: { wrist: [0.5, 0.35], scale: 0.22, roll: 90 }, canned: 'Thumb_Down' },
+  { label: 'thumb_up', expect: 'Thumb_Up', pose: POSES.thumb, place: { wrist: [0.5, 0.7], scale: 0.22, roll: 90 }, canned: 'Thumb_Up' },
+  { label: 'thumb_up_left', expect: 'Thumb_Up', pose: POSES.thumb, place: { wrist: [0.5, 0.7], scale: 0.22, roll: -90, left: true }, canned: null },
+  { label: 'thumb_down', expect: 'Thumb_Down', pose: POSES.thumb, place: { wrist: [0.5, 0.35], scale: 0.22, roll: -90 }, canned: 'Thumb_Down' },
   { label: 'open_palm', expect: 'Open_Palm', pose: POSES.palm, place: { wrist: [0.5, 0.95], scale: 0.25 }, canned: 'Open_Palm', drop: [6, 12] },
   { label: 'open_palm_left', expect: 'Open_Palm', pose: POSES.palm, place: { wrist: [0.5, 0.95], scale: 0.25, left: true }, canned: null },
   { label: 'call_me', expect: 'gesture:call_me', pose: POSES.callMe, place: { ...OWNER, wrist: [0.55, 0.95] }, canned: 'None' },

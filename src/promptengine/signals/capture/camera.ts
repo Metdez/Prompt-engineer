@@ -52,9 +52,43 @@ export function stopStream(stream: MediaStream | null): void {
   for (const track of stream?.getTracks() ?? []) track.stop();
 }
 
+// The on-screen preview while recording. The stream is the recording's own (never a copy), so it ends when
+// capture stops its tracks; it is shown in a <video>, and never stored, drawn to a file or sent anywhere.
+let preview: MediaStream | null = null;
+const previewSubs = new Set<(s: MediaStream | null) => void>();
+export function setPreview(stream: MediaStream | null): void {
+  preview = stream;
+  for (const cb of previewSubs) cb(stream);
+}
+/** Calls back now and on every change. Returns the unsubscribe function. */
+export function subscribePreview(cb: (s: MediaStream | null) => void): () => void {
+  previewSubs.add(cb);
+  cb(preview);
+  return () => {
+    previewSubs.delete(cb);
+  };
+}
+
+// The tracked hand for the same preview: 21 x,y pairs (0..1, un-mirrored), or null when no hand is found.
+// Numbers only, kept in this window and never stored.
+let previewHand: number[] | null = null;
+const handSubs = new Set<(h: number[] | null) => void>();
+export function setPreviewHand(landmarks: number[] | null): void {
+  previewHand = landmarks;
+  for (const cb of handSubs) cb(landmarks);
+}
+export function subscribePreviewHand(cb: (h: number[] | null) => void): () => void {
+  handSubs.add(cb);
+  cb(previewHand);
+  return () => {
+    handSubs.delete(cb);
+  };
+}
+
 /** Internal to capture: the live <video> plus a 64x48 grey sampler. Pixels never leave this module's callers. */
 export interface FrameSource {
-  frame: TexImageSource;
+  /** The current frame for MediaPipe. Reading it takes a fresh copy. */
+  readonly frame: TexImageSource;
   ready(): boolean;
   gray(): Uint8Array;
   close(): void;
@@ -68,8 +102,19 @@ export function videoFrames(stream: MediaStream): FrameSource {
   void video.play().catch(() => {});
   const canvas = new OffscreenCanvas(MOTION_W, MOTION_H);
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  // MediaPipe 1.5 (CPU) in Electron 43 finds no hand or face in a <video>, but does in a canvas copy
+  // of the same frame (checked on a fake camera playing the owner's hand photos: 0/20 vs 20/20).
+  const snap = new OffscreenCanvas(1, 1);
+  const snapCtx = snap.getContext('2d')!;
   return {
-    frame: video,
+    get frame() {
+      if (snap.width !== video.videoWidth || snap.height !== video.videoHeight) {
+        snap.width = video.videoWidth;
+        snap.height = video.videoHeight;
+      }
+      snapCtx.drawImage(video, 0, 0);
+      return snap;
+    },
     ready: () => video.readyState >= 2 && video.videoWidth > 0,
     gray() {
       ctx.drawImage(video, 0, 0, MOTION_W, MOTION_H);

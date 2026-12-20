@@ -54,7 +54,8 @@ const MONITOR_ABOVE = { workArea: { x: -451, y: -1440, width: 2560, height: 1440
 test("the panel lands on a monitor mounted above the primary display", () => {
   const position = WindowPositionUtil.getMainWindowPosition(MONITOR_ABOVE, null, "bottom-right");
 
-  assert.deepEqual(position, { x: 1897, y: -124, width: 208, height: 120 });
+  // Same bottom edge as the old 120 px box (y + height = -4); the extra 144 px is the camera preview's room above the pill.
+  assert.deepEqual(position, { x: 1897, y: -268, width: 208, height: 264 });
   assert.ok(position.y < 0, "a display above the primary one needs a negative y");
 });
 

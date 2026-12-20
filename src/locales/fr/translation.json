@@ -7395,6 +7395,18 @@
   },
   "promptEngine": {
     "cameraOn": "Caméra activée",
+    "cameraPreview": "Aperçu de la caméra",
+    "detected": {
+      "Victory": "Deux doigts levés",
+      "Thumb_Up": "Pouce levé",
+      "Open_Palm": "Paume ouverte",
+      "Thumb_Down": "Pouce baissé",
+      "l": "Forme en L",
+      "ok": "Signe OK",
+      "call_me": "Main « appelle-moi »",
+      "hand": "Signe de la main",
+      "signals": "Voix et mouvement"
+    },
     "copyOriginal": "Copier l'original",
     "copied": "Copié",
     "cancel": "Annuler",
@@ -7443,6 +7455,8 @@
       "enabled": "Prompt Engine activé",
       "camera": "Utiliser la caméra",
       "cameraDescription": "Lit les signes de la main et les mouvements de tête pendant que vous maintenez le raccourci.",
+      "cues": "Modes selon la voix et le mouvement",
+      "cuesDescription": "Le volume de la voix et les mouvements de la tête ou du corps peuvent aussi choisir un mode. Désactivé : seul un signe de la main complète votre prompt.",
       "rewrite": "Réécrire avec le modèle local",
       "rewriteDescription": "Désactivé, l'extrait du mode est ajouté après vos mots.",
       "privacy": "La caméra n'est active que pendant l'enregistrement. Rien de visuel n'est enregistré.",
@@ -7451,7 +7465,8 @@
       "edit": "Modifier",
       "edited": "Modifié",
       "editMode": "Modifier {{mode}}",
-      "toggleMode": "{{mode}} activé ou désactivé"
+      "toggleMode": "{{mode}} activé ou désactivé",
+      "addMode": "Ajouter un mode"
     },
     "sensitivity": {
       "title": "Sensibilité",
@@ -7471,7 +7486,9 @@
     "editor": {
       "title": "Modifier {{mode}}",
       "help": "Ajouté à votre prompt quand ce mode se déclenche.",
-      "count": "{{chars}} / {{max}} caractères",
+      "count": "{{chars}} caractères",
+      "newTitle": "Nouveau mode",
+      "newHelp": "Donnez-lui un nom et le texte qu'il ajoute. Associez-lui un signe de la main dans Apprendre un geste.",
       "reset": "Rétablir la valeur par défaut"
     },
     "teach": {
@@ -7490,6 +7507,11 @@
       "target": "Ce qu'il fait",
       "modesGroup": "Modes",
       "snippetsGroup": "Extraits",
+      "skillsGroup": "Vos skills",
+      "newSkill": "Nouveau skill…",
+      "skillName": "Nom du skill",
+      "skillText": "Texte ajouté à votre prompt",
+      "skillTextPlaceholder": "p. ex. Lance les tests et montre-moi la sortie avant de dire que c'est fini.",
       "unavailable": "La caméra n'est pas disponible. Vérifiez qu'aucune autre app ne l'utilise.",
       "recording": "Un enregistrement est en cours. Réessayez quand il sera terminé.",
       "hint": {
@@ -7502,7 +7524,10 @@
         "vary": "Gardez une seule forme.",
         "similar": "Trop proche de {{name}}. Essayez un signe plus distinct.",
         "retry": "Réessayez."
-      }
+      },
+      "editTitle": "Modifier le geste",
+      "editHelp": "Renommez-le ou changez ce qu’il fait. Le signe enregistré est conservé.",
+      "editGesture": "Modifier {{name}}"
     },
     "onboarding": {
       "title": "Utiliser aussi la caméra ?",

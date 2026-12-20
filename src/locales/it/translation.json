@@ -7389,6 +7389,18 @@
   },
   "promptEngine": {
     "cameraOn": "Fotocamera attiva",
+    "cameraPreview": "Anteprima della fotocamera",
+    "detected": {
+      "Victory": "Due dita alzate",
+      "Thumb_Up": "Pollice in su",
+      "Open_Palm": "Palmo aperto",
+      "Thumb_Down": "Pollice in giù",
+      "l": "Forma a L",
+      "ok": "Segno OK",
+      "call_me": "Mano «chiamami»",
+      "hand": "Segno della mano",
+      "signals": "Voce e movimento"
+    },
     "copyOriginal": "Copia originale",
     "copied": "Copiato",
     "cancel": "Annulla",
@@ -7437,6 +7449,8 @@
       "enabled": "Prompt Engine attivo",
       "camera": "Usa fotocamera",
       "cameraDescription": "Legge i segni della mano e i movimenti della testa mentre tieni premuta la scorciatoia.",
+      "cues": "Modalità da voce e movimento",
+      "cuesDescription": "Il volume della voce e il movimento della testa o del corpo possono anche scegliere una modalità. Se disattivato, solo un gesto della mano aggiunge qualcosa al prompt.",
       "rewrite": "Riscrivi con il modello locale",
       "rewriteDescription": "Se disattivato, lo snippet della modalità viene aggiunto dopo le tue parole.",
       "privacy": "La fotocamera è attiva solo mentre registri. Non viene salvato nulla di visivo.",
@@ -7445,7 +7459,8 @@
       "edit": "Modifica",
       "edited": "Modificato",
       "editMode": "Modifica {{mode}}",
-      "toggleMode": "{{mode}} attivo o disattivo"
+      "toggleMode": "{{mode}} attivo o disattivo",
+      "addMode": "Aggiungi una modalità"
     },
     "sensitivity": {
       "title": "Sensibilità",
@@ -7465,7 +7480,9 @@
     "editor": {
       "title": "Modifica {{mode}}",
       "help": "Aggiunto al tuo prompt quando si attiva questa modalità.",
-      "count": "{{chars}} / {{max}} caratteri",
+      "count": "{{chars}} caratteri",
+      "newTitle": "Nuova modalità",
+      "newHelp": "Dalle un nome e il testo che aggiunge. Assegnale un gesto in Insegna un gesto.",
       "reset": "Ripristina predefinito"
     },
     "teach": {
@@ -7484,6 +7501,11 @@
       "target": "Cosa fa",
       "modesGroup": "Modalità",
       "snippetsGroup": "Snippet",
+      "skillsGroup": "Le tue skill",
+      "newSkill": "Nuova skill…",
+      "skillName": "Nome della skill",
+      "skillText": "Testo aggiunto al tuo prompt",
+      "skillTextPlaceholder": "es. Esegui i test e mostrami l'output prima di dire che è finito.",
       "unavailable": "La fotocamera non è disponibile. Controlla che nessun'altra app la stia usando.",
       "recording": "È in corso una registrazione. Riprova quando è terminata.",
       "hint": {
@@ -7496,7 +7518,10 @@
         "vary": "Mantieni una sola forma.",
         "similar": "Troppo simile a {{name}}. Prova un segno più distinto.",
         "retry": "Riprova."
-      }
+      },
+      "editTitle": "Modifica gesto",
+      "editHelp": "Rinominalo o cambia ciò che fa. Il segno registrato resta invariato.",
+      "editGesture": "Modifica {{name}}"
     },
     "onboarding": {
       "title": "Usare anche la fotocamera?",

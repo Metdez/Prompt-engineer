@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHost } from "../../../src/promptengine/host.ts";
 import { composeParts } from "../../../src/promptengine/compose.ts";
-import { SNIPPET_DEFAULTS } from "../../../src/promptengine/prompt/index.ts";
+import { normalize, SNIPPET_DEFAULTS } from "../../../src/promptengine/prompt/index.ts";
 import type { LiveState, SignalTimeline } from "../../../src/promptengine/contracts.ts";
 import { fakeWorld } from "../signals/helpers/fakeMedia.ts";
 
@@ -49,7 +49,7 @@ describe("full session: a held gesture in a recorded-style timeline picks each o
       const out = await host.finalize({ rawTranscript: "fix the login bug in auth dot ts", llmText: "Fix the login bug in auth.ts.\n" });
       assert.equal(out.decision.mode, mode);
       assert.equal(out.via, "llm");
-      assert.equal(out.text, `Fix the login bug in auth.ts. ${snippet}`);
+      assert.equal(out.text, normalize(`Fix the login bug in auth.ts. ${snippet}`));
       assert.equal(host.lastResult(), out);
     });
   }
@@ -81,6 +81,26 @@ describe("full session: a held gesture in a recorded-style timeline picks each o
     const out = await host.finalize({ rawTranscript: "raw", llmText: "First line.\nSecond line.\n" });
     assert.deepEqual([out.decision.mode, out.text, out.via], ["none", "First line. Second line.", "passthrough"]);
   });
+
+  // Loud voice, frown, fast hands and motion, but no hand sign: by default only the words are pasted.
+  for (const name of ["swarm-loud-shout", "swarm-brow-down", "swarm-frame-motion", "swarm-hand-fast", "research-long-pause", "keep-nod"]) {
+    it(`${name} without a hand sign pastes only the words unless voice and face cues are on`, async () => {
+      const run = async (settings: Record<string, unknown>) => {
+        const host = createHost({
+          ...composeParts({ storage: store({ "pe.settings.v1": settings }) }),
+          capture: { start() {}, stop: () => fixture("engine", name) },
+        });
+        host.begin({ source: "pushToTalk" });
+        host.end();
+        return host.finalize({ rawTranscript: "fix the login bug", llmText: "Fix the login bug." });
+      };
+      const plain = await run(ON["pe.settings.v1"]);
+      assert.deepEqual([plain.decision.mode, plain.text], ["none", "Fix the login bug."]);
+      const cued = await run({ ...ON["pe.settings.v1"], cues: true });
+      assert.notEqual(cued.decision.mode, "none");
+      assert.notEqual(cued.text, "Fix the login bug.");
+    });
+  }
 });
 
 // The real capture with fake media: MediaPipe's hand result replays a gesture fixture's landmarks.
@@ -132,10 +152,12 @@ describe("composed capture: the gesture hold check feeds FrameFeatures.gesture",
       assert.ok(frames.some((f) => f.gesture?.id === id), "held gesture reached the frames");
       assert.ok(frames.every((f) => f.gesture === null || f.gesture.id === id));
       assert.ok(states.some((s) => s.camera === "live" && s.armed === mode), "live pill");
+      const want = `gesture:${id.replace(/^gesture:/, "")}`;
+      assert.ok(states.some((s) => s.armed === mode && s.detected === want), "the pill names the sign that armed it");
       assert.deepEqual(states.at(-1), { camera: "off", armed: "none" });
       const out = await host.finalize({ rawTranscript: "ship it", llmText: null });
       assert.equal(out.decision.mode, mode);
-      assert.equal(out.text, `ship it. ${SNIPPET_DEFAULTS[mode].text}`);
+      assert.equal(out.text, normalize(`ship it. ${SNIPPET_DEFAULTS[mode].text}`));
     });
   }
 

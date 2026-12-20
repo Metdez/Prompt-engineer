@@ -13,24 +13,31 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
+import { Textarea } from "../../components/ui/textarea";
 import { Video } from "../../components/icons";
 import {
   MODES,
   type GestureTarget,
   type GestureTeacher,
   type GestureTemplate,
+  type PESettings,
   type TeacherFrame,
 } from "../contracts.ts";
 import { captureTemplate } from "../gestures/teach.ts";
 import type { HandObservation } from "../gestures/geometry.ts";
 import { NONE_ID } from "../gestures/knn.ts";
 import { GESTURE_DEFAULTS } from "../gestures/defaults.ts";
-import { SNIPPET_DEFAULTS } from "../prompt/snippets.ts";
+import { addSkill, slugify, SNIPPET_DEFAULTS } from "../prompt/snippets.ts";
 import { useModeLabel } from "./modes";
 import { useSettings } from "./useSettings";
 import { CAMERA_CHANNEL } from "../signals/capture/camera.ts";
 
 export const SAMPLES = 24;
+/** Recording with no hand found for this long shows the "keep your hand in view" hint instead of a silent 0. */
+export const NO_HAND_MS = 2500;
+/** "What it does" value that opens the new-skill fields; never stored. */
+export const NEW_SKILL = "__new_skill";
+const NO_HAND = "need at least one hand in view"; // maps to the "frames" hint
 
 const HINTS: [RegExp, string][] = [
   [/^need at least/, "frames"],
@@ -51,12 +58,7 @@ export function hintFor(problem: string): { key: string; name?: string } {
 
 /** gesture:<slug> from a typed name; names with no latin letters get a generated slug. */
 export function gestureId(name: string, now = Date.now()): `gesture:${string}` {
-  const slug = name
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "_")
-    .replace(/^[_-]+|[_-]+$/g, "")
-    .slice(0, 32);
-  return `gesture:${slug || `g${now.toString(36)}`}`;
+  return `gesture:${slugify(name) || `g${now.toString(36)}`}`;
 }
 
 // K6 landmarks are 21 x,y pairs in frame space. A frame without a handedness label counts as a right hand.
@@ -158,11 +160,168 @@ export function ProgressRing({ done, total }: { done: number; total: number }) {
   );
 }
 
-type Step = "explain" | "rest" | "pose" | "review";
+/** "What it does" as chosen: a target id, or NEW_SKILL with the new skill's name and text. */
+export interface TargetChoice {
+  target: string;
+  skillName: string;
+  skillText: string;
+}
 
-function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () => void }) {
+/** Every target "What it does" offers, by group: modes (own ones included), library snippets, own skills. */
+const targetGroups = (s: PESettings) => ({
+  modesGroup: [...MODES.map((m) => m.id), ...Object.keys(s.modes ?? {})],
+  snippetsGroup: Object.entries(SNIPPET_DEFAULTS)
+    .filter(([, v]) => v.kind === "library")
+    .map(([id]) => id),
+  skillsGroup: Object.keys(s.skills ?? {}),
+});
+
+/** A new skill can't be saved without a name and text. */
+export const targetReady = (c: TargetChoice) =>
+  c.target !== NEW_SKILL || (!!c.skillName.trim() && !!c.skillText.trim());
+
+/** The target to map, plus the settings to store when a new skill was typed (addSkill never overwrites). */
+export function resolveTarget(
+  s: PESettings,
+  c: TargetChoice
+): { to: GestureTarget; patch: Partial<PESettings> } {
+  const fresh = c.target === NEW_SKILL ? addSkill(s, c.skillName, c.skillText) : null;
+  return fresh
+    ? { to: fresh.id, patch: { skills: fresh.skills, snippets: fresh.snippets } }
+    : { to: c.target, patch: {} };
+}
+
+/** "What it does" picker, shared by Teach and Edit gesture. */
+export function TargetFields({
+  value,
+  onChange,
+}: {
+  value: TargetChoice;
+  onChange: (c: TargetChoice) => void;
+}) {
   const { t } = useTranslation();
   const label = useModeLabel();
+  const settings = useSettings((s) => s.settings);
+  const groups = targetGroups(settings);
+  const set = (patch: Partial<TargetChoice>) => onChange({ ...value, ...patch });
+  return (
+    <>
+      <label className="block space-y-1 text-xs font-medium text-primary">
+        <span>{t("promptEngine.teach.target")}</span>
+        <select
+          value={value.target}
+          onChange={(e) => set({ target: e.target.value })}
+          className="h-9 w-full rounded-lg border border-default bg-surface-primary px-2 text-sm text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/60"
+        >
+          {(Object.keys(groups) as (keyof typeof groups)[]).map((group) => (
+            <optgroup key={group} label={t(`promptEngine.teach.${group}`)}>
+              {groups[group].map((id) => (
+                <option key={id} value={id}>
+                  {label(id)}
+                </option>
+              ))}
+              {group === "skillsGroup" && (
+                <option value={NEW_SKILL}>{t("promptEngine.teach.newSkill")}</option>
+              )}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      {value.target === NEW_SKILL && (
+        <>
+          <label className="block space-y-1 text-xs font-medium text-primary">
+            <span>{t("promptEngine.teach.skillName")}</span>
+            <Input
+              value={value.skillName}
+              maxLength={40}
+              onChange={(e) => set({ skillName: e.target.value })}
+            />
+          </label>
+          <label className="block space-y-1 text-xs font-medium text-primary">
+            <span>{t("promptEngine.teach.skillText")}</span>
+            <Textarea
+              rows={4}
+              value={value.skillText}
+              placeholder={t("promptEngine.teach.skillTextPlaceholder")}
+              onChange={(e) => set({ skillText: e.target.value })}
+              className="text-sm leading-relaxed"
+            />
+          </label>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Renames a taught gesture or changes what it does. Its id and recorded samples stay as taught; no camera. */
+export function EditGestureDialog({
+  gesture,
+  onClose,
+}: {
+  gesture: GestureTemplate;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const settings = useSettings((s) => s.settings);
+  const { saveTemplates, update } = useSettings.getState();
+  const [name, setName] = useState(gesture.label);
+  const [choice, setChoice] = useState<TargetChoice>(() => {
+    const current = settings.gestureMap[gesture.id] ?? gesture.target;
+    // A target no longer offered (e.g. "none") would show one option but save another: start from the default.
+    const offered = Object.values(targetGroups(settings)).flat();
+    return {
+      target: current && offered.includes(current) ? current : MODES[0].id,
+      skillName: "",
+      skillText: "",
+    };
+  });
+
+  const save = () => {
+    const { to, patch } = resolveTarget(settings, choice);
+    saveTemplates([{ ...gesture, label: name.trim(), target: to }]);
+    update({ ...patch, gestureMap: { ...settings.gestureMap, [gesture.id]: to } });
+    onClose();
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="pe-root max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("promptEngine.teach.editTitle")}</DialogTitle>
+          <DialogDescription>{t("promptEngine.teach.editHelp")}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <label className="block space-y-1 text-xs font-medium text-primary">
+            <span>{t("promptEngine.teach.name")}</span>
+            <Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <TargetFields value={choice} onChange={setChoice} />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("promptEngine.cancel")}
+          </Button>
+          <Button disabled={!name.trim() || !targetReady(choice)} onClick={save}>
+            {t("promptEngine.save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type Step = "explain" | "rest" | "pose" | "review";
+
+function TeachFlow({
+  teacher,
+  onDone,
+  noHandMs = NO_HAND_MS,
+}: {
+  teacher: GestureTeacher;
+  onDone: () => void;
+  noHandMs?: number;
+}) {
+  const { t } = useTranslation();
   const library = useSettings((s) => s.library);
   const settings = useSettings((s) => s.settings);
   const { saveTemplates, update } = useSettings.getState();
@@ -176,7 +335,11 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
   const [rest, setRest] = useState<GestureTemplate | null>(null);
   const [pose, setPose] = useState<ReturnType<typeof toHand>[]>([]);
   const [name, setName] = useState("");
-  const [target, setTarget] = useState<GestureTarget>(MODES[0].id);
+  const [choice, setChoice] = useState<TargetChoice>({
+    target: MODES[0].id,
+    skillName: "",
+    skillText: "",
+  });
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -240,14 +403,22 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
     setDone(0);
     setProblems([]);
     let got: TeacherFrame[];
+    // The counter only moves on frames with a hand in them; say so when none arrive, and clear it when one does.
+    const stalled = setTimeout(() => setProblems([NO_HAND]), noHandMs);
     try {
-      got = await teacher.captureSamples(SAMPLES, (n) => setDone(n));
+      got = await teacher.captureSamples(SAMPLES, (n) => {
+        clearTimeout(stalled);
+        if (n === 1) setProblems([]);
+        setDone(n);
+      });
     } catch {
+      clearTimeout(stalled);
       setBusy(false);
       stopCamera();
       setUnavailable(true);
       return;
     }
+    clearTimeout(stalled);
     const v = videoRef.current;
     const aspect = v?.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 4 / 3;
     const hands = got.map((f) => toHand(f, aspect));
@@ -268,8 +439,11 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
   };
 
   const save = () => {
-    const id = gestureId(name);
-    const r = captureTemplate(pose, { id, label: name.trim(), target }, [...library, rest!]);
+    const base = gestureId(name);
+    // A gesture renamed in Settings keeps its old id: teaching that old name must not replace it.
+    const id = library.some((g) => g.id === base && g.label !== name.trim()) ? gestureId("") : base;
+    const { to, patch } = resolveTarget(settings, choice);
+    const r = captureTemplate(pose, { id, label: name.trim(), target: to }, [...library, rest!]);
     if ("problems" in r) return setProblems(r.problems);
     saveTemplates([
       mergeRest(
@@ -278,7 +452,10 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
       ),
       r.template,
     ]);
-    update({ gestureMap: { ...settings.gestureMap, [id]: target } });
+    update({
+      ...patch,
+      gestureMap: { ...settings.gestureMap, [id]: to },
+    });
     onDone();
   };
 
@@ -340,31 +517,7 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
             <span>{t("promptEngine.teach.name")}</span>
             <Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
           </label>
-          <label className="block space-y-1 text-xs font-medium text-primary">
-            <span>{t("promptEngine.teach.target")}</span>
-            <select
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              className="h-9 w-full rounded-lg border border-default bg-surface-primary px-2 text-sm text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/60"
-            >
-              <optgroup label={t("promptEngine.teach.modesGroup")}>
-                {MODES.map(({ id }) => (
-                  <option key={id} value={id}>
-                    {label(id)}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label={t("promptEngine.teach.snippetsGroup")}>
-                {Object.entries(SNIPPET_DEFAULTS)
-                  .filter(([, s]) => s.kind === "library")
-                  .map(([id]) => (
-                    <option key={id} value={id}>
-                      {label(id)}
-                    </option>
-                  ))}
-              </optgroup>
-            </select>
-          </label>
+          <TargetFields value={choice} onChange={setChoice} />
         </div>
       )}
 
@@ -401,7 +554,10 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
             <Button variant="outline" onClick={() => void startCamera("pose")}>
               {t("promptEngine.teach.retake")}
             </Button>
-            <Button disabled={!name.trim()} onClick={save}>
+            <Button
+              disabled={!name.trim() || !targetReady(choice)}
+              onClick={save}
+            >
               {t("promptEngine.save")}
             </Button>
           </>
@@ -414,14 +570,16 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
 export function TeachGestureDialog({
   teacher,
   onClose,
+  noHandMs,
 }: {
   teacher: GestureTeacher;
   onClose: () => void;
+  noHandMs?: number;
 }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="pe-root max-w-md">
-        <TeachFlow teacher={teacher} onDone={onClose} />
+        <TeachFlow teacher={teacher} onDone={onClose} noHandMs={noHandMs} />
       </DialogContent>
     </Dialog>
   );

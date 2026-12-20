@@ -7365,6 +7365,18 @@
   },
   "promptEngine": {
     "cameraOn": "摄像头已开启",
+    "cameraPreview": "摄像头预览",
+    "detected": {
+      "Victory": "竖起两指",
+      "Thumb_Up": "竖起拇指",
+      "Open_Palm": "张开手掌",
+      "Thumb_Down": "拇指向下",
+      "l": "L 形",
+      "ok": "OK 手势",
+      "call_me": "打电话手势",
+      "hand": "手势",
+      "signals": "声音和动作"
+    },
     "copyOriginal": "复制原文",
     "copied": "已复制",
     "cancel": "取消",
@@ -7413,6 +7425,8 @@
       "enabled": "启用 Prompt Engine",
       "camera": "使用摄像头",
       "cameraDescription": "仅在按住快捷键时读取手势和头部动作。",
+      "cues": "根据声音和动作选择模式",
+      "cuesDescription": "音量以及头部或身体动作也可以选择模式。关闭时，只有手势会在提示词中添加内容。",
       "rewrite": "用本地模型改写",
       "rewriteDescription": "关闭时，模式片段会附加在你的话之后。",
       "privacy": "摄像头仅在录音时开启，不保存任何画面。",
@@ -7421,7 +7435,8 @@
       "edit": "编辑",
       "edited": "已编辑",
       "editMode": "编辑 {{mode}}",
-      "toggleMode": "{{mode}} 开或关"
+      "toggleMode": "{{mode}} 开或关",
+      "addMode": "添加模式"
     },
     "sensitivity": {
       "title": "灵敏度",
@@ -7441,7 +7456,9 @@
     "editor": {
       "title": "编辑 {{mode}}",
       "help": "此模式触发时添加到你的提示词中。",
-      "count": "{{chars}} / {{max}} 个字符",
+      "count": "{{chars}} 个字符",
+      "newTitle": "新模式",
+      "newHelp": "为它命名并填写要添加的文本。在“教一个手势”中为它指定手势。",
       "reset": "恢复默认"
     },
     "teach": {
@@ -7460,6 +7477,11 @@
       "target": "作用",
       "modesGroup": "模式",
       "snippetsGroup": "片段",
+      "skillsGroup": "我的技能",
+      "newSkill": "新建技能…",
+      "skillName": "技能名称",
+      "skillText": "添加到提示词的文本",
+      "skillTextPlaceholder": "例如：在说完成之前，先运行测试并给我看输出。",
       "unavailable": "摄像头不可用。请确认没有其他应用正在使用它。",
       "recording": "正在录音。录音结束后请重试。",
       "hint": {
@@ -7472,7 +7494,10 @@
         "vary": "保持同一个形状。",
         "similar": "与 {{name}} 太像，请换一个更有区别的手势。",
         "retry": "请重试。"
-      }
+      },
+      "editTitle": "编辑手势",
+      "editHelp": "重命名或更改其作用。已录制的手势会保留。",
+      "editGesture": "编辑 {{name}}"
     },
     "onboarding": {
       "title": "也使用摄像头吗？",

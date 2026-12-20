@@ -7365,6 +7365,18 @@
   },
   "promptEngine": {
     "cameraOn": "カメラ オン",
+    "cameraPreview": "カメラプレビュー",
+    "detected": {
+      "Victory": "2本指を上げる",
+      "Thumb_Up": "親指を上げる",
+      "Open_Palm": "開いた手のひら",
+      "Thumb_Down": "親指を下げる",
+      "l": "L字",
+      "ok": "OKサイン",
+      "call_me": "電話のジェスチャー",
+      "hand": "ハンドサイン",
+      "signals": "声と動き"
+    },
     "copyOriginal": "元の文をコピー",
     "copied": "コピーしました",
     "cancel": "キャンセル",
@@ -7413,6 +7425,8 @@
       "enabled": "Prompt Engine オン",
       "camera": "カメラを使う",
       "cameraDescription": "ホットキーを押している間だけ、手のサインと頭の動きを読み取ります。",
+      "cues": "声と動きからモードを選ぶ",
+      "cuesDescription": "声の大きさや頭・体の動きでもモードを選べます。オフのときは、手のサインだけがプロンプトに追加されます。",
       "rewrite": "ローカルモデルで書き直す",
       "rewriteDescription": "オフのときは、モードのスニペットを言葉の後に追加します。",
       "privacy": "カメラは録音中だけオンになります。映像は一切保存されません。",
@@ -7421,7 +7435,8 @@
       "edit": "編集",
       "edited": "編集済み",
       "editMode": "{{mode}} を編集",
-      "toggleMode": "{{mode}} のオン/オフ"
+      "toggleMode": "{{mode}} のオン/オフ",
+      "addMode": "モードを追加"
     },
     "sensitivity": {
       "title": "感度",
@@ -7441,7 +7456,9 @@
     "editor": {
       "title": "{{mode}} を編集",
       "help": "このモードが働くとプロンプトに追加されます。",
-      "count": "{{chars}} / {{max}} 文字",
+      "count": "{{chars}} 文字",
+      "newTitle": "新しいモード",
+      "newHelp": "名前と追加するテキストを入力します。「ジェスチャーを教える」で手のサインを割り当てます。",
       "reset": "デフォルトに戻す"
     },
     "teach": {
@@ -7460,6 +7477,11 @@
       "target": "動作",
       "modesGroup": "モード",
       "snippetsGroup": "スニペット",
+      "skillsGroup": "自分のスキル",
+      "newSkill": "新しいスキル…",
+      "skillName": "スキル名",
+      "skillText": "プロンプトに追加するテキスト",
+      "skillTextPlaceholder": "例: 完了と言う前にテストを実行して出力を見せて。",
       "unavailable": "カメラを使用できません。他のアプリが使っていないか確認してください。",
       "recording": "録音中です。終了してからもう一度お試しください。",
       "hint": {
@@ -7472,7 +7494,10 @@
         "vary": "一つの形を保ってください。",
         "similar": "{{name}} に近すぎます。もっと違うサインを試してください。",
         "retry": "もう一度お試しください。"
-      }
+      },
+      "editTitle": "ジェスチャーを編集",
+      "editHelp": "名前や動作を変更します。記録したサインはそのまま残ります。",
+      "editGesture": "{{name}} を編集"
     },
     "onboarding": {
       "title": "カメラも使いますか？",

@@ -11,6 +11,7 @@ import {
 import type { IconComponent } from "../../components/icons/createIcon";
 import { MODES } from "../contracts.ts";
 import { SNIPPET_DEFAULTS } from "../prompt/snippets.ts";
+import { useSettings } from "./useSettings";
 import "./tokens.css";
 
 function ChevronsRight(props: React.SVGProps<SVGSVGElement>) {
@@ -63,10 +64,14 @@ const NEUTRAL = { icon: Sparkles, text: "text-secondary", surface: "bg-surface-t
 
 export const modeStyle = (id: string) => STYLES[id] ?? NEUTRAL;
 
-/** Display name for a mode or library snippet id, translated, falling back to the data label. */
+/** Display name for a mode, library snippet or own skill id, translated, falling back to the data label. */
 export function useModeLabel(): (id: string) => string {
   const { t } = useTranslation();
+  const skills = useSettings((s) => s.settings.skills);
+  const modes = useSettings((s) => s.settings.modes);
   return (id) => {
+    const own = skills?.[id as keyof typeof skills] ?? modes?.[id as keyof typeof modes];
+    if (own) return own; // the user's own name, shown as typed
     const data = MODES.find((m) => m.id === id)?.label ?? SNIPPET_DEFAULTS[id]?.label ?? id;
     return SNIPPET_DEFAULTS[id]?.kind === "library"
       ? t(`promptEngine.snippets.${id}`, { defaultValue: data })

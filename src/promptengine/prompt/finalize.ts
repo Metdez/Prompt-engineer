@@ -2,16 +2,26 @@
 // decision table that turns transcript + model output into the text that gets pasted.
 import type { FinalPrompt, ModeDecision, PromptLayer, SnippetOverrides } from "../contracts.ts";
 import { FILLERS, guard, words } from "./guard.ts";
-import { join, normalize } from "./normalize.ts";
+import { join, normalize, SKILL_BLOCK } from "./normalize.ts";
 import { snippetFor } from "./snippets.ts";
 
-/** A gesture mapped to a library snippet wins over the decided mode. "none" has no snippet. */
-const snippetOf = (d: ModeDecision, overrides: SnippetOverrides) =>
-  d.snippet
-    ? snippetFor(d.snippet, overrides)
-    : d.mode === "none"
-      ? null
-      : snippetFor(d.mode, overrides);
+/** A gesture mapped to a library snippet wins over the decided mode. "none" has no snippet.
+ *  Further hand signs (`also`) follow in order; a text already appended is not appended again. */
+function snippetOf(d: ModeDecision, overrides: SnippetOverrides): string | null {
+  const first = d.snippet ?? (d.mode === "none" ? null : d.mode);
+  const ids = [first, ...(Array.isArray(d.also) ? d.also : [])];
+  const texts = ids
+    .map((id) => { const t = snippetFor(id, overrides); return t && keepLines(id!, t); })
+    .filter((t): t is string => !!t);
+  return texts.length ? [...new Set(texts)].join(" ") : null;
+}
+
+/** A text the user wrote with line breaks is pasted whole as its own skill block, which normalize() keeps byte for byte.
+ *  One-line texts stay in the paragraph as before; a text that already is a skill block (a preset) is left alone. */
+function keepLines(id: string, text: string): string {
+  if (!text.includes("\n") || SKILL_BLOCK.test(text)) return text;
+  return `<skill name="${id.replace(/^(skill|mode):/, "").replace(/["\n]/g, "")}" source="own">\n${text}\n</skill>`;
+}
 
 // Eval 2026-12 (docs/eval/rewrite-2026-12.md): the model only cleans and code appends the
 // snippet. Writing the instruction itself was 3x slower and sometimes pasted it twice.

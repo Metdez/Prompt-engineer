@@ -33,3 +33,9 @@
     animation: none;
   }
 }
+
+/* The live-transcript panel stops 190 px short of the window top, the room windowConfig.js adds
+   (PE_OVERLAY_ROOM) for the camera preview and chip, so a long transcript never grows over them. */
+.expanding-panel-surface[data-panel-mode="live-transcript"] {
+  max-height: calc(100% - 1.5rem - 190px);
+}

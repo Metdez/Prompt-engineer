@@ -5,10 +5,14 @@
 // ───────── ids (stored in SQLite and settings) ─────────
 export type BuiltinModeId = "swarm" | "research_first" | "keep_going" | "plan_first" | "grill_me" | "review_it";
 export type SnippetId = "prove_it" | "test_first" | "simplify" | "diagnose_first" | "careful";
+/** A skill the user wrote. Its name is in PESettings.skills, its text in PESettings.snippets under the same id. */
+export type SkillId = `skill:${string}`;
+/** A mode the user added in Settings. Its name is in PESettings.modes, its text in PESettings.snippets under the same id. */
+export type OwnModeId = `mode:${string}`;
 /** A mode the engine can decide. Custom ids are plain strings so a seventh mode is data, not a type edit. */
 export type ModeId = BuiltinModeId | "none" | (string & {});
-/** What a gesture can be mapped to: a mode or a library snippet. */
-export type GestureTarget = ModeId | SnippetId;
+/** What a gesture can be mapped to: a mode, a library snippet or the user's own skill. */
+export type GestureTarget = ModeId | SnippetId | SkillId;
 
 /** MediaPipe canned labels we act on, plus geometry / taught gestures as `gesture:<name>`. */
 export type GestureId = "Victory" | "Thumb_Up" | "Open_Palm" | "Thumb_Down" | `gesture:${string}`;
@@ -87,7 +91,9 @@ export interface ModeDecision {
   confidence: number; // 0..1
   evidence: Evidence[];
   sensitivity: number;
-  snippet?: SnippetId; // set when a held gesture is mapped to a library snippet instead of a mode
+  snippet?: SnippetId | SkillId; // set when a held gesture is mapped to a library snippet or own skill instead of a mode
+  /** Further distinct gesture targets held in the same recording, in the order shown, after mode / snippet. Absent = one or none. */
+  also?: GestureTarget[];
 }
 
 export interface EngineConfig {
@@ -95,6 +101,8 @@ export interface EngineConfig {
   gestureMap: Record<string, GestureTarget>; // unmapped labels are ignored
   disabled: ModeId[];
   priority: ModeId[];
+  /** false: only a held hand sign picks a mode; voice, face and movement never do. Omitted = true. */
+  cues?: boolean;
 }
 
 /** Pure: no clock, no randomness. An empty timeline decides "none". Never throws. */
@@ -134,6 +142,10 @@ export interface PromptResult {
 export interface LiveState {
   camera: CameraState;
   armed: ModeId; // leading mode while recording, for the pill
+  /** What put `armed` in the lead: the strongest evidence's neutral signal name ("gesture:Victory", "loudness_p90"). */
+  detected?: string;
+  /** Further actions added by later hand signs this recording, in the order shown. */
+  also?: GestureTarget[];
 }
 
 export interface PromptEngineHost {
@@ -162,6 +174,12 @@ export interface PESettings {
   snippets: SnippetOverrides;
   gestureMap: Record<string, GestureTarget>;
   disabled: ModeId[];
+  /** true: voice, face and movement can also pick a mode. Off by default, so plain dictation pastes only the words. */
+  cues?: boolean;
+  /** The user's own skills: id → name. Each skill's text is in `snippets` under the same id. */
+  skills?: Record<SkillId, string>;
+  /** Modes the user added: id → name. Each mode's text is in `snippets`; a held gesture mapped to it picks it. */
+  modes?: Record<OwnModeId, string>;
 }
 
 export interface GestureTemplate {

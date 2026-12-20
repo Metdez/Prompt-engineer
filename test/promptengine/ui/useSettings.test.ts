@@ -62,3 +62,31 @@ test("the gesture library goes through the untrusted-file parser", () => {
     [{ id: "gesture:ok", label: "OK", vectors: [v] }]
   );
 });
+
+test("custom skill names persist; anything that is not a named skill: entry is dropped", () => {
+  const s = readSettings(
+    JSON.stringify({
+      version: 1,
+      skills: { "skill:ship_it": "Ship it", swarm: "Hijack", "skill:empty": "", "skill:n": 3 },
+      snippets: { "skill:ship_it": "Run the release checklist." },
+    })
+  );
+  assert.deepEqual(s.skills, { "skill:ship_it": "Ship it" });
+  assert.equal(s.snippets["skill:ship_it"], "Run the release checklist.");
+  assert.equal("skills" in readSettings('{"version":1}'), false, "absent stays absent");
+});
+
+test("user-created modes persist next to skills, and long multiline texts come back unchanged", () => {
+  const long = "a\nb\n\n" + "x".repeat(5000);
+  const s = readSettings(
+    JSON.stringify({
+      version: 1,
+      modes: { "mode:deep_dive": "Deep dive", "skill:x": "wrong kind", "mode:blank": " " },
+      skills: { "skill:ship_it": "Ship it" },
+      snippets: { "mode:deep_dive": long, "skill:ship_it": "Ship." },
+    })
+  );
+  assert.deepEqual(s.modes, { "mode:deep_dive": "Deep dive" });
+  assert.deepEqual(s.skills, { "skill:ship_it": "Ship it" });
+  assert.equal(s.snippets["mode:deep_dive"], long);
+});

@@ -7365,6 +7365,18 @@
   },
   "promptEngine": {
     "cameraOn": "Camera on",
+    "cameraPreview": "Camera preview",
+    "detected": {
+      "Victory": "Two fingers up",
+      "Thumb_Up": "Thumbs up",
+      "Open_Palm": "Open palm",
+      "Thumb_Down": "Thumbs down",
+      "l": "L shape",
+      "ok": "OK sign",
+      "call_me": "Call-me hand",
+      "hand": "Hand sign",
+      "signals": "Voice and movement"
+    },
     "copyOriginal": "Copy original",
     "copied": "Copied",
     "cancel": "Cancel",
@@ -7413,6 +7425,8 @@
       "enabled": "Prompt Engine on",
       "camera": "Use camera",
       "cameraDescription": "Reads hand signs and head movement while you hold the hotkey.",
+      "cues": "Modes from voice and movement",
+      "cuesDescription": "Voice level and head or body movement can also choose a mode. When off, only a hand sign adds to your prompt.",
       "rewrite": "Rewrite with local model",
       "rewriteDescription": "When off, the mode's snippet is added after your words.",
       "privacy": "Camera is on only while you record. Nothing visual is saved.",
@@ -7421,7 +7435,8 @@
       "edit": "Edit",
       "edited": "Edited",
       "editMode": "Edit {{mode}}",
-      "toggleMode": "{{mode}} on or off"
+      "toggleMode": "{{mode}} on or off",
+      "addMode": "Add a mode"
     },
     "sensitivity": {
       "title": "Sensitivity",
@@ -7441,7 +7456,9 @@
     "editor": {
       "title": "Edit {{mode}}",
       "help": "Added to your prompt when this mode fires.",
-      "count": "{{chars}} / {{max}} characters",
+      "count": "{{chars}} characters",
+      "newTitle": "New mode",
+      "newHelp": "Give it a name and the text it adds. Map a hand sign to it in Teach a gesture.",
       "reset": "Reset to default"
     },
     "teach": {
@@ -7460,6 +7477,11 @@
       "target": "What it does",
       "modesGroup": "Modes",
       "snippetsGroup": "Snippets",
+      "skillsGroup": "Your skills",
+      "newSkill": "New skill…",
+      "skillName": "Skill name",
+      "skillText": "Text added to your prompt",
+      "skillTextPlaceholder": "e.g. Run the tests and show me the output before calling it done.",
       "unavailable": "The camera isn't available. Check that no other app is using it.",
       "recording": "A recording is in progress. Try again when it ends.",
       "hint": {
@@ -7472,7 +7494,10 @@
         "vary": "Hold one shape.",
         "similar": "Too close to {{name}}. Try a more distinct sign.",
         "retry": "Try again."
-      }
+      },
+      "editTitle": "Edit gesture",
+      "editHelp": "Rename it or change what it does. The recorded sign is kept.",
+      "editGesture": "Edit {{name}}"
     },
     "onboarding": {
       "title": "Use the camera too?",

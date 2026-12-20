@@ -40,8 +40,9 @@ export function guardTask<R>(
       last = Math.max(now(), last + 1);
       try {
         return call(frame, last);
-      } catch {
+      } catch (error) {
         dead = true; // shortcut: a dead task stays off until loadVision() runs again; the integration ticket decides when
+        console.warn("Prompt Engine: a vision task stopped after an error and returns nothing until reload:", error);
         return null;
       }
     },

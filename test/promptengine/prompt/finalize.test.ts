@@ -123,3 +123,38 @@ test("never throws, even on bad input", () => {
   assert.equal(r.text, "fix it");
   assert.equal(r.via, "passthrough");
 });
+
+test("a custom skill picked by a gesture appends the user's own text", () => {
+  assert.equal(
+    finalize({
+      rawTranscript: "fix it",
+      llmText: null,
+      decision: d("none", "skill:ship_it"),
+      overrides: { "skill:ship_it": "Run the release checklist." },
+    }).text,
+    "fix it. Run the release checklist."
+  );
+});
+
+test("an own text with line breaks is pasted whole, its lines kept, as its own paragraph", () => {
+  const text = "Before you start:\n1. Read the spec.\n2. List the risks.\n\n- Then wait for me.";
+  const out = finalize({
+    rawTranscript: "fix   the build",
+    llmText: null,
+    decision: d("none", "skill:ship_it"),
+    overrides: { "skill:ship_it": text },
+  }).text;
+  assert.equal(out, `fix the build.\n\n<skill name="ship_it" source="own">\n${text}\n</skill>`);
+  assert.equal(normalize(out), out, "the host's own normalize keeps it byte for byte");
+});
+
+test("a long own text is never cut: every character past the old 700 target is pasted", () => {
+  const long = "Check every step. ".repeat(200).trim(); // 3,599 characters, one line
+  const out = finalize({
+    rawTranscript: "fix it",
+    llmText: null,
+    decision: d("mode:deep_dive"),
+    overrides: { "mode:deep_dive": long },
+  }).text;
+  assert.equal(out, `fix it. ${long}`);
+});

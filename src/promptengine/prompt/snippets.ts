@@ -1,7 +1,9 @@
 // Default mode instructions and library snippets (PRMT-04, PRMT-08). Each text is both the
 // hidden instruction given to the rewrite model and the fixed fallback appended in code.
-// Wording is original, paraphrased from the cited practice (see 06-RESEARCH.md "Mode wording").
-import type { SnippetOverrides } from "../contracts.ts";
+// Wording is original, paraphrased from the cited practice (see 06-RESEARCH.md "Mode wording"),
+// except where a preset is one verified skill: then its text is that skill verbatim (originals.ts), with no hold added.
+import type { OwnModeId, SkillId, SnippetOverrides } from "../contracts.ts";
+import { ORIGINALS, permalink, skillBlock } from "./originals.ts";
 
 export interface SnippetDefault {
   kind: "mode" | "library";
@@ -56,10 +58,8 @@ export const SNIPPET_DEFAULTS: Record<string, SnippetDefault> = {
   grill_me: {
     kind: "mode",
     label: "Grill me",
-    text: "Before doing anything, interview me about this. List every open question you can ask now, numbered, each with your recommended answer worded so a plain yes accepts it. Look up anything you can find yourself instead of asking. Then wait for my answers and change nothing.",
-    sources: [
-      "https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md",
-    ],
+    text: skillBlock(ORIGINALS.grilling),
+    sources: [permalink(ORIGINALS.grilling)],
   },
   review_it: {
     kind: "mode",
@@ -91,11 +91,8 @@ export const SNIPPET_DEFAULTS: Record<string, SnippetDefault> = {
   simplify: {
     kind: "library",
     label: "Simplify",
-    text: "Make the smallest change that fully solves this. Reuse what already exists, add nothing I didn't ask for, and touch only the files you must. Check with me before deleting or overwriting anything.",
-    sources: [
-      "https://github.com/DietrichGebert/ponytail",
-      "https://github.com/multica-ai/andrej-karpathy-skills (no licence: paraphrased only)",
-    ],
+    text: skillBlock(ORIGINALS.ponytail),
+    sources: [permalink(ORIGINALS.ponytail)],
   },
   diagnose_first: {
     kind: "library",
@@ -135,4 +132,45 @@ export function setSnippet(
 export function resetSnippet(overrides: SnippetOverrides, id: string): SnippetOverrides {
   const { [id]: _dropped, ...rest } = overrides;
   return rest;
+}
+
+/** Lower-case latin slug of a typed name, at most 32 characters; "" when the name has no latin letters or digits. */
+export const slugify = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "_")
+    .replace(/^[_-]+|[_-]+$/g, "")
+    .slice(0, 32);
+
+export const isSkill = (id: string): id is SkillId => id.startsWith("skill:");
+
+/** A fresh `<prefix>:<slug>` id, the names map with it added, and its text in `snippets`. Never overwrites. */
+function addOwn(prefix: "skill" | "mode", names: Record<string, string> = {}, snippets: SnippetOverrides = {}, name: string, text: string, now: number) {
+  const base = `${prefix}:${slugify(name) || `${prefix[0]}${now.toString(36)}`}`;
+  const taken = (id: string) => Object.hasOwn(names, id) || Object.hasOwn(snippets, id);
+  let id = base;
+  for (let n = 2; taken(id); n++) id = `${base}_${n}`;
+  return { id, names: { ...names, [id]: name.trim() }, snippets: { ...snippets, [id]: text.trim() } };
+}
+
+/** Adds the user's own skill: its name goes in `skills`, its text in `snippets`, so the paste path needs no change. */
+export function addSkill(
+  s: { skills?: Record<string, string>; snippets?: SnippetOverrides },
+  name: string,
+  text: string,
+  now = Date.now()
+): { id: SkillId; skills: Record<SkillId, string>; snippets: SnippetOverrides } {
+  const r = addOwn("skill", s.skills, s.snippets, name, text, now);
+  return { id: r.id as SkillId, skills: r.names, snippets: r.snippets };
+}
+
+/** Adds a mode of the user's own: name in `modes`, text in `snippets`. It is picked by a gesture mapped to it. */
+export function addMode(
+  s: { modes?: Record<string, string>; snippets?: SnippetOverrides },
+  name: string,
+  text: string,
+  now = Date.now()
+): { id: OwnModeId; modes: Record<OwnModeId, string>; snippets: SnippetOverrides } {
+  const r = addOwn("mode", s.modes, s.snippets, name, text, now);
+  return { id: r.id as OwnModeId, modes: r.names, snippets: r.snippets };
 }

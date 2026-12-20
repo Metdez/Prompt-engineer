@@ -7365,6 +7365,18 @@
   },
   "promptEngine": {
     "cameraOn": "Kamera an",
+    "cameraPreview": "Kameravorschau",
+    "detected": {
+      "Victory": "Zwei Finger hoch",
+      "Thumb_Up": "Daumen hoch",
+      "Open_Palm": "Offene Hand",
+      "Thumb_Down": "Daumen runter",
+      "l": "L-Form",
+      "ok": "OK-Zeichen",
+      "call_me": "Ruf-mich-an-Hand",
+      "hand": "Handzeichen",
+      "signals": "Stimme und Bewegung"
+    },
     "copyOriginal": "Original kopieren",
     "copied": "Kopiert",
     "cancel": "Abbrechen",
@@ -7413,6 +7425,8 @@
       "enabled": "Prompt Engine an",
       "camera": "Kamera verwenden",
       "cameraDescription": "Liest Handzeichen und Kopfbewegungen, solange du die Tastenkombination hältst.",
+      "cues": "Modi aus Stimme und Bewegung",
+      "cuesDescription": "Lautstärke und Kopf- oder Körperbewegung können ebenfalls einen Modus wählen. Aus: Nur ein Handzeichen ergänzt deinen Prompt.",
       "rewrite": "Mit lokalem Modell umschreiben",
       "rewriteDescription": "Wenn aus, wird der Textbaustein des Modus an deine Worte angehängt.",
       "privacy": "Die Kamera ist nur während der Aufnahme an. Es wird nichts Visuelles gespeichert.",
@@ -7421,7 +7435,8 @@
       "edit": "Bearbeiten",
       "edited": "Bearbeitet",
       "editMode": "{{mode}} bearbeiten",
-      "toggleMode": "{{mode}} an oder aus"
+      "toggleMode": "{{mode}} an oder aus",
+      "addMode": "Modus hinzufügen"
     },
     "sensitivity": {
       "title": "Empfindlichkeit",
@@ -7441,7 +7456,9 @@
     "editor": {
       "title": "{{mode}} bearbeiten",
       "help": "Wird deinem Prompt hinzugefügt, wenn dieser Modus greift.",
-      "count": "{{chars}} / {{max}} Zeichen",
+      "count": "{{chars}} Zeichen",
+      "newTitle": "Neuer Modus",
+      "newHelp": "Gib ihm einen Namen und den Text, den er hinzufügt. Ordne ihm unter „Geste beibringen“ ein Handzeichen zu.",
       "reset": "Auf Standard zurücksetzen"
     },
     "teach": {
@@ -7460,6 +7477,11 @@
       "target": "Was es tut",
       "modesGroup": "Modi",
       "snippetsGroup": "Textbausteine",
+      "skillsGroup": "Eigene Skills",
+      "newSkill": "Neuer Skill…",
+      "skillName": "Name des Skills",
+      "skillText": "Text, der an deinen Prompt angehängt wird",
+      "skillTextPlaceholder": "z. B. Führe die Tests aus und zeig mir die Ausgabe, bevor du es fertig nennst.",
       "unavailable": "Die Kamera ist nicht verfügbar. Prüfe, ob eine andere App sie nutzt.",
       "recording": "Eine Aufnahme läuft. Versuche es erneut, wenn sie beendet ist.",
       "hint": {
@@ -7472,7 +7494,10 @@
         "vary": "Halte eine Form.",
         "similar": "Zu ähnlich wie {{name}}. Versuche ein deutlicheres Zeichen.",
         "retry": "Versuche es noch einmal."
-      }
+      },
+      "editTitle": "Geste bearbeiten",
+      "editHelp": "Benenne sie um oder ändere, was sie tut. Das aufgenommene Zeichen bleibt erhalten.",
+      "editGesture": "{{name}} bearbeiten"
     },
     "onboarding": {
       "title": "Auch die Kamera nutzen?",

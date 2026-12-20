@@ -7365,6 +7365,18 @@
   },
   "promptEngine": {
     "cameraOn": "相機已開啟",
+    "cameraPreview": "攝影機預覽",
+    "detected": {
+      "Victory": "豎起兩指",
+      "Thumb_Up": "豎起拇指",
+      "Open_Palm": "張開手掌",
+      "Thumb_Down": "拇指向下",
+      "l": "L 形",
+      "ok": "OK 手勢",
+      "call_me": "打電話手勢",
+      "hand": "手勢",
+      "signals": "聲音和動作"
+    },
     "copyOriginal": "複製原文",
     "copied": "已複製",
     "cancel": "取消",
@@ -7413,6 +7425,8 @@
       "enabled": "啟用 Prompt Engine",
       "camera": "使用相機",
       "cameraDescription": "僅在按住快捷鍵時讀取手勢和頭部動作。",
+      "cues": "依聲音和動作選擇模式",
+      "cuesDescription": "音量以及頭部或身體動作也能選擇模式。關閉時，只有手勢會在提示詞中加入內容。",
       "rewrite": "用本機模型改寫",
       "rewriteDescription": "關閉時，模式片段會附加在你的話之後。",
       "privacy": "相機僅在錄音時開啟，不儲存任何畫面。",
@@ -7421,7 +7435,8 @@
       "edit": "編輯",
       "edited": "已編輯",
       "editMode": "編輯 {{mode}}",
-      "toggleMode": "{{mode}} 開或關"
+      "toggleMode": "{{mode}} 開或關",
+      "addMode": "新增模式"
     },
     "sensitivity": {
       "title": "靈敏度",
@@ -7441,7 +7456,9 @@
     "editor": {
       "title": "編輯 {{mode}}",
       "help": "此模式觸發時加入你的提示詞中。",
-      "count": "{{chars}} / {{max}} 個字元",
+      "count": "{{chars}} 個字元",
+      "newTitle": "新模式",
+      "newHelp": "為它命名並填寫要加入的文字。在「教一個手勢」中為它指定手勢。",
       "reset": "恢復預設"
     },
     "teach": {
@@ -7460,6 +7477,11 @@
       "target": "作用",
       "modesGroup": "模式",
       "snippetsGroup": "片段",
+      "skillsGroup": "我的技能",
+      "newSkill": "新增技能…",
+      "skillName": "技能名稱",
+      "skillText": "加到提示詞的文字",
+      "skillTextPlaceholder": "例如：在說完成之前，先執行測試並給我看輸出。",
       "unavailable": "相機無法使用。請確認沒有其他應用程式正在使用它。",
       "recording": "正在錄音。錄音結束後請再試一次。",
       "hint": {
@@ -7472,7 +7494,10 @@
         "vary": "保持同一個形狀。",
         "similar": "與 {{name}} 太像，請換一個更有區別的手勢。",
         "retry": "請再試一次。"
-      }
+      },
+      "editTitle": "編輯手勢",
+      "editHelp": "重新命名或變更其作用。已錄製的手勢會保留。",
+      "editGesture": "編輯 {{name}}"
     },
     "onboarding": {
       "title": "也使用相機嗎？",

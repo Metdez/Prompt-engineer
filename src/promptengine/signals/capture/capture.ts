@@ -5,11 +5,12 @@ import { addSample, baselineStats, createVad, rmsToDb, zScore, type LoudnessBase
 import { createMotionMeter, frameDiff } from '../motion.ts';
 import { createScheduler, TICK_MS } from '../scheduler.ts';
 import { createTimeline, type TickInput } from '../timeline.ts';
-import { announceRecording, answerAsks, FIRST_FRAME_MS, METER_AUDIO_CONSTRAINTS, openCamera, stopStream, videoFrames, type FrameSource, type Media } from './camera.ts';
+import { announceRecording, answerAsks, FIRST_FRAME_MS, METER_AUDIO_CONSTRAINTS, openCamera, setPreview, setPreviewHand, stopStream, videoFrames, type FrameSource, type Media } from './camera.ts';
 import type { VisionTasks } from './mediapipe.ts';
 import { startMeter } from './meter.ts';
 
-// The only outputs of capture are numbers: FrameFeatures, a SignalTimeline and a CameraState.
+// The only data capture produces are numbers: FrameFeatures, a SignalTimeline and a CameraState.
+// The live stream is also handed to the on-screen preview (setPreview) while recording; nothing visual is kept.
 
 export interface CaptureDeps {
   media: Media;
@@ -114,6 +115,10 @@ export function createCapture(deps: CaptureDeps): Capture {
         watchdog = null;
         frames?.close();
         frames = null;
+        if (camStream) {
+          setPreview(null);
+          setPreviewHand(null);
+        }
         stopStream(camStream);
         camStream = null;
       };
@@ -133,10 +138,11 @@ export function createCapture(deps: CaptureDeps): Capture {
               const r = tasks.face(frames.frame);
               input.face = r ? faceFeatures(r) : null;
             } else {
-              const r = tasks.hand(frames.frame);
+              const img = frames.frame as { width?: number; height?: number };
+              const r = tasks.hand(img as TexImageSource);
               input.hand = r ? handFeatures(r) : null;
-              const v = frames.frame as HTMLVideoElement;
-              input.gesture = confirm(input.hand?.gesture ?? null, t, r, v.videoWidth / v.videoHeight || 4 / 3);
+              setPreviewHand(input.hand?.landmarks ?? null);
+              input.gesture = confirm(input.hand?.gesture ?? null, t, r, (img.width ?? 0) / (img.height ?? 0) || 4 / 3);
             }
             scheduler.report(task, now() - start);
           }
@@ -196,6 +202,7 @@ export function createCapture(deps: CaptureDeps): Capture {
       if (!live) return stopStream(opened);
       if (!opened) return unavailable();
       camStream = opened;
+      setPreview(camStream);
       frames = makeFrames(camStream);
       watchdog = timers.setTimeout(() => {
         watchdog = null;

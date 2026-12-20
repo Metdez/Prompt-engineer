@@ -70,7 +70,7 @@ async function open(t, teacher, storage) {
   let closed = 0;
   const view = await mount(
     env,
-    React.createElement(env.TeachGestureDialog, { teacher, onClose: () => closed++ })
+    React.createElement(env.TeachGestureDialog, { teacher, onClose: () => closed++, noHandMs: 20 })
   );
   return { ...env, view, closed: () => closed };
 }
@@ -314,4 +314,209 @@ test("a taught gesture round-trips storage to the recording's recogniser and fir
   };
   assert.deepEqual(await session(POSES.three), { ids: ["gesture:three_fingers"], mode: "swarm" });
   assert.deepEqual((await session(POSES.fist)).ids, [], "the resting hand fires nothing");
+});
+
+test("recording with no hand in view says so instead of sitting at 0, and clears once a hand arrives", async (t) => {
+  const teacher = fakeTeacher();
+  let progress;
+  let finish;
+  teacher.captureSamples = (n, onProgress) => {
+    progress = onProgress;
+    return new Promise((resolve) => (finish = resolve));
+  };
+  const d = await open(t, teacher);
+  await click(d.win, "Start camera");
+  await click(d.win, "Record");
+  assert.doesNotMatch(text(d.win), /Keep your whole hand in view/);
+  await new Promise((r) => setTimeout(r, 60));
+  await flush();
+  assert.match(text(d.win), /Keep your whole hand in view/);
+  progress(1, 24);
+  await flush();
+  assert.doesNotMatch(text(d.win), /Keep your whole hand in view/);
+  finish([]);
+  await flush();
+});
+
+// Records rest + sign, names the gesture, then creates a new skill from "What it does".
+async function teachWithNewSkill(d, skillName = "Ship it", skillText = "Run the release checklist.") {
+  await click(d.win, "Start camera");
+  await click(d.win, "Record");
+  await flush();
+  await click(d.win, "Record");
+  await flush();
+  const q = (s) => d.win.document.querySelectorAll(`[role="dialog"] ${s}`);
+  await setValue(d.win, q("input")[0], "Three fingers");
+  assert.equal(q("textarea").length, 0, "no skill fields until New skill is chosen");
+  await setValue(d.win, q("select")[0], "__new_skill");
+  assert.equal(buttonByText(d.win, "Save").disabled, true, "a new skill needs a name and text");
+  await setValue(d.win, q("input")[1], skillName);
+  assert.equal(buttonByText(d.win, "Save").disabled, true, "and text");
+  await setValue(d.win, q("textarea")[0], skillText);
+  await click(d.win, "Save");
+}
+
+test("What it does: create a new skill, saved with its text and mapped to the gesture", async (t) => {
+  const d = await open(t, fakeTeacher());
+  await teachWithNewSkill(d);
+  assert.equal(d.closed(), 1);
+  const settings = JSON.parse(d.win.localStorage.getItem("pe.settings.v1"));
+  assert.deepEqual(settings.skills, { "skill:ship_it": "Ship it" });
+  assert.equal(settings.snippets["skill:ship_it"], "Run the release checklist.");
+  assert.equal(settings.gestureMap["gesture:three_fingers"], "skill:ship_it");
+  assert.equal(settings.gestureMap.Victory, "swarm", "defaults kept");
+  const g = JSON.parse(d.win.localStorage.getItem("pe.gestures.v1")).templates.at(-1);
+  assert.equal(g.target, "skill:ship_it");
+});
+
+test("a saved skill is offered under Your skills by name the next time", async (t) => {
+  const stored = {
+    "pe.settings.v1": JSON.stringify({
+      ...ASKED,
+      skills: { "skill:ship_it": "Ship it" },
+      snippets: { "skill:ship_it": "Run the release checklist." },
+    }),
+  };
+  const d = await open(t, fakeTeacher(), stored);
+  await click(d.win, "Start camera");
+  await click(d.win, "Record");
+  await flush();
+  await click(d.win, "Record");
+  await flush();
+  const select = d.win.document.querySelector('[role="dialog"] select');
+  const group = [...select.querySelectorAll("optgroup")].find((g) => g.label === "Your skills");
+  assert.ok(group, "Your skills group");
+  assert.deepEqual(
+    [...group.querySelectorAll("option")].map((o) => [o.value, o.textContent]),
+    [
+      ["skill:ship_it", "Ship it"],
+      ["__new_skill", "New skill…"],
+    ]
+  );
+  await setValue(d.win, d.win.document.querySelector('[role="dialog"] input'), "Three fingers");
+  await setValue(d.win, select, "skill:ship_it");
+  await click(d.win, "Save");
+  const settings = JSON.parse(d.win.localStorage.getItem("pe.settings.v1"));
+  assert.equal(settings.gestureMap["gesture:three_fingers"], "skill:ship_it");
+  assert.deepEqual(settings.skills, { "skill:ship_it": "Ship it" }, "no duplicate skill");
+});
+
+test("a gesture taught with a new skill pastes that skill's text after a synthetic recording", async (t) => {
+  const d = await open(t, fakeTeacher(), { "pe.settings.v1": JSON.stringify(ASKED) });
+  await teachWithNewSkill(d);
+  const w = fakeWorld();
+  const vision = await w.deps.loadVision();
+  const parts = composeParts({
+    ...w.deps,
+    loadVision: async () => ({
+      ...vision,
+      hand: () => ({
+        landmarks: [makeHand(POSES.three, OWNER)],
+        gestures: [[{ categoryName: "None", score: 0.9 }]],
+        handedness: [[{ categoryName: "Right" }]],
+      }),
+    }),
+    storage: d.win.localStorage,
+  });
+  const host = createHost(parts);
+  host.begin({ source: "pushToTalk" });
+  await flush();
+  w.tick(60);
+  host.end();
+  const out = await host.finalize({ rawTranscript: "ship the build", llmText: null });
+  assert.equal(out.decision.snippet, "skill:ship_it");
+  assert.equal(out.text, "ship the build. Run the release checklist.");
+});
+
+test("a skill saved in another window shows up here by name without a restart", async (t) => {
+  const d = await open(t, fakeTeacher(), { "pe.settings.v1": JSON.stringify(ASKED) });
+  const next = JSON.stringify({ ...ASKED, skills: { "skill:ship_it": "Ship it" } });
+  d.win.localStorage.setItem("pe.settings.v1", next);
+  await React.act(async () => {
+    d.win.dispatchEvent(new d.win.StorageEvent("storage", { key: "pe.settings.v1", newValue: next }));
+  });
+  await click(d.win, "Start camera");
+  await click(d.win, "Record");
+  await flush();
+  await click(d.win, "Record");
+  await flush();
+  const values = [...d.win.document.querySelectorAll('[role="dialog"] option')].map((o) => o.textContent);
+  assert.ok(values.includes("Ship it"));
+});
+
+test("skill text has no length cap and keeps its lines; modes added in Settings are offered under Modes", async (t) => {
+  const stored = { "pe.settings.v1": JSON.stringify({ ...ASKED, modes: { "mode:deep_dive": "Deep dive" }, snippets: { "mode:deep_dive": "Go deep." } }) };
+  const d = await open(t, fakeTeacher(), stored);
+  await click(d.win, "Start camera");
+  await click(d.win, "Record");
+  await flush();
+  await click(d.win, "Record");
+  await flush();
+  const select = d.win.document.querySelector('[role="dialog"] select');
+  const modes = [...select.querySelectorAll("optgroup")].find((g) => g.label === "Modes");
+  assert.ok([...modes.querySelectorAll("option")].some((o) => o.value === "mode:deep_dive" && o.textContent === "Deep dive"));
+  const long = "Step one.\nStep two.\n\n" + "y".repeat(3000);
+  await setValue(d.win, d.win.document.querySelector('[role="dialog"] input'), "Three fingers");
+  await setValue(d.win, select, "__new_skill");
+  const area = d.win.document.querySelector('[role="dialog"] textarea');
+  assert.equal(area.hasAttribute("maxlength"), false, "no maxlength on the skill text");
+  await setValue(d.win, d.win.document.querySelectorAll('[role="dialog"] input')[1], "Long one");
+  await setValue(d.win, area, long);
+  await click(d.win, "Save");
+  const settings = JSON.parse(d.win.localStorage.getItem("pe.settings.v1"));
+  assert.equal(settings.snippets["skill:long_one"], long.trim(), "stored whole, lines kept");
+  assert.equal(settings.modes["mode:deep_dive"], "Deep dive", "existing mode kept");
+  assert.equal(settings.snippets["mode:deep_dive"], "Go deep.", "existing text kept");
+});
+
+test("a gesture mapped to a mode added in Settings picks it and pastes its multiline text whole", async (t) => {
+  const text = "Go deep.\n1. Cite sources.\n2. Compare options.";
+  const stored = { "pe.settings.v1": JSON.stringify({ ...ASKED, modes: { "mode:deep_dive": "Deep dive" }, snippets: { "mode:deep_dive": text } }) };
+  const d = await open(t, fakeTeacher(), stored);
+  await click(d.win, "Start camera");
+  await click(d.win, "Record");
+  await flush();
+  await click(d.win, "Record");
+  await flush();
+  await setValue(d.win, d.win.document.querySelector('[role="dialog"] input'), "Three fingers");
+  await setValue(d.win, d.win.document.querySelector('[role="dialog"] select'), "mode:deep_dive");
+  await click(d.win, "Save");
+  const w = fakeWorld();
+  const vision = await w.deps.loadVision();
+  const parts = composeParts({
+    ...w.deps,
+    loadVision: async () => ({
+      ...vision,
+      hand: () => ({
+        landmarks: [makeHand(POSES.three, OWNER)],
+        gestures: [[{ categoryName: "None", score: 0.9 }]],
+        handedness: [[{ categoryName: "Right" }]],
+      }),
+    }),
+    storage: d.win.localStorage,
+  });
+  const host = createHost(parts);
+  host.begin({ source: "pushToTalk" });
+  await flush();
+  w.tick(60);
+  host.end();
+  const out = await host.finalize({ rawTranscript: "look into the outage", llmText: null });
+  assert.equal(out.decision.mode, "mode:deep_dive");
+  assert.equal(out.text, `look into the outage.\n\n<skill name="deep_dive" source="own">\n${text}\n</skill>`);
+});
+
+test("teaching a name whose id belongs to a renamed gesture saves a new gesture instead of replacing it", async (t) => {
+  const renamed = { id: "gesture:three_fingers", label: "Dig in", vectors: [Array(42).fill(0.1)], target: "research_first" };
+  const d = await open(t, fakeTeacher(), {
+    "pe.settings.v1": JSON.stringify({ ...ASKED, gestureMap: { "gesture:three_fingers": "research_first" } }),
+    "pe.gestures.v1": JSON.stringify({ version: 1, templates: [renamed] }),
+  });
+  await teachThree(d);
+  const lib = JSON.parse(d.win.localStorage.getItem("pe.gestures.v1")).templates;
+  assert.deepEqual(lib.find((g) => g.id === renamed.id), renamed, "the renamed gesture is kept whole");
+  const fresh = lib.find((g) => g.label === "Three fingers");
+  assert.ok(fresh && fresh.id !== renamed.id, "the new one gets its own id");
+  const map = JSON.parse(d.win.localStorage.getItem("pe.settings.v1")).gestureMap;
+  assert.equal(map[renamed.id], "research_first");
+  assert.equal(map[fresh.id], "swarm");
 });

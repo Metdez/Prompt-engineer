@@ -64,7 +64,16 @@ const engineConfig = (s: Partial<PESettings>): EngineConfig => ({
   gestureMap: s.gestureMap ?? { ...DEFAULT_GESTURE_MAP },
   disabled: s.disabled ?? [],
   priority: [...DEFAULT_PRIORITY],
+  cues: s.cues === true, // off unless the user turns it on: only a hand sign adds to the prompt
 });
+
+/** What put a mode in the lead: a held gesture always wins, so the newest sign is named; otherwise the strongest signal. */
+function topSignal(d: ModeDecision | null): string | undefined {
+  const ev = d && d.mode !== "none" ? d.evidence : [];
+  return ([...ev].reverse().find((e) => e.signal.startsWith("gesture:")) ?? [...ev].sort((a, b) => b.u - a.u)[0])?.signal;
+}
+
+const alsoKey = (d: ModeDecision | null) => (d?.also ?? []).join(",");
 
 export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
   const parts = { ...DEFAULT_PARTS, ...given };
@@ -102,7 +111,9 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
   };
 
   const emit = () => {
-    const state: LiveState = { camera, armed: leader?.mode ?? "none" };
+    const detected = topSignal(leader);
+    const also = leader?.also?.length ? { also: [...leader.also] } : {};
+    const state: LiveState = { camera, armed: leader?.mode ?? "none", ...also, ...(detected ? { detected } : {}) };
     for (const cb of listeners) guard("subscriber", () => cb(state));
   };
 
@@ -133,7 +144,7 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
       const next = parts.decide({ camera, durationMs: liveAt, frames }, engineConfig(s));
       const prev = leader;
       leader = holdLeader(prev, next);
-      if (leader.mode !== prev?.mode) emit();
+      if (leader.mode !== prev?.mode || topSignal(leader) !== topSignal(prev) || alsoKey(leader) !== alsoKey(prev)) emit();
     });
   };
 

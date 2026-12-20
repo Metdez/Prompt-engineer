@@ -5,7 +5,7 @@ export const GESTURE_DEFAULTS = {
   curl: { extendedMin: 1.6, curledMax: 1.2 },
   // thumb ratio |thumb tip - pinky mcp| / |thumb mcp - pinky mcp|
   thumb: { extendedMin: 1.25, curledMax: 1.0 },
-  lAngleDeg: { min: 55, max: 125 }, // thumb direction vs index direction
+  lAngleDeg: { min: 35, max: 125 }, // thumb direction vs index direction; the owner's L photo measures 48°
   okTipGapMax: 0.3, // |thumb tip - index tip| / hand scale
   callMePinkyMargin: 0.05, // pinky ratio must clear curl.extendedMin by this much
   thumbDirMaxDeg: 40, // thumbs up/down: thumb within this angle of vertical
@@ -17,6 +17,7 @@ export const GESTURE_DEFAULTS = {
     palmTopMaxY: 0.5,
     maxSpeed: 1.0, // hand lengths per second
     palmMaxSpeed: 0.5,
+    speedWindowMs: 250, // speed is measured over at least this span, so tracking jitter on a small hand is not movement
   },
   // canned MediaPipe labels each built-in accepts; null (no label) is always accepted. Victory takes Pointing_Up for the narrow V.
   labels: {
@@ -36,8 +37,9 @@ export const GESTURE_DEFAULTS = {
     Thumb_Down: 600,
     taught: 500,
   } as Record<string, number>,
-  graceMs: 150, // a gap shorter than this does not reset a hold
-  exitMs: 250, // a confirmed gesture is released after this long without it
+  // Under CPU load the scheduler checks hands only every ~250 ms (measured 235-282 ms), so both must span one slow gap.
+  graceMs: 320, // a gap shorter than this does not reset a hold
+  exitMs: 350, // a confirmed gesture is released after this long without it
   knn: { tau: 0.45, ratio: 0.8, fewSamples: 10, fewTauScale: 1.25 },
   teach: {
     minFrames: 20,

@@ -49,11 +49,13 @@ export function fingerStates(p: P[], cfg: GestureConfig): number[] {
   });
 }
 
-// Palm toward the camera: z of (index mcp - wrist) x (pinky mcp - wrist), sign flipped by handedness. Unverified on a real camera.
+// Palm toward the camera: z of (index mcp - wrist) x (pinky mcp - wrist), sign flipped by handedness.
+// MediaPipe >= 0.10.5 labels the subject's own hand on un-mirrored input (google-ai-edge/mediapipe#6376), so a right
+// palm shows its thumb side on the image's right and the cross is negative (y down).
 export function palmFacing(p: P[], handedness: 'Left' | 'Right'): boolean {
   const a = sub(p[5], p[0]);
   const b = sub(p[17], p[0]);
-  return (handedness === 'Right') === a[0] * b[1] - a[1] * b[0] > 0;
+  return (handedness === 'Right') === a[0] * b[1] - a[1] * b[0] < 0;
 }
 
 // kinivi normalisation (subtract wrist, flatten, divide by max abs) plus aspect correction and rotation so wrist -> middle knuckle points up.

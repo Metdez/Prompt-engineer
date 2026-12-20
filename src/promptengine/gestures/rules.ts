@@ -40,7 +40,8 @@ export function ruleCandidates(hand: HandObservation, speed: number, cfg: Gestur
     const accepted = cfg.labels[id];
     if (accepted && hand.canned && !accepted.includes(hand.canned.label)) continue;
     const labelled = hand.canned?.label === id;
-    out.push({ id, score: labelled ? hand.canned!.score : cfg.geometryScore });
+    // MediaPipe agreeing can only raise the score: a low-confidence label must not sink a geometry pass below the engine floor
+    out.push({ id, score: labelled ? Math.max(hand.canned!.score, cfg.geometryScore) : cfg.geometryScore });
   }
   return out;
 }

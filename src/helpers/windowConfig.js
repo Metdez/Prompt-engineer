@@ -99,10 +99,14 @@ function fitContentWindowToWorkArea(
 function fitAssistantContentWindowToWorkArea(requestedSurfaceHeight, workArea) {
   const limits = ASSISTANT_PANEL_SIZE_LIMITS;
   const maximumWindow = fitAssistantWindowToWorkArea(ASSISTANT_WINDOW_SIZE, workArea);
-  return fitContentWindowToWorkArea(limits, requestedSurfaceHeight, {
+  // PE-SEAM UI6: the live-transcript panel gives up PE_OVERLAY_ROOM of its own maximum, and the window
+  // keeps that much transparent room above it, so the camera preview and chip are never behind the panel
+  // or cut off at the window (or display) edge.
+  const fitted = fitContentWindowToWorkArea(limits, requestedSurfaceHeight, {
     width: maximumWindow.width,
-    maximumSurfaceHeight: maximumWindow.height - limits.gutter,
+    maximumSurfaceHeight: Math.max(1, maximumWindow.height - limits.gutter - PE_OVERLAY_ROOM),
   });
+  return { ...fitted, height: fitted.height + PE_OVERLAY_ROOM };
 }
 
 function fitDictationErrorContentWindowToWorkArea(requestedSurfaceHeight, workArea) {
@@ -134,7 +138,12 @@ function fitDictationErrorWindowToWorkArea(requestedSize, workArea) {
 // VOICE_PILL_FOOTPRINT.recording and VOICE_PILL_CANCEL in
 // src/helpers/voicePillPresentation.js — the renderer-side half of this
 // contract, and the only place they are defined.
-const PILL_WINDOW_SIZE = { width: 208, height: 120 };
+// 264 = the pill's 120 px box plus 144 px above it for the Prompt Engine camera preview (PE-SEAM UI6).
+// The extra height is transparent and click-through, and the window never resizes at a recording edge.
+const PILL_WINDOW_SIZE = { width: 208, height: 264 };
+// Room above the live-transcript panel for the same overlay: 12 inset + 132 preview + 6 gap + 40 chip.
+// Must match the 190px in the live-transcript rule in src/promptengine/ui/tokens.css.
+const PE_OVERLAY_ROOM = 190;
 
 const WINDOW_SIZES = {
   // BASE and RECORDING are deliberately the same box. Resizing a transparent
@@ -419,6 +428,7 @@ module.exports = {
   ONBOARDING_WINDOW_SIZES,
   NOTIFICATION_WINDOW_CONFIG,
   ASSISTANT_PANEL_SIZE_LIMITS,
+  PE_OVERLAY_ROOM,
   fitAssistantContentWindowToWorkArea,
   fitAssistantWindowToWorkArea,
   fitDictationErrorContentWindowToWorkArea,

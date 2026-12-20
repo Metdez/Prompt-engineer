@@ -141,3 +141,19 @@ test("a seventh evidence mode is data only: one rules entry over existing signal
   assert.equal(withSeventh(tl, cfg({ priority: ["steady_tilt", "research_first", "swarm", "keep_going"] })).mode, "steady_tilt");
   assert.equal(withSeventh(tl, cfg()).mode, "research_first");
 });
+
+test("cues off: voice, face and movement never pick a mode; a held hand sign still does", () => {
+  const ids = Object.keys(DEFAULT_GESTURE_MAP);
+  forAll(200, 77, (r) => {
+    const id = ids[Math.floor(r() * ids.length)];
+    const tl = anyTimeline(r, "live");
+    const signed = structuredClone(tl);
+    for (const f of signed.frames) if (f.t >= 4000 && f.t < 4600) f.gesture = { id, score: 0.9 };
+    return { id, tl, signed };
+  }, ({ id, tl, signed }) => {
+    for (const s of S) {
+      assert.equal(decide(tl, cfg({ sensitivity: s, cues: false })).mode, "none");
+      assert.equal(decide(signed, cfg({ sensitivity: s, cues: false })).mode, DEFAULT_GESTURE_MAP[id]);
+    }
+  });
+});

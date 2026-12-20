@@ -82,3 +82,17 @@ test("a winning decision names its contributing signals with neutral names", () 
   assert.deepEqual(d.evidence.map((e) => e.signal), ["loudness_p90", "brow_down", "hand_speed", "loudness_burst"]);
   assert.equal(d.confidence, 1);
 });
+
+test("a gesture mapped to a custom skill carries the skill as the snippet and no mode", () => {
+  const d = decide(load("swarm-victory"), cfg({ gestureMap: { Victory: "skill:ship_it" } }));
+  assert.equal(d.mode, "none");
+  assert.equal(d.snippet, "skill:ship_it");
+});
+
+test("a gesture mapped to a user-created mode picks that mode; disabling it turns it off", () => {
+  const d = decide(load("swarm-victory"), cfg({ gestureMap: { Victory: "mode:deep_dive" } }));
+  assert.equal(d.mode, "mode:deep_dive");
+  assert.equal(d.snippet, undefined);
+  const off = decide(load("swarm-victory"), cfg({ gestureMap: { Victory: "mode:deep_dive" }, disabled: ["mode:deep_dive"] }));
+  assert.notEqual(off.mode, "mode:deep_dive");
+});

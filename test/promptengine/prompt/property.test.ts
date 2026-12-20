@@ -8,6 +8,7 @@ import {
   stateTerms,
   novelStateTerms,
 } from "../../../src/promptengine/prompt/index.ts";
+import { outsideSkills } from "../../../src/promptengine/prompt/normalize.ts";
 import { LEXICON_SAMPLES } from "../../../src/promptengine/prompt/lexicon.ts";
 
 let seed = 42;
@@ -57,6 +58,8 @@ const IDS = [
   "careful",
 ];
 
+// A verified skill pasted whole keeps its own lines (owner, 2026-12-20); originals.test.ts pins those bytes.
+// Everything outside the skill blocks keeps DICT-04 and PRMT-03.
 test("2,000 random cases: one paragraph, no line break, no edge space, no added state word", () => {
   for (let i = 0; i < 2000; i++) {
     const rawTranscript = text(1 + Math.floor(rand() * 40));
@@ -75,11 +78,14 @@ test("2,000 random cases: one paragraph, no line break, no edge space, no added 
     };
     const r = finalize({ rawTranscript, llmText, decision, overrides: {} });
     const ctx = JSON.stringify({ rawTranscript, llmText, id, r });
-    assert.doesNotMatch(r.text, /[\r\n\u2028\u2029]/, ctx);
     assert.equal(r.text, r.text.trim(), ctx);
-    assert.doesNotMatch(r.text, / {2}/, ctx);
+    for (const part of outsideSkills(r.text)) {
+      assert.doesNotMatch(part, /[\r\n\u2028\u2029]/, ctx);
+      assert.equal(part, part.trim(), ctx);
+      assert.doesNotMatch(part, / {2}/, ctx);
+    }
     // Only words the user said may name a state; the model's output can't add any on the llm path.
-    assert.deepEqual(novelStateTerms(rawTranscript, r.text), [], ctx);
+    assert.deepEqual(novelStateTerms(rawTranscript, outsideSkills(r.text).join(" ")), [], ctx);
   }
 });
 

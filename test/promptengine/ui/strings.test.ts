@@ -69,6 +69,12 @@ test("every key the UI builds from data exists in en", () => {
       `promptEngine.sensitivity.hint.${z}`,
     ]),
     ...["rest", "pose"].map((s) => `promptEngine.teach.${s}Instruction`),
+    "promptEngine.settings.addMode",
+    "promptEngine.editor.newTitle",
+    "promptEngine.editor.newHelp",
+    ...["skillsGroup", "newSkill", "skillName", "skillText", "skillTextPlaceholder"].map(
+      (k) => `promptEngine.teach.${k}`
+    ),
     ...[
       "frames",
       "still",
@@ -80,6 +86,10 @@ test("every key the UI builds from data exists in en", () => {
       "similar",
       "retry",
     ].map((h) => `promptEngine.teach.hint.${h}`),
+    "promptEngine.cameraPreview",
+    ...["Victory", "Thumb_Up", "Open_Palm", "Thumb_Down", "l", "ok", "call_me", "hand", "signals"].map(
+      (d) => `promptEngine.detected.${d}`
+    ),
     "settingsModal.sections.promptEngine.label",
     "settingsModal.sections.promptEngine.description",
   ];

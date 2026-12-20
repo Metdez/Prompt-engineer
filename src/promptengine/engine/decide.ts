@@ -1,7 +1,7 @@
-// One recording's signal timeline -> at most one mode. Pure: no clock, no randomness, never throws.
-// Stage 1: a held, mapped gesture wins outright. Stage 2: neutral signals -> per-mode score.
+// One recording's signal timeline -> at most one mode, plus further hand-sign actions in `also`. Pure: no clock, no randomness, never throws.
+// Stage 1: held, mapped gestures win outright, each distinct target once, in the order shown. Stage 2: neutral signals -> per-mode score.
 // Stage 3: candidates (score >= fireAt*k or one strong signal); among those near the top, priority decides.
-import type { DecideMode, EngineConfig, Evidence, ModeDecision, ModeId, SignalTimeline, SnippetId } from "../contracts.ts";
+import type { DecideMode, EngineConfig, Evidence, ModeDecision, ModeId, SignalTimeline, SkillId, SnippetId } from "../contracts.ts";
 import { heldSpan, longestPause, nodAmplitude, quantile, sustainedPeak, type Agg } from "./aggregate.ts";
 import { DEFAULT_RULES, type AggDef, type Frame, type Rules } from "./defaults.ts";
 
@@ -38,6 +38,18 @@ function sanitize(tl: SignalTimeline, r: Rules): Frame[] {
   const rest = faces.filter((f) => f.t < faces[0]?.t + 1000).map((f) => f.face!.headPose.roll);
   const level = rest.length ? quantile(rest, 0.5) : 0;
   return level ? out.map((f) => (f.face ? { ...f, face: { ...f.face, headPose: { ...f.face.headPose, roll: f.face.headPose.roll - level } } } : f)) : out;
+}
+
+/** When a held span of `ok` frames (gaps up to bridgeMs bridged) first lasted minMs. */
+function firstHeldAt(ts: number[], ok: boolean[], bridgeMs: number, minMs: number): number {
+  let start = 0, last = -Infinity;
+  for (let i = 0; i < ts.length; i++) {
+    if (!ok[i]) continue;
+    if (ts[i] - last > bridgeMs) start = ts[i];
+    last = ts[i];
+    if (last - start >= minMs) return last;
+  }
+  return Infinity;
 }
 
 function aggregate(a: AggDef, ts: number[], xs: number[]): Agg | null {
@@ -91,25 +103,34 @@ export function explain(r: Rules, timeline: SignalTimeline, config: EngineConfig
     }
     scores[mode] = Math.min(1, sum);
     evidence[mode] = used.sort((a, b) => b.c - a.c || (a.e.signal < b.e.signal ? -1 : 1)).map((x) => x.e);
-    if (scores[mode] >= r.fireAt * k || strong) candidates.push(mode);
+    if (config?.cues !== false && (scores[mode] >= r.fireAt * k || strong)) candidates.push(mode);
   }
 
-  // Stage 1 (checked last, wins first): the longest-held mapped, enabled gesture.
+  // Stage 1 (checked last, wins first): every mapped, enabled gesture held long enough, each target once,
+  // in the order its hold was first reached. The first is the decision; the rest go in `also`.
   const map = config?.gestureMap ?? {};
-  let g: (Agg & { id: string; target: string }) | null = null;
+  const minMs = Math.max(r.gesture.minHoldMs, r.gesture.holdMs * k);
+  const ts = frames.map((f) => f.t);
+  const held: (Agg & { id: string; target: string; at: number })[] = [];
   for (const id of new Set(frames.map((f) => f.gesture?.id))) {
     if (typeof id !== "string" || !Object.hasOwn(map, id)) continue;
     const target = map[id];
     if (typeof target !== "string" || target === "none" || disabled.has(target)) continue;
-    const h = heldSpan(frames.map((f) => f.t), frames.map((f) => f.gesture?.id === id && f.gesture.score >= r.gesture.minScore), r.gesture.bridgeMs);
-    if (!h || h.raw < Math.max(r.gesture.minHoldMs, r.gesture.holdMs * k)) continue;
-    if (!g || h.raw > g.raw || (h.raw === g.raw && (h.tEnd > g.tEnd || (h.tEnd === g.tEnd && id < g.id)))) g = { ...h, id, target };
+    const ok = frames.map((f) => f.gesture?.id === id && f.gesture.score >= r.gesture.minScore);
+    const h = heldSpan(ts, ok, r.gesture.bridgeMs);
+    if (!h || h.raw < minMs) continue;
+    held.push({ ...h, id, target, at: firstHeldAt(ts, ok, r.gesture.bridgeMs, minMs) });
   }
-  if (g) {
-    const ev: Evidence = { signal: `gesture:${g.id.replace(/^gesture:/, "")}`, value: g.raw, u: 1, tStart: g.tStart, tEnd: g.tEnd };
-    const decision: ModeDecision = SNIPPETS.includes(g.target)
-      ? { mode: "none", confidence: 1, evidence: [ev], sensitivity: s, snippet: g.target as SnippetId }
-      : { mode: g.target, confidence: 1, evidence: [ev], sensitivity: s };
+  held.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  const gs = held.filter((g, i) => held.findIndex((x) => x.target === g.target) === i);
+  if (gs.length) {
+    const evidence = gs.map((g): Evidence => ({ signal: `gesture:${g.id.replace(/^gesture:/, "")}`, value: g.raw, u: 1, tStart: g.tStart, tEnd: g.tEnd }));
+    const first = gs[0].target;
+    // A library snippet or the user's own skill is added text, not a mode.
+    const decision: ModeDecision = SNIPPETS.includes(first) || first.startsWith("skill:")
+      ? { mode: "none", confidence: 1, evidence, sensitivity: s, snippet: first as SnippetId | SkillId }
+      : { mode: first, confidence: 1, evidence, sensitivity: s };
+    if (gs.length > 1) decision.also = gs.slice(1).map((g) => g.target);
     return { decision, scores, candidates, signals };
   }
 

@@ -14,6 +14,12 @@ describe('built-in rules, one frame', () => {
     assert.deepEqual(ids(POSES.ok, OWNER), ['gesture:ok']);
   });
 
+  it('a narrower L, like the owner\'s (thumb about 48° from the index), still counts; a thumb beside the index does not', () => {
+    assert.deepEqual(ids({ ...POSES.l, thumb: { angle: 50, curl: 0 } }, OWNER), ['gesture:l']);
+    assert.deepEqual(ids({ ...POSES.l, thumb: { angle: 45, curl: 0 } }, { ...OWNER, roll: 22 }), ['gesture:l']);
+    assert.deepEqual(ids(POSES.pointingThumbBeside, OWNER), []);
+  });
+
   it('narrow V counts as Victory even when MediaPipe labels it Pointing_Up', () => {
     assert.deepEqual(ids(POSES.victoryNarrow, OWNER, 'Pointing_Up'), ['Victory']);
   });
@@ -35,8 +41,8 @@ describe('built-in rules, one frame', () => {
   });
 
   it('GEST-06: thumbs up and down are told apart by orientation, not label', () => {
-    const up = { wrist: [0.5, 0.7] as [number, number], scale: 0.22, roll: -90 };
-    const down = { ...up, wrist: [0.5, 0.35] as [number, number], roll: 90 };
+    const up = { wrist: [0.5, 0.7] as [number, number], scale: 0.22, roll: 90 };
+    const down = { ...up, wrist: [0.5, 0.35] as [number, number], roll: -90 };
     assert.deepEqual(ids(POSES.thumb, up), ['Thumb_Up']);
     assert.deepEqual(ids(POSES.thumb, down), ['Thumb_Down']);
     assert.deepEqual(ids(POSES.thumb, down, 'Thumb_Up'), []);
@@ -47,7 +53,7 @@ describe('built-in rules, one frame', () => {
     assert.deepEqual(ids(POSES.callMe, { ...OWNER, wrist: [0.55, 0.95] }), ['gesture:call_me']);
     assert.deepEqual(ids(POSES.iLoveYou, OWNER), []);
     const halfPinky: Pose = { ...POSES.thumb, curls: [1, 1, 1, 0.25] };
-    assert.deepEqual(ids(halfPinky, { wrist: [0.5, 0.7], scale: 0.22, roll: -90 }), []);
+    assert.deepEqual(ids(halfPinky, { wrist: [0.5, 0.7], scale: 0.22, roll: 90 }), []);
   });
 
   it('GEST-06: open palm needs palm toward the camera, upright, steady and high', () => {
