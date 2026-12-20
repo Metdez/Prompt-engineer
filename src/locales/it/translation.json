@@ -1818,6 +1818,10 @@
       "help": {
         "label": "Ottieni aiuto",
         "description": "Segnala un problema, suggerisci un'idea o trova una risposta."
+      },
+      "promptEngine": {
+        "description": "Modalità, sensibilità e gesti",
+        "label": "Prompt Engine"
       }
     },
     "title": "Impostazioni"
@@ -8117,6 +8121,126 @@
     "empty": {
       "title": "Nessuna riscrittura ancora",
       "description": "Crea il tuo prompt di riscrittura o inizia da un modello qui sotto."
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "Fotocamera attiva",
+    "copyOriginal": "Copia originale",
+    "copied": "Copiato",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "via": {
+      "llm": "Riscritto",
+      "snippet": "Snippet aggiunto",
+      "passthrough": "Invariato"
+    },
+    "modes": {
+      "swarm": {
+        "label": "Sciame",
+        "description": "Agire senza chiedere, dividere il lavoro tra assistenti in parallelo e cercare sul web."
+      },
+      "research_first": {
+        "label": "Prima la ricerca",
+        "description": "Vedere come lo risolvono progetti popolari, poi proporre opzioni e una raccomandazione."
+      },
+      "keep_going": {
+        "label": "Continua",
+        "description": "Proseguire nella direzione attuale senza rispiegare."
+      },
+      "plan_first": {
+        "label": "Prima il piano",
+        "description": "Scrivere un piano e attendere il via libera. Ancora niente codice."
+      },
+      "grill_me": {
+        "label": "Mettimi alla prova",
+        "description": "Mettere in discussione l'idea e le sue ipotesi prima di fare qualsiasi cosa."
+      },
+      "review_it": {
+        "label": "Revisiona",
+        "description": "Elencare bug e rischi, dai più gravi. Non cambiare ancora nulla."
+      }
+    },
+    "snippets": {
+      "prove_it": "Dimostralo",
+      "test_first": "Prima i test",
+      "simplify": "Semplifica",
+      "diagnose_first": "Prima la diagnosi",
+      "careful": "Con cautela"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "Trasforma il modo in cui detti un prompt in uno più preciso prima di incollarlo.",
+      "enabled": "Prompt Engine attivo",
+      "camera": "Usa fotocamera",
+      "cameraDescription": "Legge i segni della mano e i movimenti della testa mentre tieni premuta la scorciatoia.",
+      "rewrite": "Riscrivi con il modello locale",
+      "rewriteDescription": "Se disattivato, lo snippet della modalità viene aggiunto dopo le tue parole.",
+      "privacy": "La fotocamera è attiva solo mentre registri. Non viene salvato nulla di visivo.",
+      "modesTitle": "Modalità",
+      "modesDescription": "Un segno della mano tenuto vince sempre. Disattiva una modalità o modifica ciò che aggiunge.",
+      "edit": "Modifica",
+      "edited": "Modificato",
+      "editMode": "Modifica {{mode}}",
+      "toggleMode": "{{mode}} attivo o disattivo"
+    },
+    "sensitivity": {
+      "title": "Sensibilità",
+      "fewer": "Meno modalità",
+      "more": "Più modalità",
+      "zone": {
+        "fewer": "Meno",
+        "balanced": "Bilanciato",
+        "more": "Più spesso"
+      },
+      "hint": {
+        "fewer": "Le modalità si attivano solo con indizi chiari e forti.",
+        "balanced": "Le modalità si attivano con la maggior parte degli indizi chiari.",
+        "more": "Le modalità si attivano spesso; contano anche piccoli indizi."
+      }
+    },
+    "editor": {
+      "title": "Modifica {{mode}}",
+      "help": "Aggiunto al tuo prompt quando si attiva questa modalità.",
+      "count": "{{chars}} / {{max}} caratteri",
+      "reset": "Ripristina predefinito"
+    },
+    "teach": {
+      "title": "Insegna un gesto",
+      "intro": "Insegna un tuo segno della mano e scegli cosa fa.",
+      "open": "Insegna un gesto",
+      "step": "Passo {{n}} di {{total}}",
+      "explain": "Mostra alla fotocamera un segno della mano e tienilo fermo. Prima registri la mano a riposo, poi il segno. Si salvano solo numeri sulle articolazioni, mai un'immagine.",
+      "startCamera": "Avvia fotocamera",
+      "restInstruction": "Tieni la mano rilassata nell'inquadratura, poi premi Registra.",
+      "poseInstruction": "Fai il tuo segno, tienilo fermo, poi premi Registra.",
+      "reviewHelp": "Dai un nome al segno e scegli cosa fa.",
+      "record": "Registra",
+      "retake": "Ripeti",
+      "name": "Nome",
+      "target": "Cosa fa",
+      "modesGroup": "Modalità",
+      "snippetsGroup": "Snippet",
+      "unavailable": "La fotocamera non è disponibile. Controlla che nessun'altra app la stia usando.",
+      "hint": {
+        "frames": "Tieni tutta la mano nell'inquadratura.",
+        "still": "Tieni ferma la mano.",
+        "sameHand": "Usa sempre la stessa mano.",
+        "inFrame": "Tieni tutte le dita nell'inquadratura.",
+        "closer": "Avvicina la mano.",
+        "identical": "Muovi leggermente la mano tra un campione e l'altro.",
+        "vary": "Mantieni una sola forma.",
+        "similar": "Troppo simile a {{name}}. Prova un segno più distinto.",
+        "retry": "Riprova."
+      }
+    },
+    "onboarding": {
+      "title": "Usare anche la fotocamera?",
+      "body": "Prompt Engine può leggere segni della mano e movimenti della testa mentre tieni premuta la scorciatoia e trasformarli in un prompt più preciso.",
+      "allow": "Consenti fotocamera",
+      "continue": "Continua",
+      "skip": "Continua senza fotocamera",
+      "blocked": "L'accesso alla fotocamera è disattivato nelle impostazioni di sistema. La dettatura funziona anche senza.",
+      "openSettings": "Apri impostazioni di sistema"
     }
   }
 }

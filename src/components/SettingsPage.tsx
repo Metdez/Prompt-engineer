@@ -142,6 +142,7 @@ import WorkspacePeopleSection from "./settings/WorkspacePeopleSection";
 import WorkspaceTeamspacesSection from "./settings/WorkspaceTeamspacesSection";
 import WorkspaceDeveloperSection from "./settings/WorkspaceDeveloperSection";
 import HelpSection from "./settings/HelpSection";
+import { PromptEngineSettings } from "../promptengine/ui/PromptEngineSettings"; // PE-SEAM UI3
 import type { PlansBillingRequest, SettingsSectionType } from "../lib/settingsNav";
 import {
   resolveBillingView,
@@ -3174,6 +3175,9 @@ EOF`,
             )}
           </div>
         );
+
+      case "promptEngine": // PE-SEAM UI3: the gesture teacher is wired with the host
+        return <PromptEngineSettings />;
 
       case "hotkeys":
       case "speechToText":

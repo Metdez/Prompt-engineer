@@ -1,15 +1,52 @@
-// Main-process privacy helpers for signal capture. Not yet called from main.js:
-// the integration wires them on the dictation window's session.
+// Main-process privacy helpers for signal capture, called from main.js (PE-SEAM S7).
+const fs = require("fs");
+const path = require("path");
 
 // MediaPipe tasks-vision posts usage logs here on every task create/close, with no option to turn it off.
-const TELEMETRY_URLS = ["*://odml.pa.googleapis.com/*"];
+const TELEMETRY_HOST = "odml.pa.googleapis.com";
 
 /**
- * Cancels every request to MediaPipe's telemetry host.
- * Electron allows one onBeforeRequest listener per session, so this must be the session's only one.
+ * True for a request to MediaPipe's telemetry host. Electron allows one onBeforeRequest
+ * listener per session and upstream's network guard already owns it, so the guard's
+ * isAllowed check calls this instead of a second listener.
  */
-function blockMediaPipeTelemetry(session) {
-  session.webRequest.onBeforeRequest({ urls: TELEMETRY_URLS }, (_details, callback) => callback({ cancel: true }));
+function isMediaPipeTelemetry(url) {
+  try {
+    return new URL(url).hostname === TELEMETRY_HOST;
+  } catch {
+    return false;
+  }
+}
+
+// The MediaPipe runtime and models are served from disk under this scheme; never from a CDN.
+const ASSET_SCHEME = "pe-asset";
+const ASSET_TYPES = { ".js": "text/javascript", ".wasm": "application/wasm", ".task": "application/octet-stream" };
+
+/** Must run before the app is ready. fetch and wasm streaming need a standard, secure scheme. */
+function registerAssetScheme(protocol) {
+  protocol.registerSchemesAsPrivileged([
+    { scheme: ASSET_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
+  ]);
+}
+
+/** Serves pe-asset://mediapipe/<file> from dir (resources/mediapipe), and nothing outside it. */
+function serveMediaPipeAssets(protocol, dir) {
+  const root = path.resolve(dir);
+  protocol.handle(ASSET_SCHEME, async (request) => {
+    const url = new URL(request.url);
+    const file = path.resolve(root, `.${decodeURIComponent(url.pathname)}`);
+    const type = ASSET_TYPES[path.extname(file)];
+    if (url.hostname !== "mediapipe" || !file.startsWith(root + path.sep) || !type) {
+      return new Response(null, { status: 404 });
+    }
+    try {
+      // Any origin: the dev server page is http://localhost and the packaged page is file://.
+      const headers = { "content-type": type, "access-control-allow-origin": "*" };
+      return new Response(await fs.promises.readFile(file), { headers });
+    } catch {
+      return new Response(null, { status: 404 });
+    }
+  });
 }
 
 /** True when a URL is our own page: the packaged file:// app, or the dev server origin. */
@@ -50,4 +87,11 @@ async function requestCameraAccess(systemPreferences, platform = process.platfor
   return false; // denied or restricted: the user must change it in System Settings
 }
 
-module.exports = { blockMediaPipeTelemetry, isAppUrl, restrictMediaPermission, requestCameraAccess };
+module.exports = {
+  isMediaPipeTelemetry,
+  isAppUrl,
+  restrictMediaPermission,
+  requestCameraAccess,
+  registerAssetScheme,
+  serveMediaPipeAssets,
+};

@@ -23,6 +23,7 @@ test("signed out shows no workspace group", async () => {
     "general",
     "toneStyle",
     "hotkeys",
+    "promptEngine",
     "plansBilling",
     "speechToText",
     "llms",
@@ -86,6 +87,7 @@ test("admin sees Developer last in the workspace group", async () => {
       "account",
       "account",
       "account",
+      "account",
       "workspace",
       "workspace",
       "workspace",
@@ -131,6 +133,7 @@ test("Tone & Style sits right after Preferences", async () => {
     "general",
     "toneStyle",
     "hotkeys",
+    "promptEngine",
   ]);
 });
 

@@ -309,6 +309,8 @@ process.on("unhandledRejection", (reason, promise) => {
 
 // Import helper module classes (but don't instantiate yet - wait for app.whenReady())
 const EnvironmentManager = require("./src/helpers/environment");
+const peMain = require("./src/promptengine/main/privacy.js"); // PE-SEAM S7
+peMain.registerAssetScheme(require("electron").protocol); // PE-SEAM S7: before ready
 const WindowManager = require("./src/helpers/windowManager");
 const DatabaseManager = require("./src/helpers/database");
 const ClipboardManager = require("./src/helpers/clipboard");
@@ -1681,8 +1683,20 @@ async function startApp() {
   installManagedNetworkGuard({
     app,
     session,
-    isAllowed: (url) => ipcHandlers.isProductNetworkAllowed(url),
+    // PE-SEAM S7: MediaPipe telemetry is cancelled in the session's one request listener.
+    isAllowed: (url) => !peMain.isMediaPipeTelemetry(url) && ipcHandlers.isProductNetworkAllowed(url),
   });
+  // PE-SEAM S7: camera/mic for our own pages only; MediaPipe files from disk; macOS camera prompt on request.
+  peMain.restrictMediaPermission(session.defaultSession, DevServerManager.getAppUrl());
+  peMain.serveMediaPipeAssets(
+    require("electron").protocol,
+    app.isPackaged
+      ? path.join(process.resourcesPath, "mediapipe")
+      : path.join(__dirname, "resources", "mediapipe")
+  );
+  ipcMain.handle("pe-request-camera-access", () =>
+    peMain.requestCameraAccess(require("electron").systemPreferences)
+  );
   await managedDevicePolicy.start();
   const effectivePolicyReady = ipcHandlers.refreshEffectivePolicy();
   if (managedDevicePolicy.getSnapshot().localOnly) await effectivePolicyReady;

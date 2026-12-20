@@ -1912,6 +1912,10 @@
       "help": {
         "label": "Get help",
         "description": "Report a problem, suggest an idea, or find an answer."
+      },
+      "promptEngine": {
+        "description": "Modes, sensitivity & gestures",
+        "label": "Prompt Engine"
       }
     },
     "title": "Settings"
@@ -8093,6 +8097,126 @@
     "empty": {
       "title": "No rewrites yet",
       "description": "Create your own rewrite prompt or start from a template below."
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "Camera on",
+    "copyOriginal": "Copy original",
+    "copied": "Copied",
+    "cancel": "Cancel",
+    "save": "Save",
+    "via": {
+      "llm": "Rewritten",
+      "snippet": "Snippet added",
+      "passthrough": "Unchanged"
+    },
+    "modes": {
+      "swarm": {
+        "label": "Swarm",
+        "description": "Act without asking, split the work across parallel helpers and search the web."
+      },
+      "research_first": {
+        "label": "Research first",
+        "description": "Look up how popular projects solve it, then give options and a recommendation."
+      },
+      "keep_going": {
+        "label": "Keep going",
+        "description": "Continue the current direction without re-explaining."
+      },
+      "plan_first": {
+        "label": "Plan first",
+        "description": "Write a plan and wait for a go-ahead. No code yet."
+      },
+      "grill_me": {
+        "label": "Grill me",
+        "description": "Question the idea and its assumptions before doing anything."
+      },
+      "review_it": {
+        "label": "Review it",
+        "description": "List bugs and risks, most serious first. Change nothing yet."
+      }
+    },
+    "snippets": {
+      "prove_it": "Prove it",
+      "test_first": "Test first",
+      "simplify": "Simplify",
+      "diagnose_first": "Diagnose first",
+      "careful": "Careful"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "Turns how you deliver a prompt into a sharper one before it is pasted.",
+      "enabled": "Prompt Engine on",
+      "camera": "Use camera",
+      "cameraDescription": "Reads hand signs and head movement while you hold the hotkey.",
+      "rewrite": "Rewrite with local model",
+      "rewriteDescription": "When off, the mode's snippet is added after your words.",
+      "privacy": "Camera is on only while you record. Nothing visual is saved.",
+      "modesTitle": "Modes",
+      "modesDescription": "A held hand sign always wins. Turn a mode off or edit what it adds.",
+      "edit": "Edit",
+      "edited": "Edited",
+      "editMode": "Edit {{mode}}",
+      "toggleMode": "{{mode}} on or off"
+    },
+    "sensitivity": {
+      "title": "Sensitivity",
+      "fewer": "Fewer modes",
+      "more": "More modes",
+      "zone": {
+        "fewer": "Fewer",
+        "balanced": "Balanced",
+        "more": "More often"
+      },
+      "hint": {
+        "fewer": "Modes fire only on clear, strong cues.",
+        "balanced": "Modes fire on most clear cues.",
+        "more": "Modes fire often; small cues count."
+      }
+    },
+    "editor": {
+      "title": "Edit {{mode}}",
+      "help": "Added to your prompt when this mode fires.",
+      "count": "{{chars}} / {{max}} characters",
+      "reset": "Reset to default"
+    },
+    "teach": {
+      "title": "Teach a gesture",
+      "intro": "Teach a hand sign of your own and choose what it does.",
+      "open": "Teach a gesture",
+      "step": "Step {{n}} of {{total}}",
+      "explain": "Show the camera a hand sign and hold it steady. You record your hand at rest first, then the sign. Only hand-joint numbers are saved, never a picture.",
+      "startCamera": "Start camera",
+      "restInstruction": "Rest your hand in view, relaxed, then press Record.",
+      "poseInstruction": "Make your hand sign, hold it steady, then press Record.",
+      "reviewHelp": "Name the sign and choose what it does.",
+      "record": "Record",
+      "retake": "Retake",
+      "name": "Name",
+      "target": "What it does",
+      "modesGroup": "Modes",
+      "snippetsGroup": "Snippets",
+      "unavailable": "The camera isn't available. Check that no other app is using it.",
+      "hint": {
+        "frames": "Keep your whole hand in view.",
+        "still": "Hold the hand still.",
+        "sameHand": "Use the same hand throughout.",
+        "inFrame": "Keep all fingers inside the frame.",
+        "closer": "Move the hand closer.",
+        "identical": "Move the hand slightly between samples.",
+        "vary": "Hold one shape.",
+        "similar": "Too close to {{name}}. Try a more distinct sign.",
+        "retry": "Try again."
+      }
+    },
+    "onboarding": {
+      "title": "Use the camera too?",
+      "body": "Prompt Engine can read hand signs and head movement while you hold the hotkey, and turn them into a sharper prompt.",
+      "allow": "Allow camera",
+      "continue": "Continue",
+      "skip": "Continue without camera",
+      "blocked": "Camera access is off in system settings. Dictation still works without it.",
+      "openSettings": "Open System Settings"
     }
   }
 }

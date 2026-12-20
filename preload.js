@@ -171,6 +171,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   dictationLifecycleStateChanged: (state, attempt, voiceAgentRequested = false) =>
     ipcRenderer.invoke("dictation-lifecycle-state-changed", state, attempt, voiceAgentRequested),
 
+  // PE-SEAM S11: macOS camera prompt when the user turns the camera on; true elsewhere.
+  peRequestCameraAccess: () => ipcRenderer.invoke("pe-request-camera-access"),
+
   // Database functions
   saveTranscription: (text, rawText, options) =>
     ipcRenderer.invoke("db-save-transcription", text, rawText, options),
