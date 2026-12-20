@@ -17,12 +17,12 @@ Upstream code reaches Prompt Engine only through `src/promptengine/host.ts` (the
 | S1 | `src/hooks/useAudioRecording.js` | `onStateChange` callback, next to `wasRecordingRef.current = isRecording` | Rising edge: `promptEngine.begin({source})`; falling edge: `promptEngine.end()`. Hooking the edge (not start/stop) covers Esc-cancel, force-stop and streaming fallbacks. | 1 |
 | S1 | `src/hooks/useAudioRecording.js` | effect cleanup, `if (wasRecordingRef.current)` block | `promptEngine.end()` when the hook unmounts mid-recording (no state report there). | 1 |
 | S2 | `src/helpers/audioManager.js` | `processWithReasoningModel`, the `ReasoningService.processText` config | For `inferenceScope === "dictationCleanup"` only: `modeInstruction: await promptEngine.modeBlock()` (null when disabled). | 1 |
-| S3 | `src/services/BaseReasoningService.ts` | `getSystemPrompt`; field `ReasoningConfig.modeInstruction` | Appends `config.modeInstruction` after a blank line; no instruction = byte-identical upstream prompt. Every provider builds its prompt here via `config.systemPrompt \|\| ctx.getSystemPrompt(...)`. | 1 |
+| S3 | `src/services/BaseReasoningService.ts` → `src/config/prompts.ts` | `getSystemPrompt` passes `config.modeInstruction` to `getCleanupSystemPrompt`, which appends it last after a blank line (field `ReasoningConfig.modeInstruction`). No instruction = byte-identical upstream prompt. `wrapCleanupTranscript(text, withMode)` in `src/config/prompts/index.ts`, `ReasoningService.processText` and `local.ts` switches the transcript footer only when an instruction is present. Every provider builds its prompt via `config.systemPrompt \|\| ctx.getSystemPrompt(...)`. | 6 (landed by the prompt-layer PR #3) |
 | S4 | `src/hooks/useAudioRecording.js` | `onTranscriptionComplete`, after snippet expansion, before `setTranscript` / save / `safePaste` | `result.text = (await promptEngine.finalize({rawTranscript: result.rawText ?? result.text, llmText: result.text})).text`; skipped for selection edits and assistant conversations. | 1 |
 
 Known gaps for later phases (not edits yet):
 
-- `src/services/ai/inferenceProviders/local.ts`: the tuned cleanup-profile path (`getCleanupPromptProfile`) builds its own prompt and bypasses S3. Phase 6 adds `|| !!config.modeInstruction` to its bypass check.
+- `src/services/ai/inferenceProviders/local.ts`: the tuned cleanup-profile path (`getCleanupPromptProfile`, top of `processText`) builds its own prompt and still bypasses S3 when a tuned model is selected. Phase 6 should add `|| !!config.modeInstruction` to its bypass check.
 - S4 passes `llmText: result.text` whether or not cleanup ran; upstream has no "cleanup applied" flag. Phase 9 adds one through `_takePendingResultExtras` in `audioManager.js`.
 - S5/S6 (mode in history), S7 (session permission handlers), S8 (camera plist/entitlement), S10 (UI mount) and S11 (preload) are not wired yet.
 
@@ -34,24 +34,29 @@ Generated, not hand-written. Regenerate with:
 git diff --stat 7525d6b -- . ':!src/promptengine' ':!test/promptengine' ':!.planning' ':!FORK-DIFFS.md'
 ```
 
-As of this commit:
+As of this commit (seam rows in bold; everything else is listed for the area that made it):
 
-| File | Why |
-|------|-----|
-| `.claude/CLAUDE.md` | Our project instructions (not upstream code) |
-| `CLAUDE.md` | Our project instructions (upstream's is in `docs/upstream/`) |
-| `package.json` | Test glob `test/**/*.test.{js,ts}` so TS tests run |
-| `src/helpers/audioManager.js` | Seam S2 (+ one import) |
-| `src/hooks/useAudioRecording.js` | Seams S1 and S4 (+ one import) |
-| `src/services/BaseReasoningService.ts` | Seam S3 and the `modeInstruction` field |
-| `tsconfig.json` | New: strict typecheck for `src/promptengine/**` and its tests |
+| File | Why | Area |
+|------|-----|------|
+| `.claude/CLAUDE.md`, `CLAUDE.md` | Our project instructions (upstream's are in `docs/upstream/`) | 1 |
+| `.gitignore` | Our ignores (owner photos, build output) | 1 |
+| `package.json`, `package-lock.json` | Test glob `test/**/*.test.{js,ts}`; MediaPipe pin and scripts | 1 / 3 |
+| `tsconfig.json` | New: strict typecheck for `src/promptengine/**` and its tests | 1 |
+| **`src/hooks/useAudioRecording.js`** | **S1, S4** (+ one import) | 1 |
+| **`src/helpers/audioManager.js`** | **S2** (+ one import) | 1 |
+| **`src/services/BaseReasoningService.ts`** | **S3** and `ReasoningConfig.modeInstruction` | 6 |
+| **`src/config/prompts.ts`**, **`src/config/prompts/index.ts`**, **`src/services/ReasoningService.ts`**, **`src/services/ai/inferenceProviders/local.ts`** | **S3**: append the instruction; transcript footer when an instruction is present | 6 |
+| `model-registry/registry/local-gguf.json`, `src/models/modelRegistryData.json`, `src/models/registryMetadata.json`, `src/models/localSetupTable.json` | Local model catalogue: Qwen3.5 2B default | 6 |
+| `scripts/pe-eval-rewrite.mjs` | Rewrite eval | 6 |
+| `scripts/download-mediapipe.js`, `scripts/mediapipe-pins.json` | MediaPipe asset download, SHA-pinned | 3 |
+| `test/components/localSetupSettings.test.js`, `test/components/localSetupStep.test.js`, `test/components/openwhisprLocalModels.test.js`, `test/config/localSetup.test.js` | Upstream tests updated for the catalogue change | 6 |
 
 ## Strip freeze list
 
 Phase 2 deletes around these and never changes or removes them:
 
-- Every line marked `// PE-SEAM`, the `import { promptEngine } from "../promptengine/host"` lines, and `ReasoningConfig.modeInstruction`.
-- The files that hold them must survive the strip: `src/hooks/useAudioRecording.js`, `src/helpers/audioManager.js` (`processWithReasoningModel`), `src/services/BaseReasoningService.ts` (`getSystemPrompt`).
+- Every line marked `// PE-SEAM`, the `import { promptEngine } from "../promptengine/host"` lines, `ReasoningConfig.modeInstruction`, and the `modeInstruction` / `withMode` lines in `src/config/prompts.ts`, `src/config/prompts/index.ts`, `ReasoningService.processText` and `local.ts`.
+- The files that hold them must survive the strip: `src/hooks/useAudioRecording.js`, `src/helpers/audioManager.js` (`processWithReasoningModel`), `src/services/BaseReasoningService.ts` (`getSystemPrompt`), `src/config/prompts.ts` (`getCleanupSystemPrompt`).
 - Everything under `src/promptengine/` and `test/promptengine/`.
 - Phase 6's model-catalogue data and Phase 8's hotkey files (see ownership).
 

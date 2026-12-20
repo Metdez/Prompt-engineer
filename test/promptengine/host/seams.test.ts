@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 // S2/S3 boundary: with no instruction the cleanup system prompt is byte-identical to upstream's.
@@ -63,13 +63,16 @@ describe("upstream import boundary", () => {
   });
 
   it("no upstream file imports a Prompt Engine internal", () => {
-    const files = execFileSync(
-      "git",
-      ["ls-files", "*.js", "*.jsx", "*.ts", "*.tsx", "*.cjs", "*.mjs"],
-      { encoding: "utf8" }
-    )
+    // Upstream files = files present in the import commit (our own later scripts and tools are not upstream).
+    const imported = execFileSync("git", ["ls-tree", "-r", "--name-only", "7525d6b"], {
+      encoding: "utf8",
+      maxBuffer: 1 << 26,
+    });
+    const files = imported
       .split("\n")
-      .filter((f) => f && !f.startsWith("src/promptengine/") && !f.startsWith("test/"));
+      .filter(
+        (f) => /\.(js|jsx|ts|tsx|cjs|mjs)$/.test(f) && !f.startsWith("test/") && existsSync(f)
+      );
     assert.ok(files.length > 100);
     const offenders = files.flatMap((f) =>
       badPromptEngineImports(readFileSync(f, "utf8")).map((spec) => `${f}: ${spec}`)
