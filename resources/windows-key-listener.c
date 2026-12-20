@@ -31,6 +31,11 @@ static BOOL g_shiftDown = FALSE;
 static BOOL g_leftWinDown = FALSE;
 static BOOL g_rightWinDown = FALSE;
 static BOOL g_altGrCtrlDown = FALSE;
+// Another key went down while the target was held (reported once per press,
+// with no key identity).
+static BOOL g_interrupted = FALSE;
+static BOOL g_altGrReported = FALSE;
+static int g_menuMasksSent = 0;
 
 // Single-producer (hook thread) / single-consumer (output thread) ring buffer
 // so LowLevelKeyboardProc never blocks the Raw Input Thread on stdout pipe I/O.
@@ -38,7 +43,9 @@ typedef enum {
     EVENT_NONE = 0,
     EVENT_READY = 1,
     EVENT_KEY_DOWN = 2,
-    EVENT_KEY_UP = 3
+    EVENT_KEY_UP = 3,
+    EVENT_KEY_INTERRUPTED = 4,
+    EVENT_ALTGR = 5
 } OutputEventType;
 
 #define OUTPUT_QUEUE_CAPACITY 256
@@ -86,6 +93,12 @@ static DWORD WINAPI OutputThreadProc(LPVOID param) {
             } else if (event == EVENT_KEY_UP) {
                 printf("KEY_UP\n");
                 flushed = TRUE;
+            } else if (event == EVENT_KEY_INTERRUPTED) {
+                printf("KEY_INTERRUPTED\n");
+                flushed = TRUE;
+            } else if (event == EVENT_ALTGR) {
+                printf("ALTGR\n");
+                flushed = TRUE;
             }
         }
         if (flushed) {
@@ -122,6 +135,23 @@ static void StopOutputThread(void) {
 // press, so AltGr must not satisfy a Ctrl+Alt hotkey. See #2762.
 static BOOL IsAltGrCtrl(const KBDLLHOOKSTRUCT* kbd) {
     return kbd->vkCode == VK_LCONTROL && (kbd->scanCode & 0x200);
+}
+
+// A lone Right Alt press and release activates the focused window's menu bar,
+// which can swallow the paste that follows. Like AutoHotkey's #MenuMaskKey,
+// send the unassigned key 0xE8 while Alt is down. It is sent at press time:
+// input injected from this callback is queued after the event being handled,
+// so sending it on release would arrive after the Alt-up. Tagged so this hook ignores it.
+static void SendMenuMaskKey(void) {
+    INPUT inputs[2];
+    ZeroMemory(inputs, sizeof(inputs));
+    inputs[0].type = INPUT_KEYBOARD;
+    inputs[0].ki.wVk = 0xE8;
+    inputs[0].ki.dwExtraInfo = OPENWHISPR_INJECTED_EXTRA_INFO;
+    inputs[1] = inputs[0];
+    inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
+    SendInput(2, inputs, sizeof(INPUT));
+    g_menuMasksSent++;
 }
 
 static BOOL IsCtrlVk(DWORD vkCode) {
@@ -320,6 +350,14 @@ LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
             SyncModifierState(kbd->vkCode);
         }
 
+        // Any other non-modifier key while the target is held (AltGr typing @,
+        // Right Option-style accents) lets the app cancel a hold not yet recording.
+        if (g_isKeyDown && isKeyDown && !isModifierEvent && kbd->vkCode != g_targetVk &&
+            !g_interrupted) {
+            g_interrupted = TRUE;
+            EnqueueOutputEvent(EVENT_KEY_INTERRUPTED);
+        }
+
         // Stop an active press as soon as one of its required modifiers is released.
         if (g_isKeyDown && isKeyUp && IsRequiredModifierEvent(kbd->vkCode) &&
             !AreRequiredModifiersPressed()) {
@@ -356,6 +394,15 @@ LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
                 // Only trigger if modifiers are satisfied and not already down
                 if (!g_isKeyDown && AreRequiredModifiersPressed()) {
                     g_isKeyDown = TRUE;
+                    g_interrupted = FALSE;
+                    // Right Alt is AltGr on this layout: say so once, so Settings can explain.
+                    if (g_targetVk == VK_RMENU && g_altGrCtrlDown && !g_altGrReported) {
+                        g_altGrReported = TRUE;
+                        EnqueueOutputEvent(EVENT_ALTGR);
+                    }
+                    if (g_targetVk == VK_RMENU && !g_ctrlDown && !g_altGrCtrlDown) {
+                        SendMenuMaskKey();
+                    }
                     EnqueueOutputEvent(EVENT_KEY_DOWN);
                 }
             } else if (isKeyUp) {

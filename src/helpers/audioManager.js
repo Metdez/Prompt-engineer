@@ -270,6 +270,7 @@ import {
   STT_EXPERIMENT_CONFIG_TTL_MS,
 } from "./dictationStreamingRouting";
 import { selectedFourierBatch } from "./fourierPilotSelection";
+import { promptEngine } from "../promptengine/host";
 
 const REASONING_CACHE_TTL = 30000; // 30 seconds
 
@@ -3629,6 +3630,10 @@ class AudioManager {
         {
           ...config,
           busyWaitMs: DICTATION_MODEL_BUSY_WAIT_MS,
+          // PE-SEAM S2
+          ...(config?.inferenceScope === "dictationCleanup" && {
+            modeInstruction: await promptEngine.modeBlock(),
+          }),
         },
         onScriptHandled
       );
