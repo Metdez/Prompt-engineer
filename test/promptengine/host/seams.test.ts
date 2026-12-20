@@ -47,8 +47,14 @@ describe("PE-SEAM S3: cleanup system prompt", () => {
 // Upstream code may import only the facade (and contract types) from src/promptengine.
 const PE_IMPORT = /(?:from\s*|require\(\s*|import\(\s*)["']([^"']*promptengine\/[^"']*)["']/g;
 const ALLOWED = /promptengine\/(host|contracts)(\.ts|\.js)?$/;
-// Named exceptions, each listed in FORK-DIFFS.md. Main process cannot use the renderer facade.
-const EXCEPTIONS = new Set(["src/helpers/windowManager.js: ../promptengine/hotkeys/reducer"]);
+// Named exceptions by exact "file: specifier", each listed in FORK-DIFFS.md; never a whole directory.
+const EXCEPTIONS = new Set([
+  // Main process cannot use the renderer facade.
+  "src/helpers/windowManager.js: ../promptengine/hotkeys/reducer",
+  // UI mount entry points (Interface PR #10).
+  "src/App.jsx: ./promptengine/ui/overlay",
+  "src/components/SettingsPage.tsx: ../promptengine/ui/PromptEngineSettings",
+]);
 
 export function badPromptEngineImports(source: string): string[] {
   return [...source.matchAll(PE_IMPORT)].map((m) => m[1]).filter((spec) => !ALLOWED.test(spec));
