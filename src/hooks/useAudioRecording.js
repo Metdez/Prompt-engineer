@@ -54,6 +54,7 @@ import {
   shouldShowStreamingPreview,
 } from "../utils/transcriptionPreview";
 import { canStartDictation } from "../utils/dictationReadiness";
+import { promptEngine } from "../promptengine/host";
 import { recordCleanupFailure } from "../stores/cleanupFailureStore";
 import { describeTransformError } from "../utils/describeTransformError";
 import { subscribeAccountBoundary, subscribeAuthBoundary } from "../lib/authRequestContext";
@@ -978,6 +979,10 @@ export const useAudioRecording = (toast, options = {}) => {
           // End the media session the instant recording ends, not after transcription.
           if (wasRecordingRef.current) endMediaPauseSession();
         }
+        // PE-SEAM S1
+        if (isRecording && !wasRecordingRef.current)
+          promptEngine.beginSession({ sessionId: "", language: "" });
+        if (!isRecording && wasRecordingRef.current) promptEngine.endSession();
         wasRecordingRef.current = isRecording;
         setIsRecording(isRecording);
         setIsProcessing(isProcessing);
@@ -1133,6 +1138,14 @@ export const useAudioRecording = (toast, options = {}) => {
               uiLanguage
             );
           }
+          // PE-SEAM S4
+          if (!result.selectionEdit?.sessionId && !result.assistantConversation)
+            result.text = (
+              await promptEngine.finalize({
+                transcript: result.text,
+                cleanupEnabled: !!getSettings().useCleanupModel,
+              })
+            ).text;
 
           setTranscript(result.text);
           if (result.assistantConversation && outlivedAccount) {
@@ -1923,6 +1936,7 @@ export const useAudioRecording = (toast, options = {}) => {
       // cleanup() ends recording without a state report, so release these here.
       if (wasRecordingRef.current) {
         wasRecordingRef.current = false;
+        promptEngine.cancelSession(); // PE-SEAM S1
         window.electronAPI?.unregisterCancelHotkey?.();
       }
       endMediaPauseSession();
