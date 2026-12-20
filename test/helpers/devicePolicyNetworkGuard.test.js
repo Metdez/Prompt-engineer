@@ -97,6 +97,27 @@ test("model downloads reach only Hugging Face, GitHub release assets and loopbac
   }
 });
 
+test("the update notice session reaches only its releases list", async () => {
+  const { RELEASES_URL } = require("../../src/helpers/updateNotice");
+  const app = new EventEmitter();
+  const remove = installManagedNetworkGuard({ app, session, isAllowed: () => false });
+  const notice = session.fromPartition("update-notice");
+  try {
+    for (const kind of ["request", "headers"]) {
+      assert.equal(await decide(notice, kind, RELEASES_URL), false);
+      assert.equal(
+        await decide(notice, kind, "https://api.github.com/repos/Metdez/Prompt-engineer/issues"),
+        true
+      );
+      assert.equal(await decide(notice, kind, "https://api.github.com/user"), true);
+    }
+    // Nowhere else gains that URL.
+    assert.equal(await decide(session.defaultSession, "request", RELEASES_URL), true);
+  } finally {
+    remove();
+  }
+});
+
 test("the guard permits /api/desktop-signin/token on control origins during required sign-in", async () => {
   const app = new EventEmitter();
   const snapshot = {

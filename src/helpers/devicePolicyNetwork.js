@@ -67,8 +67,13 @@ function downloadAllowed(target) {
 function installManagedNetworkGuard({ app, session, isAllowed }) {
   const assetSession = require("./downloadUtils").getAssetDownloadSession();
   const sessions = new Set();
+  // The ask-once update notice (updateNotice.js) may make exactly one request, after a yes.
+  const { RELEASES_URL } = require("./updateNotice");
+  const noticeSession = session.fromPartition("update-notice", { cache: false });
+  const noticeAllowed = (url) => url === RELEASES_URL;
   const guard = (target) => {
-    const allowed = target === assetSession ? downloadAllowed : isAllowed;
+    const allowed =
+      target === assetSession ? downloadAllowed : target === noticeSession ? noticeAllowed : isAllowed;
     sessions.add(target);
     const filter = { urls: ["http://*/*", "https://*/*", "ws://*/*", "wss://*/*"] };
     target.webRequest.onBeforeRequest(filter, (details, callback) =>
@@ -82,6 +87,7 @@ function installManagedNetworkGuard({ app, session, isAllowed }) {
   // Created before the listener below, so guarded here.
   guard(assetSession);
   guard(session.fromPartition("electron-updater", { cache: false }));
+  guard(noticeSession);
   app.on("session-created", guard);
   return () => {
     app.removeListener("session-created", guard);

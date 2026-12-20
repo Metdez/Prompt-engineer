@@ -169,7 +169,8 @@
   ],
   "mac": {
     "category": "public.app-category.productivity",
-    "target": ["dmg", "zip"],
+    "target": ["dmg"],
+    "artifactName": "Prompt-Engine-${version}-mac-${arch}.${ext}",
     "icon": "src/assets/icon.icns",
     "gatekeeperAssess": false,
     "hardenedRuntime": true,
@@ -277,6 +278,7 @@
     ]
   },
   "nsis": {
+    "artifactName": "Prompt-Engine-${version}-windows-${arch}-setup.${ext}",
     "oneClick": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
