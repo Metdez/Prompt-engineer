@@ -43,14 +43,17 @@ Nothing from the owner's handed-over list is cut or deferred. Owner decisions st
 
 ### Modes (MODE)
 
-- [ ] **MODE-01**: Swarm fires on a loud voice, a lot of motion, a frown, or the swarm hand gesture.
-- [ ] **MODE-02**: Research first fires on a furrowed brow, a head tilt, or long pauses.
-- [ ] **MODE-03**: Keep going fires on a smile, a nod, or a thumbs-up.
+- [ ] **MODE-01**: Swarm fires on a loud voice, a lot of motion, a frown, or the two-fingers-up hand gesture.
+- [ ] **MODE-02**: Research first fires on a furrowed brow, a head tilt, long pauses, or the "L" hand gesture.
+- [ ] **MODE-03**: Keep going fires on a smile, a nod, a thumbs-up, or the OK hand gesture.
 - [ ] **MODE-04**: Each recording yields at most one mode; a hand gesture always wins, and on a near-tie Research first beats Swarm *(default, owner may change)*.
 - [ ] **MODE-05**: Detection is liberal by default, and one sensitivity slider makes every mode fire more or less easily.
 - [ ] **MODE-06**: Modes do not fire at random: a signal must persist, cannot re-fire immediately, and ordinary talking movement is discounted.
 - [ ] **MODE-07**: Swarm and Research first still fire from voice signals when the camera is off *(default, owner may change)*.
 - [ ] **MODE-08**: User can turn off any mode, or the whole mode system, and the app then behaves as plain dictation.
+- [ ] **MODE-09**: Plan first fires on an open palm held toward the camera: the AI plans and waits for a go-ahead instead of writing code. Gesture only.
+- [ ] **MODE-10**: Grill me fires on the "call me" gesture (thumb and little finger out): the AI questions the idea and its assumptions before doing anything. Gesture only.
+- [ ] **MODE-11**: Review it fires on a thumbs-down: the AI lists bugs and risks, most serious first, and changes nothing yet. Gesture only.
 
 ### Prompt layer (PRMT)
 
@@ -61,10 +64,13 @@ Nothing from the owner's handed-over list is cut or deferred. Owner decisions st
 - [ ] **PRMT-05**: A rewrite that answers the prompt instead of rewriting it, balloons in length, or drops numbers, names or file paths is rejected and the fallback is used.
 - [ ] **PRMT-06**: User can download a general-purpose local rewrite model in the app (default and a smaller tier for weak machines), chosen by a measured evaluation.
 - [ ] **PRMT-07**: User can edit each mode's instruction/snippet in settings and reset it to the default.
+- [ ] **PRMT-08**: The app ships a library of further ready-made skill snippets drawn from the most-used public skills (Prove it, Test first, Simplify, Diagnose first, Careful), each of which the user can assign to a gesture.
 
 ### Gestures (GEST)
 
-- [ ] **GEST-01**: The swarm hand gesture triggers Swarm, defined from the owner's photos.
+- [ ] **GEST-01**: The owner's three photographed gestures are recognised and mapped: two fingers up → Swarm, "L" shape (thumb and index out) → Research first, OK sign → Keep going.
+- [ ] **GEST-06**: Three further gestures are recognised and mapped: open palm → Plan first, "call me" → Grill me, thumbs-down → Review it.
+- [ ] **GEST-07**: A gesture counts only when held steadily for a short time (about 0.3–0.8 s depending on the gesture), and a resting or low-in-frame hand is ignored, so talking with your hands does not trigger modes.
 - [ ] **GEST-02**: User can teach the app a new gesture from a few webcam samples, inside the app, with no external tooling.
 - [ ] **GEST-03**: A gesture can also be added from photos.
 - [ ] **GEST-04**: Each gesture maps to a mode or an editable text snippet.
@@ -76,7 +82,7 @@ Nothing from the owner's handed-over list is cut or deferred. Owner decisions st
 - [ ] **UI-02**: The toast offers "Copy original" to get the unmodified transcript.
 - [ ] **UI-03**: The recording pill shows that the camera is live and which mode is currently leading.
 - [ ] **UI-04**: Settings cover hotkeys, the sensitivity slider with live signal meters, per-mode snippets, the gesture library, models, and the camera switch.
-- [ ] **UI-05**: First-run onboarding takes at most six steps: microphone, paste permission, model download, optional camera last, and a demo that shows one sentence becoming three different prompts.
+- [ ] **UI-05**: First-run onboarding takes at most six steps: microphone, paste permission, model download, optional camera last, and a demo that shows one sentence becoming different prompts under different modes.
 - [ ] **UI-06**: Colour palette, typography, spacing and motion come from documented design research (Mobbin first, plus the reference apps' own material), with light and dark themes, WCAG AA text contrast, and mode colours distinguishable by colour-blind users.
 
 ### Privacy (PRIV)
@@ -131,9 +137,9 @@ Nothing from the owner's handed-over list is cut or deferred. Owner decisions st
 | (filled by roadmap) | | |
 
 **Coverage:**
-- v1 requirements: 59 total
+- v1 requirements: 65 total
 - Mapped to phases: 0
-- Unmapped: 59 ⚠️
+- Unmapped: 65 ⚠️
 
 ---
 *Requirements defined: 2026-12-20*

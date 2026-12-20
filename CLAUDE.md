@@ -26,8 +26,11 @@ A desktop dictation app for people who prompt AI by voice. Hold a hotkey and tal
 | Swarm | Two fingers up (MediaPipe "Victory") | Loud voice, lots of motion, frown | Act without asking; dispatch parallel specialised sub-agents; use web search |
 | Research first | "L" shape (thumb + index out) | Furrowed brow, head tilt, long pauses | Search web/GitHub for how popular projects solve it; give options and a recommendation |
 | Keep going | OK sign, thumbs-up | Smile, nod | Continue the current direction without re-explaining |
+| Plan first | Open palm | — (gesture only) | Plan and wait for a go-ahead; write no code yet |
+| Grill me | "Call me" (thumb + little finger) | — (gesture only) | Question the idea and its assumptions before doing anything |
+| Review it | Thumbs-down | — (gesture only) | List bugs and risks, most serious first; change nothing yet |
 
-A hand gesture always wins. On a near-tie, Research first beats Swarm.
+A hand gesture always wins. On a near-tie, Research first beats Swarm. A gesture counts only when held steadily. Further ready-made skill snippets (Prove it, Test first, Simplify, Diagnose first, Careful) ship in a library users can assign to their own gestures.
 
 ## Architecture in one paragraph
 

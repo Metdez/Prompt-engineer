@@ -37,6 +37,7 @@ Hold a key, talk (and gesture), release — a sharper prompt than the one you sp
   - **Keep going** — smile, nod, thumbs-up → continue the current direction without re-explaining.
 - [ ] The output never names an emotion or the user's state. The detected mode becomes hidden instructions to the local LLM rewrite step, which writes the mode's intent into the prompt. If the local LLM is off, a fixed snippet is appended instead.
 - [ ] What each mode adds is grounded in prompt-engineering practice from popular prompting/skills repos (e.g. gstack, Matt Pocock's skills), not invented.
+- [ ] Three gesture-only modes from the most-used public skills: Plan first (open palm), Grill me ("call me"), Review it (thumbs-down); plus a library of further skill snippets (Prove it, Test first, Simplify, Diagnose first, Careful) assignable to gestures.
 - [ ] Hand gestures map to skills/snippets. First gesture: "swarm". The user will supply photos of further gestures; custom gestures must be trainable and loadable.
 - [ ] Each mode and gesture maps to an editable text snippet in settings (defaults written for Claude Code).
 - [ ] After paste, a small toast shows which mode fired; no confirmation step before paste.
@@ -91,6 +92,7 @@ Hold a key, talk (and gesture), release — a sharper prompt than the one you sp
 | Modes are injected into the local LLM rewrite step; snippet fallback | "Prompt it better" without naming emotion | — Pending |
 | Toast after paste, no confirmation | Liberal triggers will misfire; user sees it without being slowed | — Pending |
 | Option/Alt+Space hands-free, Right Option/Alt hold for push-to-talk | User asked for Option+Space; OpenWhispr only allows right-side lone modifiers | — Pending |
+| Gestures: two fingers up → Swarm, "L" → Research first, OK → Keep going (owner's photos); open palm → Plan first, "call me" → Grill me, thumbs-down → Review it | Owner delegated the mapping; new modes are the most-installed public skills (superpowers writing-plans, mattpocock grill-me, gstack/superpowers review) with the least overlap; gestures picked for reliable detection and low accidental use | — Pending |
 | "Live" means installers published from CI on GitHub Releases | Desktop app; no server to deploy | — Pending |
 
 ## Evolution
