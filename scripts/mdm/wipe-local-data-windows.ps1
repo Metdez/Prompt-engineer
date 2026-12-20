@@ -210,7 +210,7 @@ foreach ($userDir in $profiles) {
     Clean-DirectoryEntries (Join-Path $userDir "AppData\Roaming\open-whispr") $userKeep
   }
   if (Test-SafeChain $userDir @(".cache")) {
-    Clean-DirectoryEntries (Join-Path $userDir ".cache\openwhispr") $cacheKeep
+    Clean-DirectoryEntries (Join-Path $userDir ".cache\prompt-engine") $cacheKeep
   }
   if (Test-SafeChain $userDir @(".openwhispr")) {
     Remove-PathIfPresent (Join-Path $userDir ".openwhispr\cli-bridge.json")

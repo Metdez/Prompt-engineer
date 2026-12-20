@@ -256,7 +256,7 @@ for home in "${homes[@]}"; do
     clean_directory_entries "$home/$data_folder" "$home_real" "${user_keep[@]}"
   fi
   if check_safe_ancestors "$home" ".cache"; then
-    clean_directory_entries "$home/.cache/openwhispr" "$home_real" "${cache_keep[@]}"
+    clean_directory_entries "$home/.cache/prompt-engine" "$home_real" "${cache_keep[@]}"
   fi
   if check_safe_ancestors "$home" ".openwhispr"; then
     for cli_file in cli-bridge.json cli-config.json; do

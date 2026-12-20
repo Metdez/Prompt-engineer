@@ -46,7 +46,7 @@ test.beforeEach(() => {
     mounts: [path.join(root, "Volumes")],
     bridgeFile: path.join(root, "home", ".openwhispr", "cli-bridge.json"),
     cliConfigFile: path.join(root, "home", ".openwhispr", "cli-config.json"),
-    portalTokenFile: path.join(root, "xdg-cache", "openwhispr", "portal-paste-token"),
+    portalTokenFile: path.join(root, "xdg-cache", "prompt-engine", "portal-paste-token"),
   };
 });
 
@@ -791,7 +791,7 @@ test("inventory lists every userData, cache, and temp path the app builds", () =
     },
     {
       kind: "cache",
-      folder: /^(path\.join\( ?)?(os\.)?homedir\(\), "\.cache", "openwhispr"\)?$/,
+      folder: /^(path\.join\( ?)?(os\.)?homedir\(\), "\.cache", "prompt-engine"\)?$/,
       known: within([...CACHE_ENTRIES, ...MODEL_CACHE_ENTRIES]),
     },
     {
@@ -845,7 +845,7 @@ test("inventory lists every userData, cache, and temp path the app builds", () =
   for (const file of files) {
     const text = fs.readFileSync(path.join(repoRoot, file), "utf8").replace(/\s+/g, " ");
     const joins = text.matchAll(
-      /path\.join\( ?((?:os\.)?homedir\(\), "\.cache", "openwhispr"|[\w.]+(?:\("?\w*"?\))?), ([^,)]+)/g
+      /path\.join\( ?((?:os\.)?homedir\(\), "\.cache", "prompt-engine"|[\w.]+(?:\("?\w*"?\))?), ([^,)]+)/g
     );
     for (const { 1: folder, 2: entry, index } of joins) {
       const textBefore = text.slice(0, index);
@@ -952,7 +952,7 @@ test(
   { skip: process.platform === "win32" },
   () => {
     const { home, tmp, sysTmp, securityLog, dataDir, run } = macosScript();
-    const cacheDir = path.join(home, ".cache/openwhispr");
+    const cacheDir = path.join(home, ".cache/prompt-engine");
     seed(path.join(dataDir, "audit/keep.jsonl"), "{}\n");
     seed(path.join(dataDir, "local-data-wipe.json"), '{"token":"t1"}');
     seed(path.join(dataDir, "installed-models.json"), "[]");
@@ -994,13 +994,13 @@ test(
 
     // A symlinked folder (.cache -> outside) is refused, and the rest is cleaned without a "Cleaned" line.
     const outside = path.join(root, "outside");
-    seed(path.join(outside, "openwhispr", "keep.txt"), "safe");
+    seed(path.join(outside, "prompt-engine", "keep.txt"), "safe");
     seed(path.join(dataDir, "transcriptions.db"), "db");
     fs.rmSync(path.join(home, ".cache"), { recursive: true, force: true });
     fs.symlinkSync(outside, path.join(home, ".cache"));
     const linked = run([home]);
     assert.deepEqual([linked.status, linked.stdout], [1, ""]);
-    assert.equal(exists(outside, "openwhispr", "keep.txt"), true);
+    assert.equal(exists(outside, "prompt-engine", "keep.txt"), true);
     assert.equal(exists(dataDir, "transcriptions.db"), false);
 
     // Symlinked home passed with multiple trailing slashes is also refused.
@@ -1101,7 +1101,7 @@ test(
       security: unlessOwner("security"),
     });
     seed(path.join(home, ".openwhispr/cli-config.json"), "{}");
-    seed(path.join(home, ".cache/openwhispr/qdrant-data/idx"), "idx");
+    seed(path.join(home, ".cache/prompt-engine/qdrant-data/idx"), "idx");
     seed(path.join(home, "Library/Keychains/login.keychain-db"), "fake-kc");
     seed(path.join(tmp, "ow-temp.wav"), "wav");
     seed(path.join(userTmp, "ow-user.wav"), "wav");
@@ -1119,7 +1119,7 @@ test(
     for (const gone of [
       path.join(dataDir, "transcriptions.db"),
       path.join(home, ".openwhispr/cli-config.json"),
-      path.join(home, ".cache/openwhispr/qdrant-data"),
+      path.join(home, ".cache/prompt-engine/qdrant-data"),
       path.join(tmp, "ow-temp.wav"),
       path.join(userTmp, "ow-user.wav"),
     ]) {
@@ -1146,7 +1146,7 @@ test(
     };
     const seedProfile = (folder) => {
       const dataDir = path.join(folder, "AppData", "Roaming", "open-whispr");
-      const cacheDir = path.join(folder, ".cache", "openwhispr");
+      const cacheDir = path.join(folder, ".cache", "prompt-engine");
       for (const name of [...USER_DATA_ENTRIES, ...MODEL_USER_DATA_ENTRIES]) {
         seed(path.join(dataDir, name, "item"));
       }
@@ -1166,7 +1166,7 @@ test(
     seed(cliConfig, '{"apiKey":"k"}');
     seed(path.join(temp, "ow-temp.wav"));
     seed(path.join(temp, "another-app.tmp"));
-    seed(path.join(outside, "openwhispr", "keep.txt"));
+    seed(path.join(outside, "prompt-engine", "keep.txt"));
     fs.symlinkSync(outside, path.join(dataDir, "audio", "junction"), "junction");
 
     // A signed-out profile: keeps audit, wipe record, and models, and never follows a junction.
@@ -1180,7 +1180,7 @@ test(
     assert.deepEqual(fs.readdirSync(cacheDir).sort(), [...MODEL_CACHE_ENTRIES].sort());
     assert.equal(fs.existsSync(cliConfig), false);
     assert.deepEqual(fs.readdirSync(temp), ["another-app.tmp"]);
-    assert.equal(exists(outside, "openwhispr", "keep.txt"), true);
+    assert.equal(exists(outside, "prompt-engine", "keep.txt"), true);
 
     // -IncludeModels removes models too.
     assert.equal(run("-IncludeModels", "-UserProfile", profile).status, 0);
@@ -1192,7 +1192,7 @@ test(
     fs.symlinkSync(outside, path.join(profile, ".cache"), "junction");
     const linked = run("-UserProfile", profile);
     assert.equal(linked.status, 1, linked.output);
-    assert.equal(exists(outside, "openwhispr", "keep.txt"), true);
+    assert.equal(exists(outside, "prompt-engine", "keep.txt"), true);
     fs.rmdirSync(path.join(profile, ".cache"));
 
     // The account running this test is signed in, so its profile is left alone.

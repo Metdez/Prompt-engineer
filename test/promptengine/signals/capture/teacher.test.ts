@@ -129,6 +129,26 @@ describe('teacher and a recording never hold the camera together', () => {
     cap.end();
   });
 
+  it('starting the teacher while any recording is in progress answers off and opens nothing', async () => {
+    const rec = fakeWorld();
+    const cap = createCapture(rec.deps);
+    await cap.begin({ cameraEnabled: false, cameraDeviceId: null, micDeviceId: null });
+    const { w, teacher } = teach();
+    w.world.holdVideo = true; // a real camera takes far longer to open than a channel round trip
+    const started = teacher.start();
+    await delivered();
+    w.releaseVideo();
+    assert.deepEqual(await started, { camera: 'off' });
+    assert.ok(w.tracks.every((t) => t.stopped));
+    assert.equal(w.loopRunning, false);
+    cap.end();
+    w.world.holdVideo = false;
+    assert.deepEqual(await teacher.start(), { camera: 'live' }, 'after the recording ends the teacher starts');
+    await delivered();
+    assert.equal(w.loopRunning, true, 'and stays on');
+    teacher.stop();
+  });
+
   it('a voice-only recording leaves the teacher alone', async () => {
     const { w, teacher } = teach();
     await teacher.start();

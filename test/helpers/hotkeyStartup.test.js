@@ -93,6 +93,7 @@ function fixture(
     "./linuxSession": require("../../src/helpers/linuxSession"),
     "./i18nMain": { i18nMain: { t: (key) => key } },
     "./hotkeyList": require("../../src/helpers/hotkeyList"),
+    "./defaultHotkeys": require("../../src/helpers/defaultHotkeys.js"),
     "./hotkeyRepeatGate": require("../../src/helpers/hotkeyRepeatGate"),
     "./transformSlots": require("../../src/helpers/transformSlots"),
   };

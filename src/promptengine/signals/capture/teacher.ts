@@ -91,6 +91,7 @@ export function createTeacher(deps: TeacherDeps): GestureTeacher {
       try {
         channel = new BroadcastChannel(CAMERA_CHANNEL);
         channel.onmessage = (e) => e.data === 'recording' && stop();
+        channel.postMessage('ask'); // a recording in progress answers 'recording', which stops this start
       } catch {
         channel = null;
       }

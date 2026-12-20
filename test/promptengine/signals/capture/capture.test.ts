@@ -140,6 +140,30 @@ describe('the loop', () => {
     assert.ok(cap.end().frames.every((f) => f.gesture === null));
   });
 
+  it('meters the selected mic, and the default mic when that device is gone', async () => {
+    const w = fakeWorld();
+    const asked: unknown[] = [];
+    const media = {
+      ...w.deps.media,
+      getUserMedia: async (c?: MediaStreamConstraints) => {
+        const id = ((c?.audio || {}) as { deviceId?: { exact: string } }).deviceId?.exact ?? null;
+        asked.push(id);
+        if (id === 'unplugged') throw Object.assign(new Error('gone'), { name: 'OverconstrainedError' });
+        return w.deps.media.getUserMedia(c);
+      },
+    };
+    const cap = createCapture({ ...w.deps, media });
+    await cap.begin({ ...OFF, micDeviceId: 'usb-mic-7' });
+    cap.end();
+    await cap.begin({ ...OFF, micDeviceId: 'unplugged' });
+    w.rms(0.05);
+    w.tick(1);
+    cap.end();
+    assert.deepEqual(asked, ['usb-mic-7', 'unplugged', null]);
+    assert.equal(w.tracks.filter((t) => t.kind === 'audio').length, 2, 'the fallback stream was opened and stopped');
+    assert.ok(w.tracks.every((t) => t.stopped));
+  });
+
   it('updates the per-device loudness baseline only from speaking ticks', async () => {
     const w = fakeWorld();
     const cap = createCapture(w.deps);

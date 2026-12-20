@@ -159,6 +159,20 @@ describe("composed capture: privacy and failure", () => {
     assert.equal(host.lastResult(), null);
   });
 
+  it("the loudness meter opens the microphone upstream recorded with", async () => {
+    const w = fakeWorld();
+    const audio: unknown[] = [];
+    const media = {
+      ...w.deps.media,
+      getUserMedia: async (c?: MediaStreamConstraints) => (c?.audio && audio.push(c.audio), w.deps.media.getUserMedia(c)),
+    };
+    const host = createHost(composeParts({ ...w.deps, media, storage: store(ON) }));
+    host.begin({ source: "toggle", micDeviceId: "usb-mic-7" });
+    await flush();
+    host.end();
+    assert.deepEqual(audio, [{ echoCancellation: false, noiseSuppression: false, autoGainControl: false, deviceId: { exact: "usb-mic-7" } }]);
+  });
+
   it("cameraEnabled off never asks for video", async () => {
     const off = store({ "pe.settings.v1": { version: 1, enabled: true, cameraEnabled: false } });
     const { w, host } = await recordWith("victory", off);

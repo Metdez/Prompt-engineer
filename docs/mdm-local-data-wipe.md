@@ -43,7 +43,7 @@ A wipe will **not** trigger when:
 
 - Local SQLite databases (`transcriptions.db`, `meta-activation.db`, and journals)
 - Recordings (`audio/`), default notes (`notes/`), and unmodified mirrored notes inside a user-chosen Markdown folder (user-edited files and non-OpenWhispr files are preserved)
-- Settings, encrypted secrets, tokens, caches (`~/.cache/openwhispr` search/yt-dlp data), logs (`logs/`), connectors, skills, CLI files (`~/.openwhispr/cli-bridge.json`, `~/.openwhispr/cli-config.json`), and OpenWhispr temp files
+- Settings, encrypted secrets, tokens, caches (`~/.cache/prompt-engine` search/yt-dlp data), logs (`logs/`), connectors, skills, CLI files (`~/.openwhispr/cli-bridge.json`, `~/.openwhispr/cli-config.json`), and OpenWhispr temp files
 - Chromium storage/cache (`localStorage`, cookies, IndexedDB)
 - Launch-at-login entry and (in production builds) the OS keychain master key
 - Downloaded models only when `WipeLocalDataIncludesModels` is `true`
