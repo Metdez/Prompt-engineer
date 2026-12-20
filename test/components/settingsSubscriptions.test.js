@@ -88,9 +88,6 @@ test("SettingsProvider owns initialization and external synchronization once", a
           keepLocalModelLoaded: true,
           unloadTranscriptionModelWhenIdle: false,
           notificationsEnabled: true,
-          notifyMeetingDetection: true,
-          notifyCalendarReminders: true,
-          meetingProcessDetection: true,
           useCleanupModel: true,
           cleanupMode: "openwhispr",
           cleanupModel: "",
@@ -132,9 +129,6 @@ test("SettingsProvider owns initialization and external synchronization once", a
           const state = useSettingsStore.getState();
           window.electronAPI.syncNotificationPreferences({
             notificationsEnabled: state.notificationsEnabled,
-            notifyMeetingDetection: state.notifyMeetingDetection,
-            notifyCalendarReminders: state.notifyCalendarReminders,
-            meetingProcessDetection: state.meetingProcessDetection,
           });
         }
       `,
@@ -194,7 +188,7 @@ test("SettingsProvider owns initialization and external synchronization once", a
   await React.act(async () => globalThis.__settingsLifecycleStore.setState({ unrelated: 1 }));
   // The store's setters tell main about a change; a value mirrored from another window is not resent.
   await React.act(async () =>
-    globalThis.__settingsLifecycleStore.setState({ notifyMeetingDetection: false })
+    globalThis.__settingsLifecycleStore.setState({ notificationsEnabled: false })
   );
   assert.equal(calls.notifications.length, 1, "the provider sends no notification preferences");
   assert.equal(childRenders, 1, "an unrelated setting does not invalidate renderer children");

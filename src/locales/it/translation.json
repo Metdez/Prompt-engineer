@@ -17,18 +17,6 @@
       "chineseScriptAsTranscribed": "Mantieni come trascritto",
       "chineseScriptSimplified": "Semplificato (简体)",
       "chineseScriptTraditional": "Tradizionale (繁體)"
-    },
-    "meeting": {
-      "speakerDetection": {
-        "title": "Identifica ed etichetta i partecipanti",
-        "description": "Se disattivato, le trascrizioni mostrano \"Tu\" e \"Altri\""
-      },
-      "micChannel": {
-        "title": "Canale del microfono",
-        "description": "L’ingresso dell’interfaccia audio a cui è collegato il microfono. Scegli Ingresso 2 se Registrazione note non sente nulla da un microfono sul secondo ingresso.",
-        "input1": "Ingresso 1",
-        "input2": "Ingresso 2"
-      }
     }
   },
   "tray": {
@@ -236,8 +224,6 @@
         "title": "Configura Prompt Engine in 3 minuti",
         "microphoneDescription": "Ascolta solo mentre registri.",
         "accessibilityDescription": "Incolla il testo in qualsiasi app.",
-        "systemAudioTitle": "Audio di Sistema",
-        "systemAudioDescription": "Registra gli altri nelle chiamate.",
         "screenContextDescription": "Mostra lo schermo all’assistente.",
         "enable": "Attiva",
         "enabled": "Attivato"
@@ -341,28 +327,6 @@
         "processing": "Trasformo la tua voce in testo…",
         "stop": "Ferma",
         "typing": "Sta scrivendo…"
-      },
-      "notes": {
-        "title": "Registra le riunioni senza bot con Prompt Engine Notes",
-        "titleLineOne": "Registra le riunioni senza bot",
-        "titleLineTwoPrefix": "con Prompt Engine",
-        "titleLineTwoBrand": "Notes",
-        "description": "Prompt Engine trasforma la tua conversazione in note chiare. Nessun bot per riunioni entra nella tua chiamata.",
-        "hero": {
-          "description": "Registra la riunione e lascia che Prompt Engine trasformi la conversazione in note chiare e organizzate.",
-          "chat": "Chatta con le note della riunione",
-          "transcript": "Rivedi la trascrizione completa",
-          "speakers": "Scopri chi ha detto cosa"
-        },
-        "connectors": {
-          "connect": "Connetti",
-          "googleTitle": "Google Calendar",
-          "googleDescription": "Sincronizza le tue riunioni.",
-          "microsoftTitle": "Microsoft Outlook",
-          "microsoftDescription": "Importa riunioni e inviti di lavoro.",
-          "appleTitle": "Calendario Apple",
-          "appleDescription": "Sincronizza gli eventi dal tuo Mac e iPhone."
-        }
       },
       "setupChoice": {
         "title": "Scegli la tua configurazione di Prompt Engine",
@@ -590,8 +554,6 @@
       "requiredForApp": "Necessario per usare Prompt Engine",
       "microphoneRequired": "Accesso al microfono richiesto",
       "openSystemSettings": "Apri Impostazioni di Sistema",
-      "systemAudioTitle": "Audio di Sistema",
-      "systemAudioDescription": "Permette al registratore delle riunioni di sentire l'altro lato delle tue chiamate — riunioni, lezioni, podcast. Puoi attivarlo più tardi nelle Impostazioni.",
       "optional": "Facoltativo",
       "recommended": "Consigliato",
       "accessibilityTroubleshooting": "In Impostazioni di Sistema → Accessibilità, disattiva l'interruttore di Prompt Engine e riattivalo. Se Prompt Engine non compare nell'elenco, fai clic su + e aggiungilo dalla cartella Applicazioni. Ancora problemi? Scrivi a support@openwhispr.com."
@@ -1123,8 +1085,7 @@
       },
       "micDisconnected": {
         "title": "Microfono disconnesso",
-        "description": "La registrazione è ancora attiva e riprenderà quando sarà disponibile un microfono.",
-        "meetingDescription": "La riunione continua a registrare l'audio di sistema e riprenderà automaticamente l'acquisizione dal microfono."
+        "description": "La registrazione è ancora attiva e riprenderà quando sarà disponibile un microfono."
       },
       "micRestored": {
         "title": "Microfono ripristinato",
@@ -2140,14 +2101,7 @@
         "title": "Notifiche",
         "description": "Scegli quali notifiche Prompt Engine può mostrare",
         "disableAll": "Disattiva tutte le notifiche",
-        "disableAllDescription": "Silenzia tutto tranne i messaggi di errore",
-        "meetingDetection": "Rilevamento riunioni",
-        "meetingDetectionDescription": "Avvisa quando viene rilevata una riunione per avviare la registrazione",
-        "ignoredApps": "App ignorate",
-        "ignoredAppsDescription": "Il rilevamento delle riunioni non avvisa quando queste app usano il microfono",
-        "stopIgnoringApp": "Non ignorare più",
-        "calendarReminders": "Promemoria calendario",
-        "calendarRemindersDescription": "Avvisa quando una riunione programmata sta per iniziare"
+        "disableAllDescription": "Silenzia tutto tranne i messaggi di errore"
       },
       "clipboard": {
         "title": "Appunti",
@@ -2330,9 +2284,7 @@
         "rowDescription": "Risolvi i problemi dopo la reinstallazione o ricompilazione dell'app rimuovendo e riaggiungendo Prompt Engine nelle Impostazioni di sistema",
         "title": "Reimposta permessi di accessibilità"
       },
-      "optional": "Facoltativo",
       "systemAudioTitle": "Audio di Sistema",
-      "systemAudioDescription": "Trascrivi riunioni, chiamate, lezioni, podcast e altri audio di sistema.",
       "grantAccess": "Concedi accesso",
       "test": "Test",
       "testAndGrant": "Testa e concedi",
@@ -2390,7 +2342,6 @@
       "description": "Scegli un motore per dettatura e registrazione di note",
       "tabs": {
         "dictation": "Dettatura",
-        "noteRecording": "Registrazione note",
         "upload": "Carica audio"
       },
       "selfHostedStreamingNote": "Richiede un server che supporti la trascrizione in streaming."
@@ -2468,12 +2419,6 @@
       "fourierEnglishPilot": "Trascrive al termine della registrazione se la lingua selezionata è l’inglese e il dizionario è vuoto.",
       "transcriptionPreview": "Anteprima dal vivo",
       "transcriptionPreviewDescription": "Mostra la trascrizione in una finestra flottante prima della correzione",
-      "aec": {
-        "toggle": {
-          "title": "Cancellazione dell'eco per le riunioni",
-          "description": "Cancella l'audio della riunione che si infiltra nel microfono. Lascia questa opzione disattivata quando usi cuffie o auricolari: non c'è alcun eco da cancellare e potrebbe sopprimere completamente la tua voce."
-        }
-      },
       "vad": {
         "title": "Rilevamento attività vocale",
         "description": "Configura come Silero VAD rileva e segmenta il parlato per la trascrizione locale Whisper",
@@ -2481,14 +2426,6 @@
           "dictation": {
             "title": "Silero VAD per dettatura",
             "description": "Abilita il rilevamento di attività vocale per la dettatura locale"
-          },
-          "noteRecording": {
-            "title": "Silero VAD per registrazione note",
-            "description": "Abilita il rilevamento di attività vocale per la registrazione locale delle note"
-          },
-          "meeting": {
-            "title": "Silero VAD per riunioni",
-            "description": "Abilita il rilevamento di attività vocale per la trascrizione locale delle riunioni"
           }
         },
         "fields": {
@@ -2517,9 +2454,7 @@
             "info": "Audio esteso da un segmento al successivo per evitare tagli netti nella concatenazione."
           }
         }
-      },
-      "meetingEnterpriseOnly": "La tua organizzazione consente solo la trascrizione su cloud aziendale, che non copre ancora la registrazione delle riunioni.",
-      "meetingCloudSignedOut": "Le registrazioni delle note non possono avviarsi con OpenWhispr Cloud finché non hai effettuato l'accesso. Scegli un altro motore qui sopra."
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -4216,43 +4151,9 @@
       "disabledByOrg": "Il caricamento di audio è disattivato dalla tua organizzazione."
     },
     "meeting": {
-      "modelRecovery": {
-        "title": "Scegli come trascrivere questa nota",
-        "missing": "{{model}} non è più installato. La registrazione non è iniziata.",
-        "availableAgain": "{{model}} è di nuovo disponibile. La registrazione non è iniziata.",
-        "inventoryError": "Impossibile verificare i modelli installati. La registrazione non è iniziata.",
-        "installedModels": "Modelli installati",
-        "languages": "Lingue supportate: {{total}}",
-        "recordWith": "Registra con {{model}}",
-        "dictation": "Già installato e in uso per la dettatura. Sarà il modello per la registrazione delle note.",
-        "local": "Già installato. Sarà il modello per la registrazione delle note.",
-        "cloud": "Usa il cloud per questa registrazione",
-        "cloudDisclosure": "L’audio di questa registrazione verrà inviato a OpenWhispr per la trascrizione.",
-        "download": "Scarica un modello locale",
-        "choose": "Scegli la trascrizione"
-      },
-      "title": "Note delle riunioni",
       "description": "Trascrizioni e riassunti strutturati",
       "back": "Indietro",
       "restrictedByOrg": "La trascrizione delle riunioni è limitata dalla tua organizzazione.",
-      "unsupportedProvider": "La registrazione delle note non può usare {{provider}} per la trascrizione dal vivo. Apri le Impostazioni e scegli Locale o un provider in streaming.",
-      "noProviderSelected": "Nessun provider selezionato per la registrazione delle note. Apri le Impostazioni e scegli Locale o un provider in streaming.",
-      "signInRequired": "La registrazione delle note richiede l'accesso. Accedi, per favore.",
-      "signInExpired": "La sessione è scaduta, quindi la registrazione delle note non può rinnovare la connessione e potrebbe interrompersi. Accedi di nuovo al termine di questa registrazione.",
-      "systemAudioSilent": {
-        "title": "Nessun audio della riunione rilevato finora",
-        "description": "Finora solo il tuo microfono ha captato suoni. Sei in una videochiamata? Verifica che l'audio della riunione venga riprodotto su questo computer e non sia disattivato. Stai registrando di persona? Puoi ignorare questo avviso: il tuo microfono cattura la stanza."
-      },
-      "localTranscriptionLagging": {
-        "title": "La trascrizione locale sta rimanendo indietro",
-        "description": "L'audio continua a essere registrato e trascritto a blocchi, ma le righe in diretta potrebbero apparire in ritardo. Se il problema persiste, scegli nelle Impostazioni un modello locale più veloce per la prossima registrazione."
-      },
-      "micInput2": {
-        "title": "Il microfono potrebbe essere sull’ingresso 2",
-        "description": "L’ingresso 1 è silenzioso mentre l’ingresso 2 capta la voce. Usare l’ingresso 2 per Registrazione note?",
-        "switch": "Passa all’ingresso 2",
-        "keep": "Mantieni ingresso 1"
-      },
       "systemAudioInterrupted": {
         "title": "Audio della riunione interrotto",
         "description": "L'acquisizione dell'audio di sistema si è interrotta e sta ripartendo. Alcuni secondi della chiamata potrebbero mancare nella trascrizione."
@@ -4267,55 +4168,7 @@
       },
       "externalAttendeesBlocked": "A questa riunione partecipano persone esterne alla tua organizzazione. La tua organizzazione non ne consente la trascrizione.",
       "externalAttendeesUnverifiable": "Prompt Engine non ha potuto verificare tutte le persone invitate. La tua organizzazione consente la trascrizione solo delle riunioni interne.",
-      "externalAttendeesStopped": "La registrazione è stata interrotta perché tra gli invitati c’è una persona esterna alla tua organizzazione. Puoi continuare a prendere appunti.",
-      "participantNoticeRequired": "Avvisa tutti prima di registrare",
-      "participantNoticeRefused": "La tua organizzazione richiede di avvisare tutti prima di registrare. Avvia di nuovo la registrazione per confermare.",
-      "participantNotice": "Sto usando Prompt Engine per trascrivere questa riunione.",
-      "participantNoticeInstructions": "Leggi l’avviso ad alta voce o invialo nella chat della riunione. La registrazione inizia quando hai avvisato tutti.",
-      "copyParticipantNotice": "Copia avviso",
-      "confirmParticipantNotice": "Ho avvisato tutti",
-      "participantNoticeCopied": "Avviso copiato. Incollalo nella chat della riunione e invialo, oppure leggilo ad alta voce. La registrazione inizia quando hai avvisato tutti.",
-      "participantNoticeCopiedLimited": "Avviso copiato, ma alcune app potrebbero non riuscire a incollarlo. Se non funziona, leggilo ad alta voce. La registrazione inizia quando hai avvisato tutti.",
-      "participantNoticeCopyFailed": "Impossibile copiare l’avviso. Leggilo ad alta voce. La registrazione inizia quando hai avvisato tutti.",
-      "participantNoticeCopiedLabel": "Copiato",
-      "retryParticipantNotice": "Riprova a inviare",
-      "participantNoticePosted": "Avviso ai partecipanti inviato nella chat della riunione",
-      "participantNoticePostedInClient": "Avviso ai partecipanti inviato nella chat di {{client}}",
-      "participantNoticeReasons": {
-        "permissionDenied": "Prompt Engine non ha potuto inviare automaticamente perché l’accesso Accessibilità non è concesso. Concedi l’accesso nelle Impostazioni di Sistema o avvisa tutti personalmente.",
-        "unsupportedPlatform": "Gli avvisi automatici in chat non sono ancora disponibili su questo dispositivo. Avvisa tutti prima di registrare.",
-        "unsupportedClient": "Gli avvisi automatici in chat non sono ancora disponibili per questa app di riunione. Avvisa tutti prima di registrare.",
-        "noActiveMeeting": "Nessuna riunione Zoom o Microsoft Teams attiva trovata. Se sei di persona o in un’altra app, avvisa tutti prima di registrare.",
-        "lobbyWaiting": "Sembri ancora nella sala d’attesa. Partecipa prima alla riunione o avvisa tutti una volta entrato.",
-        "ambiguousMeeting": "Sono aperte più finestre di riunione attive, quindi Prompt Engine non ha inviato automaticamente.",
-        "chatDisabled": "La chat della riunione sembra disabilitata, quindi Prompt Engine non ha potuto inviare l’avviso.",
-        "privateChatOnly": "La chat della riunione non è impostata su Tutti, quindi Prompt Engine non ha inviato l’avviso.",
-        "draftPresent": "Hai un messaggio non inviato nella chat della riunione, quindi Prompt Engine non l’ha sovrascritto.",
-        "deliveryUncertain": "Prompt Engine non ha potuto confermare se l’avviso è stato inviato in chat. Controlla la chat prima di inviarlo di nuovo.",
-        "chatUnavailable": "Prompt Engine non ha potuto inviare automaticamente l’avviso nella chat della riunione."
-      },
-      "internalAttendeesQuestion": "Tutte le persone presenti alla riunione fanno parte della tua organizzazione?",
-      "internalAttendeesConfirm": "Sì, avvia",
-      "internalAttendeesContinue": "Sì, continua",
-      "recordingDisabledByOrg": "La registrazione delle riunioni è disattivata dalla tua organizzazione.",
-      "stoppedSarvamKeyChanged": "La registrazione è stata interrotta perché la chiave API di Sarvam è cambiata.",
-      "recordingInAnotherNote": "È in corso una registrazione in un’altra nota. Interrompila prima di avviarne una qui.",
-      "recordingSwitched": "Registrazione di “{{title}}” interrotta per trascrivere questa riunione.",
-      "recordingSwitchedUntitled": "Registrazione precedente interrotta per trascrivere questa riunione.",
-      "noteUnavailable": "Questa nota non è più disponibile, quindi la registrazione non è stata avviata.",
-      "meetingLimitReached": "Hai usato le ore di trascrizione cloud delle riunioni di questo mese. Passa a un piano superiore per continuare a trascrivere le riunioni nel cloud.",
-      "meetingHoursUsedUp": {
-        "title": "Hai usato le ore di riunioni cloud di questo mese",
-        "description": "Questa riunione è stata trascritta per intero. Passa a un piano superiore per continuare a trascrivere le riunioni nel cloud."
-      },
-      "stoppedAccountChanged": "La registrazione si è interrotta perché sei uscito dall'account o hai cambiato account.",
-      "stoppedPolicyUnresolved": "La registrazione si è interrotta perché non è stato possibile verificare le impostazioni della tua organizzazione.",
-      "stoppedWorkspaceChanged": "La registrazione si è interrotta perché hai cambiato workspace."
-    },
-    "meetingPill": {
-      "returnToNote": "Torna alla registrazione",
-      "waitingForMicrophone": "In attesa del microfono",
-      "micMuted": "Microfono disattivato"
+      "recordingDisabledByOrg": "La registrazione delle riunioni è disattivata dalla tua organizzazione."
     },
     "actions": {
       "builtin": {
@@ -5095,8 +4948,7 @@
       "stopListening": "Smetti di ascoltare",
       "startListening": "Inizia ad ascoltare",
       "hideForNow": "Nascondi per ora",
-      "askAssistant": "Chiedi all'assistente",
-      "startMeetingRecording": "Avvia registrazione meeting"
+      "askAssistant": "Chiedi all'assistente"
     }
   },
   "dictationAgent": {
@@ -5478,12 +5330,6 @@
       "addAnother": "Aggiungi un altro calendario",
       "primaryOnly": "Sincronizza solo il calendario principale",
       "primaryOnlyDescription": "Ignora gli eventi dei calendari condivisi con te.",
-      "disconnect": "Disconnetti",
-      "disconnectConfirm": "Disconnettere {{email}}?",
-      "disconnectDescription": "Le note delle riunioni non saranno più registrate da questo calendario.",
-      "systemAudioRequired": "Autorizzazione Audio di Sistema richiesta",
-      "systemAudioDescription": "Per trascrivere le riunioni, Prompt Engine necessita dell'autorizzazione Audio di Sistema per catturare l'audio degli altri partecipanti. Non registriamo mai il tuo schermo. Verrai reindirizzato alle Impostazioni di Sistema per attivarla.",
-      "openSettings": "Apri Impostazioni di Sistema",
       "connectFailed": "Connessione non riuscita",
       "connectFailedDescription": "Si è verificato un errore durante la connessione a Google Calendar. Riprova."
     },
@@ -5495,9 +5341,6 @@
       "addAnother": "Aggiungi un altro calendario",
       "primaryOnly": "Sincronizza solo il calendario principale",
       "primaryOnlyDescription": "Ignora gli eventi dei calendari condivisi con te.",
-      "disconnect": "Disconnetti",
-      "disconnectConfirm": "Disconnettere {{email}}?",
-      "disconnectDescription": "Le note delle riunioni non saranno più registrate da questo calendario.",
       "connectFailed": "Connessione non riuscita",
       "identityConflict": "Questo indirizzo è già collegato su questo dispositivo. Scegli l’account Microsoft originale o scollega prima il suo calendario in Prompt Engine.",
       "connectFailedDescription": "Si è verificato un errore durante la connessione a Microsoft Calendar. Riprova."
@@ -5505,16 +5348,7 @@
     "appleCalendar": {
       "title": "Calendario Apple",
       "description": "Leggi le riunioni da Calendar.app — iCloud, Google, Exchange e Outlook in un unico posto.",
-      "connect": "Collega Calendario Apple",
-      "connected": "Connesso",
-      "disconnect": "Disconnetti",
-      "disconnectConfirm": "Disconnettere il Calendario Apple?",
-      "disconnectDescription": "Le note delle riunioni non saranno più registrate dal tuo Calendario Apple.",
-      "permissionDenied": "Accesso al calendario richiesto",
-      "permissionDeniedDescription": "Prompt Engine ha bisogno dell'accesso al calendario per rilevare le riunioni. Attiva Prompt Engine in Impostazioni di Sistema, in Privacy e sicurezza → Calendari.",
-      "openSettings": "Apri Impostazioni di Sistema",
-      "connectFailed": "Connessione non riuscita",
-      "connectFailedDescription": "Si è verificato un errore durante la connessione a Calendar.app. Riavvia Prompt Engine e riprova."
+      "connected": "Connesso"
     },
     "api": {
       "description": "Gestisci le chiavi API per l'accesso programmatico",
@@ -5604,9 +5438,6 @@
       "pro": "Pro",
       "proLimit": "Illimitato",
       "upgrade": "Aggiorna"
-    },
-    "notABot": {
-      "description": "Prompt Engine cattura l'audio direttamente dal tuo sistema — non entra mai nelle tue riunioni come partecipante. Basta collegare il calendario e prendere appunti normalmente."
     },
     "nav": {
       "label": "Sezioni integrazioni",
@@ -6536,7 +6367,6 @@
     "connecting": "Connessione...",
     "disconnect": "Disconnetti",
     "disconnecting": "Disconnessione...",
-    "sync": "Sincronizza",
     "syncing": "Sincronizzazione...",
     "calendarsTitle": "Calendari",
     "upcomingTitle": "In programma",
@@ -6546,23 +6376,7 @@
     "tomorrow": "Domani"
   },
   "upcoming": {
-    "now": "In corso",
-    "untitledEvent": "Evento senza titolo",
-    "joinAndTranscribe": "Partecipa e trascrivi",
-    "takeNotes": "Prendi note",
-    "noEventsToday": "Oggi niente più riunioni",
-    "emptyDayDescription": "È ora di toccare un po' d'erba",
-    "touchGrass": "Tocca l'erba",
-    "touchGrassLabel": "Un prato. Accarezzalo con il puntatore o con i tasti freccia. Premi Esc per tornare indietro.",
-    "noUpcomingEvents": "Nessun evento in programma",
-    "moreCalendarsHint": "Vuoi altri calendari?",
-    "connectHere": "Collegali qui",
-    "openMeetingLink": "Apri il link della riunione",
-    "systemAudioRequired": "L'autorizzazione Audio di Sistema è necessaria per catturare l'audio degli altri partecipanti.",
-    "openSettings": "Apri Impostazioni di Sistema",
-    "connectCalendar": "Collega il tuo calendario",
-    "connectCalendarDescription": "Vedi le tue riunioni e partecipa senza uscire da Prompt Engine.",
-    "finishInBrowser": "Completa la connessione nel browser…"
+    "untitledEvent": "Evento senza titolo"
   },
   "notesView": {
     "searchPlaceholder": "Cerca note…",
@@ -6993,18 +6807,7 @@
     "maxTargets": "Fino a {{max}} lingue"
   },
   "meetingNotification": {
-    "title": "Riunione rilevata",
-    "body": {
-      "detected": "Sembra che tu sia in riunione. Vuoi prendere appunti?",
-      "starting": "La tua riunione sta per iniziare. Vuoi prendere appunti?",
-      "underway": "Sembra che la tua riunione sia già in corso. Vuoi prendere appunti?"
-    },
-    "start": "Prendi appunti",
-    "join": "Partecipa e trascrivi",
-    "joinOnly": "Partecipa alla riunione",
-    "ignoreApp": "Non è una riunione? Non chiedere per {{app}}",
     "folders": {
-      "choose": "Scegli cartella della riunione",
       "search": "Cerca cartelle",
       "clear": "Cancella ricerca",
       "private": "Privato",
@@ -7021,8 +6824,6 @@
       "loading": "Caricamento cartelle…",
       "unavailable": "Impossibile caricare le cartelle.",
       "retry": "Riprova",
-      "dismiss": "Chiudi notifica riunione",
-      "selected": "{{destination}} selezionato",
       "linked": "Questa riunione ha già una nota. Partecipando, la nota resterà in {{destination}}.",
       "errors": {
         "STALE_NOTIFICATION": "Questa notifica non è più attuale.",

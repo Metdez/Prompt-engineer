@@ -9,7 +9,7 @@ const path = "/help/dictation/hotkeys";
 const source = {
   title: "Shortcuts",
   path,
-  url: `https://docs.openwhispr.com${path}`,
+  url: `http://127.0.0.1:9${path}`,
   source: "bundled",
   reason: "unavailable",
 };
@@ -91,7 +91,7 @@ test("live and fallback sources keep separate statuses; malformed facts and date
   const live = {
     ...source,
     path: "/help/dictation/hold-or-tap",
-    url: "https://docs.openwhispr.com/help/dictation/hold-or-tap",
+    url: "http://127.0.0.1:9/help/dictation/hold-or-tap",
     source: "live",
   };
   const evidence = extractHelpEvidence([

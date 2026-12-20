@@ -23,7 +23,6 @@ import type {
   LocalTranscriptionProvider,
   InferenceMode,
   LocalServerPrefs,
-  MeetingDetectionApp,
   SelfHostedType,
 } from "../types/electron";
 import type { CalendarAccount, MicrosoftCalendarAccount } from "../types/calendar";
@@ -543,21 +542,6 @@ function readStringArray(key: string, fallback: string[]): string[] {
   }
 }
 
-// Keeps only well-formed entries, so a hand-edited or corrupt value can't break
-// the Settings rows or the card's ignore action.
-function parseIgnoredApps(stored: string | null): MeetingDetectionApp[] {
-  try {
-    const parsed: unknown = JSON.parse(stored ?? "[]");
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (app): app is MeetingDetectionApp =>
-        typeof app?.id === "string" && typeof app?.name === "string"
-    );
-  } catch {
-    return [];
-  }
-}
-
 type MicrophoneSelectionMode = "system" | "built-in" | "specific";
 
 export interface CustomTransform {
@@ -639,7 +623,6 @@ const BOOLEAN_SETTINGS = new Set([
   "pauseMediaOnDictation",
   "floatingIconAutoHide",
   "startMinimized",
-  "meetingProcessDetection",
   "speakerDiarizationEnabled",
   "dictationSileroEnabled",
   "noteRecordingSileroEnabled",
@@ -658,11 +641,7 @@ const BOOLEAN_SETTINGS = new Set([
   "noteFormattingDisableThinking",
   "chatAgentDisableThinking",
   "notificationsEnabled",
-  "notifyMeetingDetection",
-  "notifyCalendarReminders",
   "autoUpdatesEnabled",
-  "gcalPrimaryOnly",
-  "mcalPrimaryOnly",
   "appleCalendarConnected",
 ]);
 
@@ -754,8 +733,11 @@ function migrateProviderSettings() {
   const useLocal = localStorage.getItem("useLocalWhisper") === "true";
   const provider = localStorage.getItem("cloudTranscriptionProvider");
 
-  const transcriptionMode = deriveTranscriptionMode(useLocal, cloudMode, provider);
-  localStorage.setItem("transcriptionMode", transcriptionMode);
+  // A fresh install has nothing to migrate; it keeps the store's local defaults.
+  if (cloudMode !== null || localStorage.getItem("useLocalWhisper") !== null || provider !== null) {
+    const transcriptionMode = deriveTranscriptionMode(useLocal, cloudMode, provider);
+    localStorage.setItem("transcriptionMode", transcriptionMode);
+  }
 
   if (provider === "custom" && cloudMode === "byok") {
     localStorage.setItem("remoteTranscriptionType", "openai-compatible");
@@ -768,10 +750,12 @@ function migrateProviderSettings() {
 
   const reasoningMode = localStorage.getItem("cloudReasoningMode");
   const reasoningProvider = localStorage.getItem("reasoningProvider");
-  localStorage.setItem(
-    "reasoningMode",
-    deriveLegacyReasoningMode(reasoningMode, reasoningProvider)
-  );
+  if (reasoningMode !== null || reasoningProvider !== null) {
+    localStorage.setItem(
+      "reasoningMode",
+      deriveLegacyReasoningMode(reasoningMode, reasoningProvider)
+    );
+  }
 
   if (reasoningProvider === "custom" && reasoningMode === "byok") {
     localStorage.setItem("remoteReasoningType", "openai-compatible");
@@ -1332,18 +1316,11 @@ export interface SettingsState
   startMinimized: boolean;
   gcalAccounts: CalendarAccount[];
   gcalConnected: boolean;
-  gcalEmail: string;
   mcalAccounts: MicrosoftCalendarAccount[];
   mcalConnected: boolean;
   notificationsEnabled: boolean;
-  notifyMeetingDetection: boolean;
-  notifyCalendarReminders: boolean;
-  meetingDetectionIgnoredApps: MeetingDetectionApp[];
   autoUpdatesEnabled: boolean;
-  gcalPrimaryOnly: boolean;
-  mcalPrimaryOnly: boolean;
   appleCalendarConnected: boolean;
-  meetingProcessDetection: boolean;
   speakerDiarizationEnabled: boolean;
   dictationSileroEnabled: boolean;
   noteRecordingSileroEnabled: boolean;
@@ -1707,14 +1684,8 @@ export interface SettingsState
   setGcalAccounts: (accounts: CalendarAccount[]) => void;
   setMcalAccounts: (accounts: MicrosoftCalendarAccount[]) => void;
   setNotificationsEnabled: (value: boolean) => void;
-  setNotifyMeetingDetection: (value: boolean) => void;
-  setNotifyCalendarReminders: (value: boolean) => void;
-  setMeetingDetectionIgnoredApps: (apps: MeetingDetectionApp[]) => void;
   setAutoUpdatesEnabled: (enabled: boolean) => void;
-  setGcalPrimaryOnly: (value: boolean) => void;
-  setMcalPrimaryOnly: (value: boolean) => void;
   setAppleCalendarConnected: (value: boolean) => void;
-  setMeetingProcessDetection: (value: boolean) => void;
   setSpeakerDiarizationEnabled: (value: boolean) => void;
   setDictationSileroEnabled: (value: boolean) => void;
   setNoteRecordingSileroEnabled: (value: boolean) => void;
@@ -2043,7 +2014,7 @@ export const MAX_TRANSLATION_TARGETS = 5;
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
   agentName: readString("agentName", "OpenWhispr").trim() || "OpenWhispr",
   uiLanguage: "en",
-  useLocalWhisper: readBoolean("useLocalWhisper", false),
+  useLocalWhisper: readBoolean("useLocalWhisper", true),
   whisperModel: readString("whisperModel", "base"),
   localTranscriptionProvider: readLocalProvider("localTranscriptionProvider"),
   parakeetModel: readString("parakeetModel", ""),
@@ -2206,20 +2177,13 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   floatingIconAutoHide: readBoolean("floatingIconAutoHide", false),
   startMinimized: readBoolean("startMinimized", false),
   notificationsEnabled: readBoolean("notificationsEnabled", true),
-  notifyMeetingDetection: readBoolean("notifyMeetingDetection", true),
-  notifyCalendarReminders: readBoolean("notifyCalendarReminders", true),
-  meetingDetectionIgnoredApps: parseIgnoredApps(readString("meetingDetectionIgnoredApps", "[]")),
   autoUpdatesEnabled: readBoolean("autoUpdatesEnabled", true),
   // Login lists come from main. The old shared cache can belong to another account.
   gcalAccounts: [],
   gcalConnected: false,
-  gcalEmail: "",
   mcalAccounts: [],
   mcalConnected: false,
-  gcalPrimaryOnly: readBoolean("gcalPrimaryOnly", true),
-  mcalPrimaryOnly: readBoolean("mcalPrimaryOnly", true),
   appleCalendarConnected: readBoolean("appleCalendarConnected", false),
-  meetingProcessDetection: readBoolean("meetingProcessDetection", true),
   speakerDiarizationEnabled: readBoolean("speakerDiarizationEnabled", true),
   // Off by default: VAD on pause-heavy dictations can strip the speech and make
   // Whisper hallucinate the dictionary prompt as the transcript (#1454).
@@ -2262,9 +2226,9 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   isSignedIn: readBoolean("isSignedIn", false),
 
   transcriptionMode: (() => {
-    const v = readString("transcriptionMode", "openwhispr");
+    const v = readString("transcriptionMode", "local");
     if (v === "openwhispr" || v === "providers" || v === "local" || v === "self-hosted") return v;
-    return "openwhispr" as InferenceMode;
+    return "local" as InferenceMode;
   })(),
   remoteTranscriptionType: (() => {
     const v = readString("remoteTranscriptionType", "lan");
@@ -2274,7 +2238,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   remoteTranscriptionModel: readString("remoteTranscriptionModel", ""),
   selfHostedSttHeaders: { dictation: [], upload: [], meeting: [] },
   cleanupMode: (() => {
-    const v = readString("cleanupMode", "openwhispr");
+    const v = readString("cleanupMode", "local");
     if (
       v === "openwhispr" ||
       v === "providers" ||
@@ -2283,7 +2247,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
       v === "enterprise"
     )
       return v;
-    return "openwhispr" as InferenceMode;
+    return "local" as InferenceMode;
   })(),
   cleanupRemoteUrl: readString("cleanupRemoteUrl", ""),
   keepLocalModelLoaded: readBoolean("keepLocalModelLoaded", false),
@@ -3120,7 +3084,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     useSettingsStore.setState({
       gcalAccounts: accounts,
       gcalConnected: accounts.length > 0,
-      gcalEmail: accounts[0]?.email ?? "",
     });
   },
   setMcalAccounts: (accounts: MicrosoftCalendarAccount[]) => {
@@ -3130,32 +3093,12 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     });
   },
   setNotificationsEnabled: createNotificationPreferenceSetter("notificationsEnabled"),
-  setNotifyMeetingDetection: createNotificationPreferenceSetter("notifyMeetingDetection"),
-  setNotifyCalendarReminders: createNotificationPreferenceSetter("notifyCalendarReminders"),
-  setMeetingDetectionIgnoredApps: (apps: MeetingDetectionApp[]) => {
-    if (isBrowser) localStorage.setItem("meetingDetectionIgnoredApps", JSON.stringify(apps));
-    set({ meetingDetectionIgnoredApps: apps });
-    if (isBrowser) {
-      void window.electronAPI?.syncNotificationPreferences?.({ meetingDetectionIgnoredApps: apps });
-    }
-  },
   setAutoUpdatesEnabled: (enabled: boolean) => {
     if (isBrowser) localStorage.setItem("autoUpdatesEnabled", String(enabled));
     set({ autoUpdatesEnabled: enabled });
     if (isBrowser) window.electronAPI?.setAutoUpdatesEnabled?.(enabled);
   },
-  setGcalPrimaryOnly: (value: boolean) => {
-    if (isBrowser) localStorage.setItem("gcalPrimaryOnly", String(value));
-    useSettingsStore.setState({ gcalPrimaryOnly: value });
-    if (isBrowser) window.electronAPI?.gcalSetPrimaryOnly?.(value);
-  },
-  setMcalPrimaryOnly: (value: boolean) => {
-    if (isBrowser) localStorage.setItem("mcalPrimaryOnly", String(value));
-    useSettingsStore.setState({ mcalPrimaryOnly: value });
-    if (isBrowser) window.electronAPI?.mcalSetPrimaryOnly?.(value);
-  },
   setAppleCalendarConnected: createBooleanSetter("appleCalendarConnected"),
-  setMeetingProcessDetection: createNotificationPreferenceSetter("meetingProcessDetection"),
   setSpeakerDiarizationEnabled: (value: boolean) => {
     if (isBrowser) localStorage.setItem("speakerDiarizationEnabled", String(value));
     useSettingsStore.setState({ speakerDiarizationEnabled: value });
@@ -4791,8 +4734,6 @@ export async function initializeSettings(): Promise<void> {
     let value: unknown;
     if (BOOLEAN_SETTINGS.has(key)) {
       value = newValue === "true";
-    } else if (key === "meetingDetectionIgnoredApps") {
-      value = parseIgnoredApps(newValue);
     } else if (ARRAY_SETTINGS.has(key)) {
       try {
         const parsed = JSON.parse(newValue);
@@ -4845,10 +4786,6 @@ export async function initializeSettings(): Promise<void> {
     try {
       await window.electronAPI.syncNotificationPreferences?.({
         notificationsEnabled: state.notificationsEnabled,
-        notifyMeetingDetection: state.notifyMeetingDetection,
-        notifyCalendarReminders: state.notifyCalendarReminders,
-        meetingProcessDetection: state.meetingProcessDetection,
-        meetingDetectionIgnoredApps: state.meetingDetectionIgnoredApps,
       });
     } catch (err) {
       logger.warn(
@@ -5253,28 +5190,6 @@ export async function initializeSettings(): Promise<void> {
     }
 
     await calendarAccounts;
-
-    try {
-      const currentState = useSettingsStore.getState();
-      await window.electronAPI.gcalSetPrimaryOnly?.(currentState.gcalPrimaryOnly);
-    } catch (err) {
-      logger.warn(
-        "Failed to sync gcal primary-only on startup",
-        { error: (err as Error).message },
-        "settings"
-      );
-    }
-
-    try {
-      const currentState = useSettingsStore.getState();
-      await window.electronAPI.mcalSetPrimaryOnly?.(currentState.mcalPrimaryOnly);
-    } catch (err) {
-      logger.warn(
-        "Failed to sync mcal primary-only on startup",
-        { error: (err as Error).message },
-        "settings"
-      );
-    }
 
     try {
       const currentState = useSettingsStore.getState();

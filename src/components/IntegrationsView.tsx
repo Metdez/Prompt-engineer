@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Plus } from "./icons";
 import { Button } from "./ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { useSettingsStore } from "../stores/settingsStore";
 import { ensureConnectorStatus, useConnectorStatusStore } from "../stores/connectorStatusStore";
 import { useConnectorAccess } from "../hooks/useConnectorAccess";
 import { useApiAccessRestriction } from "../hooks/usePolicy";
@@ -15,10 +14,10 @@ import { BetaBadge } from "./connectors/BetaBadge";
 import { CONNECTOR_ROWS } from "./connectors/connectorRows";
 import { IntegrationsNav } from "./integrations/IntegrationsNav";
 import { IntegrationsPane, UpsellBar } from "./integrations/IntegrationsPane";
-import { CalendarsPane } from "./integrations/CalendarsPane";
 import { SkillsPane } from "./integrations/SkillsPane";
 import { McpPane } from "./integrations/McpPane";
 import { CliPane } from "./integrations/CliPane";
+import { DOCS_ORIGIN } from "../helpers/upstreamEndpoints.js";
 import { ApiAccessNotice } from "./integrations/ApiAccessNotice";
 import type { SkillChatStart, SkillOpenRequest } from "../types/skills";
 import {
@@ -29,7 +28,7 @@ import {
   type SectionMeta,
 } from "./integrations/integrationsSections";
 
-const API_DOCS_URL = "https://docs.openwhispr.com/api/overview";
+const API_DOCS_URL = `${DOCS_ORIGIN}/api/overview`;
 const { mcp: McpIcon, cli: CliIcon } = INTEGRATIONS_SECTION_ICONS;
 
 interface IntegrationsViewProps {
@@ -53,7 +52,6 @@ export default function IntegrationsView({
   onOpenSkillRequestHandled,
 }: IntegrationsViewProps): ReactElement {
   const { t } = useTranslation();
-  const isMac = window.electronAPI?.getPlatform?.() === "darwin";
   const connectorAccess = useConnectorAccess();
   const apiRestriction = useApiAccessRestriction();
   const policyActionsAllowed = usePolicyStore(isPolicyActionAllowed);
@@ -64,19 +62,10 @@ export default function IntegrationsView({
         return status?.connected && !status.needsReconnect;
       }).length
   );
-  const connectedCalendars = useSettingsStore(
-    (state) =>
-      [
-        state.gcalAccounts.length > 0,
-        state.mcalAccounts.length > 0,
-        isMac && state.appleCalendarConnected,
-      ].filter(Boolean).length
-  );
   // A section stays mounted once opened, so a connect or dialog in it survives
-  // a visit to another section. Calendars always mounts: its connection
-  // listeners keep the nav's count fresh, as when Integrations was one page.
+  // a visit to another section.
   const [mounted, setMounted] = useState<ReadonlySet<IntegrationsSection>>(
-    () => new Set<IntegrationsSection>(["calendars", section])
+    () => new Set<IntegrationsSection>([section])
   );
   if (!mounted.has(section)) setMounted(new Set(mounted).add(section));
   const [createKeyRequest, setCreateKeyRequest] = useState(0);
@@ -111,7 +100,6 @@ export default function IntegrationsView({
         isPaid,
         apiAccessRestricted: apiRestriction !== null,
         connectors: { ...connectorAccess, ready: readyConnectors },
-        connectedCalendars,
       }),
     ])
   ) as Record<IntegrationsSection, SectionMeta | null>;
@@ -136,7 +124,6 @@ export default function IntegrationsView({
         onOpenSkillRequestHandled={onOpenSkillRequestHandled}
       />
     ),
-    calendars: <CalendarsPane title={titleOf("calendars")} />,
     api: (
       <IntegrationsPane
         title={titleOf("api")}

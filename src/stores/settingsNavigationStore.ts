@@ -3,7 +3,7 @@ import type { WritingTab } from "../components/DictionaryView";
 import { LEGACY_SUB_TAB, SECTION_ALIASES, type SettingsSectionType } from "../lib/settingsNav";
 
 export type { SettingsSectionType };
-export const SPEECH_TABS = ["dictation", "noteRecording"] as const;
+export const SPEECH_TABS = ["dictation"] as const;
 export type SpeechTab = (typeof SPEECH_TABS)[number];
 export const LLM_TABS = [
   "dictationCleanup",

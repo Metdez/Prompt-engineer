@@ -44,22 +44,50 @@ function devicePolicyNetworkAllowed(snapshot, target, controlOrigins = [], authB
   return true;
 }
 
+// Hosts a user-started model or binary download needs: Hugging Face and its CDN,
+// GitHub release assets. shortcut: allowed whenever the asset session asks, not only
+// while a download runs; tighten if a non-download caller ever uses that session.
+const DOWNLOAD_HOST =
+  /^((.+\.)?huggingface\.co|(.+\.)?hf\.co|github\.com|(objects|release-assets)\.githubusercontent\.com)$/;
+
+function downloadAllowed(target) {
+  let url;
+  try {
+    url = new URL(target);
+  } catch {
+    return false;
+  }
+  if (isLoopback(url)) return true;
+  if (url.protocol !== "https:") return false;
+  if (url.hostname === "api.github.com")
+    return /^\/repos\/[^/]+\/[^/]+\/releases\//.test(url.pathname);
+  return DOWNLOAD_HOST.test(url.hostname);
+}
+
 function installManagedNetworkGuard({ app, session, isAllowed }) {
   const assetSession = require("./downloadUtils").getAssetDownloadSession();
-  const updateSession = session.fromPartition("electron-updater", { cache: false });
   const sessions = new Set();
+  // The ask-once update notice (updateNotice.js) may make exactly one request, after a yes.
+  const { RELEASES_URL } = require("./updateNotice");
+  const noticeSession = session.fromPartition("update-notice", { cache: false });
+  const noticeAllowed = (url) => url === RELEASES_URL;
   const guard = (target) => {
-    if (target === assetSession || target === updateSession) return;
+    const allowed =
+      target === assetSession ? downloadAllowed : target === noticeSession ? noticeAllowed : isAllowed;
     sessions.add(target);
     const filter = { urls: ["http://*/*", "https://*/*", "ws://*/*", "wss://*/*"] };
     target.webRequest.onBeforeRequest(filter, (details, callback) =>
-      callback({ cancel: !isAllowed(details.url) })
+      callback({ cancel: !allowed(details.url) })
     );
     target.webRequest.onHeadersReceived(filter, (details, callback) =>
-      callback({ cancel: !isAllowed(details.url) })
+      callback({ cancel: !allowed(details.url) })
     );
   };
   guard(session.defaultSession);
+  // Created before the listener below, so guarded here.
+  guard(assetSession);
+  guard(session.fromPartition("electron-updater", { cache: false }));
+  guard(noticeSession);
   app.on("session-created", guard);
   return () => {
     app.removeListener("session-created", guard);

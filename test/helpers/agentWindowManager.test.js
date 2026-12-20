@@ -180,7 +180,6 @@ function createWindowManager(overrides = {}) {
     textEditMonitor: { captureTargetPid: async () => 42 },
     selectionManager: { captureTarget: async () => events.push("captureTarget") },
     isDictationActive: () => false,
-    syncUserRecording: () => events.push("syncUserRecording"),
     registerExternalLinkHandlers: () => undefined,
     loadWindowContent: async (_win, _isControlPanel, query) => events.push(["load", query]),
     _resolveActiveDisplay: async () => displayNearest(cursor),
@@ -740,7 +739,6 @@ test("the agent's take keeps dictation off the mic, and dictation keeps the agen
 
   assert.equal(manager.setVoiceState(fromAgent(win), "recording", "take-1"), true);
   assert.equal(manager.isRecording(), true);
-  assert.ok(windowManager.events.includes("syncUserRecording"));
   manager.setVoiceState(fromAgent(win), "idle", "take-1");
 
   dictating = true;

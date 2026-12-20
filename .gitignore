@@ -1,5 +1,5 @@
 # Dependencies
-node_modules/
+node_modules
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -119,7 +119,7 @@ bower_components
 build/Release
 
 # Dependency directories
-node_modules/
+node_modules
 jspm_packages/
 
 # Snowpack dependency directory (https://snowpack.dev/)
@@ -190,8 +190,6 @@ build/
 
 # Generated Globe listener binary
 resources/bin/
-native/meeting-aec-helper/build/
-native/meeting-aec-helper/third_party/
 
 # macOS
 .DS_Store

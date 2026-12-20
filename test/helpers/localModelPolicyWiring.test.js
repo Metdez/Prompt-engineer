@@ -154,7 +154,6 @@ function build({ device } = {}) {
       this.activeAccountId = accountId;
     },
   };
-  const stoppedMeetings = [];
   const target = {
     sessionId: "test-session",
     databaseManager: new Proxy(database, {
@@ -168,10 +167,6 @@ function build({ device } = {}) {
       serverManager: { wsServer: parakeetServer },
       getModelPath: (id) => `/models/${id}`,
     },
-    _meetingMicStreaming: null,
-    _meetingSystemStreaming: null,
-    _activeEnterpriseAudioMeeting: false,
-    _activeLocalMeetingLease: null,
   };
   const fakeThis = new Proxy(target, {
     get: (value, property) => (property in value ? value[property] : anything()),
@@ -184,7 +179,6 @@ function build({ device } = {}) {
   withDevicePolicy(fakeThis);
   if (device) target.managedDevicePolicy = { getSnapshot: () => device, subscribe: () => () => {} };
   Ctor.prototype.setupHandlers.call(fakeThis);
-  target._stopMeetingForPolicy = (reason) => stoppedMeetings.push(reason);
   clearInterval(target._localModelPolicyRefreshTimer);
 
   const servers = [whisperServer, parakeetServer];
@@ -195,7 +189,6 @@ function build({ device } = {}) {
     parakeetServer,
     llamaServer,
     database,
-    stoppedMeetings,
     stops: () => servers.reduce((sum, server) => sum + server.stops, 0),
     tokenChanged: (state) => {
       tokenState = state;
@@ -222,7 +215,6 @@ async function signedIn(t, { token = "token-a", generation = 1, account = "accou
   await settle();
   await app.gate.resolve();
   await settle();
-  app.stoppedMeetings.length = 0;
   return app;
 }
 
@@ -239,7 +231,6 @@ for (const [label, policy] of [
   test(`token rotation stops and aborts nothing for ${label}`, async (t) => {
     const app = await signedIn(t, { policy });
     const job = await app.gate.authorize("transcription", "base");
-    app.target._activeLocalMeetingLease = await app.gate.authorize("transcription", "base");
     const answer = deferred();
     policyFetch = () => answer.promise;
 
@@ -250,7 +241,6 @@ for (const [label, policy] of [
     assert.equal(job.signal.aborted, false);
     assert.doesNotThrow(() => app.gate.assertCurrent(job));
     assert.equal(app.stops(), 0);
-    assert.deepEqual(app.stoppedMeetings, []);
     // The account's held verdict answers new work while the rotated credential's loads.
     assert.equal(app.gate.failure("transcription", "base"), null);
 
@@ -259,14 +249,12 @@ for (const [label, policy] of [
     assert.equal(app.gate.failure("transcription", "base"), null);
     assert.equal(job.signal.aborted, false);
     assert.equal(app.stops(), 0);
-    assert.deepEqual(app.stoppedMeetings, []);
   });
 }
 
 test("a denial from the rotated credential's re-resolve aborts work and stops the server", async (t) => {
   const app = await signedIn(t, { policy: unmanaged });
   const job = await app.gate.authorize("transcription", "base");
-  app.target._activeLocalMeetingLease = await app.gate.authorize("transcription", "base");
   const answer = deferred();
   policyFetch = () => answer.promise;
 
@@ -280,7 +268,6 @@ test("a denial from the rotated credential's re-resolve aborts work and stops th
   assert.equal(job.signal.reason?.code, "POLICY_MODEL_BLOCKED");
   assert.equal(app.whisperServer.stops, 1);
   assert.equal(app.parakeetServer.stops, 1);
-  assert.equal(app.stoppedMeetings[0], "POLICY_MODEL_BLOCKED");
 });
 
 test("an unresolved verdict never stops a server, even with none ever held", async (t) => {
@@ -361,7 +348,6 @@ test("clearing a session that never existed leaves a guest's running work alone"
 
   assert.equal(job.signal.aborted, false);
   assert.equal(app.gate.failure("transcription", "base"), null);
-  assert.deepEqual(app.stoppedMeetings, [], "a guest's meeting keeps recording");
   app.gate.release(job);
 });
 
@@ -370,7 +356,6 @@ test("signing out cancels running work; the guest it leaves can start new work",
     policy: () => managed(["base", "parakeet-tdt-0.6b-v3"]),
   });
   const job = await app.gate.authorize("transcription", "base");
-  app.target._activeLocalMeetingLease = await app.gate.authorize("transcription", "base");
   policyFetch = async () => {
     throw new Error("a guest makes no policy request");
   };
@@ -380,7 +365,6 @@ test("signing out cancels running work; the guest it leaves can start new work",
   app.tokenChanged({ token: null, generation: 2 });
 
   assert.equal(job.signal.reason?.code, "POLICY_UNRESOLVABLE");
-  assert.deepEqual(app.stoppedMeetings, ["accountChanged"]);
   assert.equal(app.stops(), 0);
   assert.equal(app.gate.failure("transcription", "small"), null);
   await settle();
@@ -402,7 +386,6 @@ test("a guest signing in keeps running work until the account's verdict decides 
   await settle();
   assert.equal(guestJob.signal.aborted, false);
   assert.equal(app.stops(), 0);
-  assert.deepEqual(app.stoppedMeetings, [], "a guest's meeting keeps recording");
 
   answer.resolve(managed([]));
   await settle();
@@ -624,8 +607,7 @@ test("a credential read that fails for an account last seen managed fails closed
 
 test("a managed account's rotated token whose first lookup fails refuses new work, stops none", async (t) => {
   const app = await signedIn(t, { policy: () => managed(["base"]) });
-  const meeting = await app.gate.authorize("transcription", "base");
-  app.target._activeLocalMeetingLease = meeting;
+  const job = await app.gate.authorize("transcription", "base");
   let remoteStops = 0;
   app.target._stopRemoteProductWork = () => remoteStops++;
   policyFetch = async () => json({}, 500);
@@ -638,9 +620,8 @@ test("a managed account's rotated token whose first lookup fails refuses new wor
   assert.equal(current.success, false);
   assert.equal(current.managed, true);
   // A token rotation alone interrupts nothing running.
-  assert.deepEqual(app.stoppedMeetings, []);
   assert.equal(remoteStops, 0);
-  assert.equal(meeting.signal.aborted, false);
+  assert.equal(job.signal.aborted, false);
   await assert.rejects(app.gate.authorize("transcription", "small"), {
     code: "POLICY_UNRESOLVABLE",
   });
@@ -654,9 +635,8 @@ test("a managed account's rotated token whose first lookup fails refuses new wor
   );
 });
 
-test("a rotated token the server calls unresolvable stops the running meeting", async (t) => {
+test("a rotated token the server calls unresolvable stops remote work", async (t) => {
   const app = await signedIn(t, { policy: () => managed(["base"]) });
-  app.target._activeLocalMeetingLease = await app.gate.authorize("transcription", "base");
   let remoteStops = 0;
   app.target._stopRemoteProductWork = () => remoteStops++;
   policyFetch = async () => json({ code: "POLICY_UNRESOLVABLE" }, 500);
@@ -665,7 +645,6 @@ test("a rotated token the server calls unresolvable stops the running meeting", 
   await settle();
 
   assert.equal(app.target.effectivePolicyManager.getCurrent().status, "error");
-  assert.deepEqual(app.stoppedMeetings, ["POLICY_UNRESOLVABLE"]);
   assert.ok(remoteStops > 0);
 });
 

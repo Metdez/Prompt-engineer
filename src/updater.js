@@ -64,12 +64,8 @@ class UpdateManager {
     );
     autoUpdater.httpExecutor = this.httpExecutor;
 
-    autoUpdater.setFeedURL({
-      provider: "github",
-      owner: "OpenWhispr",
-      repo: "openwhispr",
-      private: false,
-    });
+    // Unreachable under local-only: no path, even a manual check, reaches upstream's feed.
+    autoUpdater.setFeedURL(require("./helpers/upstreamEndpoints").UPDATE_FEED);
 
     // Use arch-specific update channel on macOS to prevent arm64/x64
     // from downloading mismatched artifacts. Both builds publish to the

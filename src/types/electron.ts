@@ -265,8 +265,6 @@ export type TranscriptionErrorCode =
   | "CRASH_RECOVERY"
   | null;
 
-export type MeetingPromptVariant = "detected" | "starting" | "underway";
-
 export type ParticipantNoticeMethod = "posted-by-openwhispr" | "told-by-member";
 
 export type ParticipantNoticeFallbackReason =
@@ -305,92 +303,6 @@ export interface MeetingParticipantNoticeStatus {
 export type MeetingRecordingAdmissionResult =
   | { success: true; notificationMethod?: ParticipantNoticeMethod }
   | { success: false; code: string };
-
-/** An app holding the microphone, as meeting detection names it. */
-export interface MeetingDetectionApp {
-  id: string;
-  name: string;
-}
-
-export interface MeetingNotificationData {
-  detectionId: string;
-  source: string;
-  key: string;
-  event: { summary?: string | null } | null;
-  variant: MeetingPromptVariant;
-  joinUrl: string | null;
-  /** Set while the org refuses meeting recording: the card can only join. */
-  recordingRefusal?: Extract<
-    MeetingError,
-    | "POLICY_MEETING_RECORDING_DISABLED"
-    | "POLICY_UNRESOLVABLE"
-    | "POLICY_EXTERNAL_ATTENDEES"
-    | "POLICY_ATTENDEES_UNVERIFIABLE"
-  >;
-  /** Apps behind an uncorroborated audio prompt that the card may offer to ignore. */
-  apps?: MeetingDetectionApp[];
-}
-
-export interface MeetingFolderRef {
-  folderId: number;
-  spaceId: number;
-}
-export interface MeetingExistingNote {
-  noteId: number;
-  spaceId: number;
-  folderId: number | null;
-  spaceName: string;
-  folderName: string | null;
-  shared: boolean;
-}
-export interface MeetingDestinationContext {
-  folders: FolderItem[];
-  // The active workspace's Private and its teamspaces.
-  spaces: SpaceItem[];
-  // The active workspace's Private, where a new folder goes unless the user picks another space.
-  privateSpaceId: number | null;
-  defaultDestination: MeetingFolderRef | null;
-  selectedDestination: MeetingFolderRef | null;
-  recentDestinations: MeetingFolderRef[];
-  existingNote: MeetingExistingNote | null;
-}
-
-export interface MeetingSurfaceState {
-  revision: number;
-  mode: "closed" | "list" | "form";
-  contentHeight: number;
-  regions: { x: number; y: number; width: number; height: number }[];
-  focus: "request" | "release" | "keep";
-}
-
-export type MeetingError =
-  | "STALE_NOTIFICATION"
-  | "INVALID_REQUEST"
-  | "FOLDERS_UNAVAILABLE"
-  | "FOLDER_UNAVAILABLE"
-  | "SPACE_UNAVAILABLE"
-  | "FOLDER_NAME_REQUIRED"
-  | "FOLDER_NAME_TAKEN"
-  | "CREATE_FAILED"
-  | "LINKED_NOTE_CHANGED"
-  | "NOTE_UNAVAILABLE"
-  | "START_FAILED"
-  | "POLICY_MEETING_RECORDING_DISABLED"
-  | "POLICY_EXTERNAL_ATTENDEES"
-  | "POLICY_ATTENDEES_UNVERIFIABLE"
-  | "POLICY_UNRESOLVABLE";
-
-export type MeetingResult<T> =
-  | { success: true; value: T }
-  | { success: false; code: MeetingError; context?: MeetingDestinationContext };
-
-/** Why auto-end concluded the meeting is over. */
-export type MeetingAutoEndReason = "mic-released" | "silence" | "process-exit";
-
-export interface MeetingAutoEndRequest {
-  sessionId: string;
-  reason?: MeetingAutoEndReason;
-}
 
 /** Fields a main-process handler resolves with in place of a rejected Error. */
 export interface IpcErrorFields {
@@ -2015,7 +1927,6 @@ declare global {
       registerCancelHotkey?: (key: string) => Promise<unknown>;
       unregisterCancelHotkey?: () => Promise<{ success: boolean }>;
       onCancelHotkeyPressed?: (callback: () => void) => () => void;
-      verifySystemAudioAccess?: () => Promise<SystemAudioAccessResult>;
       beginOnboardingDemo?: (session: { id: string; kind: OnboardingDemoKind }) => Promise<boolean>;
       endOnboardingDemo?: (id: string) => Promise<boolean>;
       stopOnboardingDemo?: (id: string) => Promise<boolean>;
@@ -2127,8 +2038,6 @@ declare global {
       onToggleVoiceAgent?: (callback: () => void) => () => void;
       onToggleTranslation?: (callback: () => void) => () => void;
       onRunTransform?: (callback: (payload: { transformId: string }) => void) => () => void;
-      onMeetingStartRefused?: (callback: (code: string) => void) => () => void;
-      onMeetingRecordingSwitched?: (callback: (stoppedTitle: string) => void) => () => void;
       onStartDictation?: (callback: () => void) => () => void;
       onStopDictation?: (callback: () => void) => () => void;
       onPrepareDictation?: (callback: () => void) => () => void;
@@ -2710,10 +2619,6 @@ declare global {
       ) => () => void;
       checkModelStatus: (modelName: string) => Promise<WhisperModelResult>;
       listWhisperModels: () => Promise<WhisperModelsListResult>;
-      isMeetingSpeechModelInUse: (
-        family: "whisper" | "parakeet",
-        model: string
-      ) => Promise<boolean>;
       deleteWhisperModel: (modelName: string) => Promise<WhisperModelDeleteResult>;
       deleteAllWhisperModels: () => Promise<{
         success: boolean;
@@ -2988,7 +2893,6 @@ declare global {
       windowMaximize: () => Promise<void>;
       windowClose: () => Promise<void>;
       windowIsMaximized: () => Promise<boolean>;
-      snapToMeetingMode: () => Promise<void>;
       restoreFromMeetingMode: () => Promise<void>;
       getPlatform: () => string;
       getSystemInfo: () => { platform: string; arch: string; osVersion: string };
@@ -2999,7 +2903,6 @@ declare global {
       setMainWindowInteractivity: (interactive: boolean) => Promise<void>;
       setMainWindowInputRegion: (region: MainWindowInputRegion | null) => Promise<boolean>;
       onMainWindowVisibilityChanged: (callback: (visible: boolean) => void) => () => void;
-      setNotificationInteractivity: (interactive: boolean) => Promise<void>;
       resizeMainWindow: (
         sizeKey:
           | "BASE"
@@ -3447,12 +3350,10 @@ declare global {
         source: "system" | "unavailable";
       }>;
       checkSystemAudioAccess?: () => Promise<SystemAudioAccessResult>;
-      requestSystemAudioAccess?: () => Promise<SystemAudioAccessResult>;
       openMicrophoneSettings?: () => Promise<{ success: boolean; error?: string }>;
       openSoundInputSettings?: () => Promise<{ success: boolean; error?: string }>;
       openRecordingDevicesSettings?: () => Promise<{ success: boolean; error?: string }>;
       openAccessibilitySettings?: () => Promise<{ success: boolean; error?: string }>;
-      openSystemAudioSettings?: () => Promise<{ success: boolean; error?: string }>;
       openScreenRecordingSettings?: () => Promise<{ success: boolean; error?: string }>;
       openLoginItemsSettings?: () => Promise<{ success: boolean; error?: string }>;
       checkScreenRecordingAccess?: () => Promise<ScreenRecordingAccessResult>;
@@ -3470,7 +3371,6 @@ declare global {
       // Windows Push-to-Talk notifications
       notifyActivationModeChanged?: (mode: "tap" | "push") => void;
       notifyHotkeyChanged?: (hotkey: string) => void;
-      registerMeetingHotkey?: (hotkey: string) => Promise<{ success: boolean; message?: string }>;
       notifyFloatingIconAutoHideChanged?: (enabled: boolean) => void;
       onFloatingIconAutoHideChanged?: (callback: (enabled: boolean) => void) => () => void;
       notifyStartMinimizedChanged?: (enabled: boolean) => void;
@@ -4116,7 +4016,6 @@ declare global {
         requestId?: string
       ) => Promise<{ success: boolean; email?: string; error?: string }>;
       calendarCancelConnect?: (requestId: string) => Promise<boolean>;
-      gcalDisconnect?: (email?: string) => Promise<{ success: boolean; error?: string }>;
       gcalGetConnectionStatus?: () => Promise<{
         connected: boolean;
         accounts: Array<{ email: string }>;
@@ -4124,13 +4023,6 @@ declare global {
         // Main couldn't read the logins, so the list says nothing.
         failed?: boolean;
       }>;
-      gcalGetCalendars?: () => Promise<{ success: boolean; calendars: any[] }>;
-      gcalSetCalendarSelection?: (
-        calendarId: string,
-        isSelected: boolean
-      ) => Promise<{ success: boolean; error?: string }>;
-      gcalSetPrimaryOnly?: (value: boolean) => Promise<{ success: boolean; error?: string }>;
-      gcalSyncEvents?: () => Promise<{ success: boolean; error?: string }>;
       gcalGetUpcomingEvents?: (
         windowMinutes?: number,
         options?: { includeAllDay?: boolean }
@@ -4289,24 +4181,6 @@ declare global {
             | "AUDIO_OPERATION_CANCELLED";
         }) => void
       ) => () => void;
-      onMeetingParticipantNoticePrompt?: (
-        callback: (prompt: MeetingParticipantNoticePrompt) => void
-      ) => () => void;
-      onMeetingParticipantNoticeDismiss?: (
-        callback: (data: { sessionId: string }) => void
-      ) => () => void;
-      onMeetingParticipantNoticePosted?: (
-        callback: (data: MeetingParticipantNoticePosted) => void
-      ) => () => void;
-      onMeetingParticipantNoticeStatus?: (
-        callback: (data: MeetingParticipantNoticeStatus) => void
-      ) => () => void;
-      answerMeetingParticipantNotice?: (
-        sessionId: string,
-        action: ParticipantNoticePromptAction
-      ) => void;
-      /** An OpenWhispr Cloud meeting that just stopped used up the month's meeting hours. */
-      onMeetingLimitReached?: (callback: () => void) => () => void;
       isMeetingRecordingDisabled?: () => Promise<boolean>;
       meetingRecordingRefused?: (details: {
         noteId: number | null;
@@ -4402,12 +4276,6 @@ declare global {
         available: boolean;
         modelsDownloaded: boolean;
       }>;
-      deleteDiarizationModels?: () => Promise<{ success: boolean }>;
-      cancelDiarizationDownload?: () => Promise<{
-        success: boolean;
-        message?: string;
-        error?: string;
-      }>;
       mergeSpeakerText?: (
         segments: Array<{ start: number; end: number; speaker: string }>,
         text: string,
@@ -4428,7 +4296,6 @@ declare global {
         error?: string;
         code?: string;
       }>;
-      onDiarizationDownloadProgress?: (callback: (data: any) => void) => () => void;
       onMeetingDiarizationComplete?: (
         callback: (data: {
           sessionId?: string;
@@ -4487,7 +4354,6 @@ declare global {
           isYou?: boolean;
         }
       ) => Promise<{ success: boolean; speakerId?: string | null; profileId?: number | null }>;
-      removeSpeakerMapping?: (noteId: number, speakerId: string) => Promise<{ success: boolean }>;
       getSpeakerProfiles?: () => Promise<
         Array<{
           id: number;
@@ -4520,40 +4386,6 @@ declare global {
         targetDisplayName?: string | null,
         targetProfileId?: number | null
       ) => Promise<{ success: boolean; profileId?: number | null; error?: string }>;
-      deleteSpeakerProfile?: (
-        profileId: number
-      ) => Promise<{ success: boolean; deleted?: boolean; error?: string }>;
-      renameSpeakerProfile?: (
-        profileId: number,
-        displayName: string,
-        email?: string | null
-      ) => Promise<{
-        success: boolean;
-        error?: string;
-        profile?: {
-          id: number;
-          display_name: string;
-          email: string | null;
-          sample_count: number;
-          created_at: string;
-          updated_at: string;
-        };
-      }>;
-      mergeSpeakerProfiles?: (
-        targetProfileId: number,
-        sourceProfileId: number
-      ) => Promise<{
-        success: boolean;
-        error?: string;
-        profile?: {
-          id: number;
-          display_name: string;
-          email: string | null;
-          sample_count: number;
-          created_at: string;
-          updated_at: string;
-        };
-      }>;
       saveNoteSpeakerEmbeddings?: (
         noteId: number,
         embeddings: Record<string, number[]>
@@ -4594,7 +4426,6 @@ declare global {
 
       // Google Calendar event listeners
       onGcalConnectionChanged?: (callback: (data: any) => void) => () => void;
-      onGcalEventsSynced?: (callback: (data: any) => void) => () => void;
 
       // Microsoft Calendar
       mcalStartOAuth?: (requestId?: string) => Promise<{
@@ -4603,36 +4434,23 @@ declare global {
         tenantId?: string | null;
         error?: string;
       }>;
-      mcalDisconnect?: (email?: string) => Promise<{ success: boolean; error?: string }>;
       mcalGetConnectionStatus?: () => Promise<{
         connected: boolean;
         accounts: MicrosoftCalendarAccount[];
         // Main couldn't read the logins, so the list says nothing.
         failed?: boolean;
       }>;
-      mcalSetPrimaryOnly?: (value: boolean) => Promise<{ success: boolean; error?: string }>;
       onMcalConnectionChanged?: (callback: (data: any) => void) => () => void;
-      onMcalEventsSynced?: (callback: (data: any) => void) => () => void;
 
       // Apple Calendar (macOS EventKit)
       acalConnect?: (
         requestId?: string
       ) => Promise<{ success: boolean; reason?: string; error?: string }>;
-      acalDisconnect?: () => Promise<{ success: boolean; error?: string }>;
       acalGetConnectionStatus?: () => Promise<{ connected: boolean; sourceNames: string[] }>;
-      openCalendarPrivacySettings?: () => Promise<{ success: boolean; error?: string }>;
-      onAcalConnectionChanged?: (
-        callback: (data: { connected: boolean; sourceNames: string[] }) => void
-      ) => () => void;
-      onAcalEventsSynced?: (callback: (data: any) => void) => () => void;
 
       syncNotificationPreferences?: (
         prefs: Partial<{
           notificationsEnabled: boolean;
-          notifyMeetingDetection: boolean;
-          notifyCalendarReminders: boolean;
-          meetingProcessDetection: boolean;
-          meetingDetectionIgnoredApps: MeetingDetectionApp[];
         }>
       ) => Promise<{ success: boolean }>;
       setSpeakerDiarizationEnabled?: (
@@ -4671,64 +4489,7 @@ declare global {
         speechPadMs?: number;
         samplesOverlap?: number;
       }) => Promise<{ success: boolean; config?: Record<string, unknown>; error?: string }>;
-      onMeetingNotificationData?: (callback: (data: MeetingNotificationData) => void) => () => void;
-      onMeetingAutoEndRequested?: (
-        callback: (request: MeetingAutoEndRequest) => void
-      ) => () => void;
-      onMeetingStopRequested?: (callback: (request: { sessionId: string }) => void) => () => void;
-      getMeetingNotificationDestination: () => Promise<MeetingResult<MeetingDestinationContext>>;
-      selectMeetingNotificationFolder: (
-        folder: MeetingFolderRef
-      ) => Promise<MeetingResult<MeetingDestinationContext>>;
-      createMeetingNotificationFolder: (request: {
-        requestId: string;
-        name: string;
-        spaceId: number;
-      }) => Promise<MeetingResult<MeetingDestinationContext & { createdFolder: MeetingFolderRef }>>;
-      onMeetingNotificationFolderCreated: (
-        callback: (hint: { folderId: number }) => void
-      ) => () => void;
-      setMeetingNotificationSurface: (
-        state: MeetingSurfaceState
-      ) => Promise<MeetingResult<{ width: number; height: number; maxHeight: number }>>;
-      onMeetingNotificationSurfaceClosed: (
-        callback: (data: { revision: number }) => void
-      ) => () => void;
-      onMeetingNotificationSurfaceResized: (
-        callback: (data: { revision: number }) => void
-      ) => () => void;
-      getMeetingNotificationData?: () => Promise<MeetingNotificationData | null>;
-      meetingNotificationReady?: () => Promise<void>;
-      meetingNotificationRespond?: (
-        detectionId: string,
-        action: string,
-        options?: {
-          existingNote?: Pick<MeetingExistingNote, "noteId" | "spaceId" | "folderId">;
-        }
-      ) => Promise<MeetingResult<null>>;
-      confirmMeetingNoteNavigation: (
-        navigationId: string,
-        status?: "ready" | "cancel"
-      ) => Promise<MeetingResult<NoteItem>>;
-      joinCalendarMeeting?: (
-        eventId: string,
-        notesOnly?: boolean
-      ) => Promise<{ success: boolean; code?: string; error?: string }>;
-      // Resolves with nothing once started, or with why it could not start.
-      startManualMeeting?: () => Promise<{ success: false; code?: string; error: string } | void>;
-      getPendingMeetingNoteNavigation?: () => Promise<{
-        navigationId?: string;
-        noteSessionId?: string;
-        spaceId?: number;
-        noteId: number;
-        folderId: number | null;
-        event: any;
-        trigger?: "hotkey" | "manual" | "calendar-join";
-        startSource?: MeetingStartSource;
-      } | null>;
-      onMeetingNoteNavigationPending?: (callback: () => void) => () => void;
       meetingNoteOpenedWithoutRecording?: (noteSessionId: string) => Promise<void>;
-      meetingNoteClosed?: (noteSessionId: string) => Promise<void>;
       onPreviewText?: (callback: (text: string) => void) => () => void;
       onPreviewAppend?: (callback: (text: string) => void) => () => void;
       onPreviewHold?: (callback: (payload: { showCleanup: boolean }) => void) => () => void;

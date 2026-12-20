@@ -131,9 +131,7 @@ jobs:
           cl /O2 /nologo resources\windows-key-listener.c /Fe:resources\bin\windows-key-listener.exe user32.lib || exit /b 1
           cl /O2 /nologo resources\windows-fast-paste.c /Fe:resources\bin\windows-fast-paste.exe user32.lib || exit /b 1
           cl /O2 /nologo resources\windows-mic-listener.c /Fe:resources\bin\windows-mic-listener.exe ole32.lib oleaut32.lib || exit /b 1
-          cl /O2 /nologo resources\windows-system-audio-helper.c /Fe:resources\bin\windows-system-audio-helper.exe ole32.lib || exit /b 1
           cl /O2 /nologo resources\windows-text-monitor.c /Fe:resources\bin\windows-text-monitor.exe ole32.lib oleaut32.lib oleacc.lib user32.lib || exit /b 1
-          cl /O2 /nologo resources\windows-meeting-chat.c /Fe:resources\bin\windows-meeting-chat.exe ole32.lib oleaut32.lib user32.lib uuid.lib || exit /b 1
       # afterPack refuses a Windows build without these (ONNX runtime, llama MSVC runtime).
       - run: node scripts/download-whisper-cpp.js --current
         env:

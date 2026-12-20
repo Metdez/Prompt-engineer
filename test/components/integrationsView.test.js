@@ -16,9 +16,6 @@ const MOCKS = {
     export function useSettingsStore(selector) {
       return selector({
         isSignedIn: true,
-        gcalAccounts: globalThis.__gcalAccounts ?? [],
-        mcalAccounts: [],
-        appleCalendarConnected: false,
       });
     }
   `,
@@ -62,10 +59,6 @@ const MOCKS = {
     export const DialogDescription = DialogContent;
     export const DialogFooter = DialogContent;
     export const ConfirmDialog = ({ open }) => (open ? "CONFIRM REVOKE" : null);
-  `,
-  "/integrations/CalendarsPane": `
-    import React from "react";
-    export function CalendarsPane() { return React.createElement("div", null, "CALENDARS PANE"); }
   `,
   "/integrations/SkillsPane": `
     import React from "react";
@@ -137,7 +130,6 @@ async function renderView(
     isPaid = true,
     section = "connectors",
     statuses = {},
-    gcalAccounts = [],
     connectorAccess = { isPaid, blockedByOrg: false, connectorsAllowed: true },
     skillsProps = {},
     updateMode = "user_choice",
@@ -160,12 +152,10 @@ async function renderView(
     },
   });
   globalThis.__connectorStatuses = statuses;
-  globalThis.__gcalAccounts = gcalAccounts;
   globalThis.__connectorAccess = connectorAccess;
   globalThis.__connectorsMounts = 0;
   t.after(() => {
     delete globalThis.__connectorStatuses;
-    delete globalThis.__gcalAccounts;
     delete globalThis.__connectorAccess;
     delete globalThis.__connectorsMounts;
     delete globalThis.__skillsPaneProps;
@@ -220,35 +210,29 @@ test("sectionMeta shows counts on a paid plan and plan badges on a free one", as
     apiAccessRestricted: false,
     isPaid: true,
     connectors: connectors(true, 2),
-    connectedCalendars: 1,
   };
   const free = {
     apiAccessRestricted: false,
     isPaid: false,
     connectors: connectors(false, 0),
-    connectedCalendars: 1,
   };
   const empty = {
     apiAccessRestricted: false,
     isPaid: true,
     connectors: connectors(true, 0),
-    connectedCalendars: 0,
   };
 
   assert.deepEqual(sectionMeta("connectors", paid), { kind: "count", value: 2 });
-  assert.deepEqual(sectionMeta("calendars", paid), { kind: "count", value: 1 });
   assert.equal(sectionMeta("api", paid), null);
   assert.equal(sectionMeta("mcp", paid), null);
   assert.equal(sectionMeta("cli", paid), null);
 
   assert.deepEqual(sectionMeta("connectors", free), { kind: "badge", badge: "pro" });
-  assert.deepEqual(sectionMeta("calendars", free), { kind: "count", value: 1 });
   assert.deepEqual(sectionMeta("api", free), { kind: "badge", badge: "pro" });
   assert.deepEqual(sectionMeta("mcp", free), { kind: "badge", badge: "pro" });
   assert.deepEqual(sectionMeta("cli", free), { kind: "badge", badge: "free" });
 
   assert.equal(sectionMeta("connectors", empty), null);
-  assert.equal(sectionMeta("calendars", empty), null);
 
   // The organization restricts API access: no plan would unlock it.
   const restricted = { ...free, apiAccessRestricted: true };
@@ -275,7 +259,6 @@ test("Skills has no nav tag on any plan", async (t) => {
       isPaid,
       apiAccessRestricted: false,
       connectors: { isPaid, blockedByOrg: false, ready: 2 },
-      connectedCalendars: 1,
     };
     assert.equal(sectionMeta("skills", input), null);
   }
@@ -322,7 +305,7 @@ test("the nav lists every section and switches the pane it shows", async (t) => 
     }
     return false;
   });
-  assert.deepEqual(order, ["calendars", "connectors", "skills", "api", "mcp", "cli"]);
+  assert.deepEqual(order, ["connectors", "skills", "api", "mcp", "cli"]);
   assert.equal(navButton(container, "connectors").getAttribute("aria-current"), "page");
   assert.match(container.textContent, /CONNECTORS SECTION/);
 
@@ -355,18 +338,10 @@ test("the Connectors title carries the one beta badge; other sections carry none
   assert.doesNotMatch(shownText(container), /connectors\.beta/);
 });
 
-test("Calendars stays mounted from any section, so its listeners keep the nav count fresh", async (t) => {
-  const { container } = await renderView(t, { section: "api" });
-
-  assert.match(container.textContent, /CALENDARS PANE/);
-  assert.doesNotMatch(shownText(container), /CALENDARS PANE/);
-});
-
 test("the section it's given opens first", async (t) => {
-  const { container } = await renderView(t, { section: "calendars" });
+  const { container } = await renderView(t, { section: "cli" });
 
-  assert.equal(navButton(container, "calendars").getAttribute("aria-current"), "page");
-  assert.match(shownText(container), /CALENDARS PANE/);
+  assert.equal(navButton(container, "cli").getAttribute("aria-current"), "page");
 });
 
 test("MCP's Create API key step opens the API keys section and asks it to create one", async (t) => {
@@ -412,7 +387,7 @@ test("picking a section from the nav leaves focus on the nav", async (t) => {
   assert.equal(container.ownerDocument.activeElement === cliButton, true);
 });
 
-test("a paid plan sees how many connectors and calendars are connected", async (t) => {
+test("a paid plan sees how many connectors are connected", async (t) => {
   const { container } = await renderView(t, {
     statuses: {
       gmail: { id: "gmail", connected: true },
@@ -420,11 +395,9 @@ test("a paid plan sees how many connectors and calendars are connected", async (
       linear: { id: "linear", connected: false },
       github: { id: "github", connected: true, needsReconnect: true },
     },
-    gcalAccounts: [{ email: "a@acme.com" }],
   });
 
   assert.equal(label(navButton(container, "connectors")), "integrations.nav.sections.connectors2");
-  assert.equal(label(navButton(container, "calendars")), "integrations.nav.sections.calendars1");
   assert.equal(label(navButton(container, "api")), "integrations.nav.sections.api");
 });
 
@@ -469,7 +442,7 @@ test("a free plan still sees MCP's setup steps, with Create API key disabled", a
   const { container } = await renderView(t, { isPaid: false, section: "mcp" });
 
   assert.match(container.textContent, /integrations\.mcp\.proRequired/);
-  assert.match(container.textContent, /https:\/\/mcp\.openwhispr\.com\/mcp/);
+  assert.match(container.textContent, /http:\/\/127\.0\.0\.1:9\/mcp/);
   assert.notEqual(
     buttonWithText(container, "apiKeysSection.createButton").getAttribute("disabled"),
     null
@@ -498,7 +471,7 @@ test("revoking API access closes the open dialog and keeps only revoking in both
   assert.doesNotMatch(container.textContent, /apiKeysSection\.create|integrations\.api\.useWith/);
   await React.act(async () => click(navButton(container, "mcp")));
   assert.match(shownText(container), /integrations\.apiAccessDisabled/);
-  assert.doesNotMatch(container.textContent, /mcp\.openwhispr\.com|integrations\.mcp\.oauthTitle/);
+  assert.doesNotMatch(container.textContent, /127\.0\.0\.1:9\/mcp|integrations\.mcp\.oauthTitle/);
 
   await setApiAccess(true);
   assert.match(shownText(container), /integrations\.mcp\.oauthTitle/);
@@ -618,9 +591,9 @@ test("a managed restriction takes precedence over both free-plan upsells", async
 test("API, MCP and CLI use one docs label and open their own documentation", async (t) => {
   const { container, openedUrls } = await renderView(t, { section: "api" });
   for (const [section, url] of [
-    ["api", "https://docs.openwhispr.com/api/overview"],
-    ["mcp", "https://docs.openwhispr.com/integrations/mcp"],
-    ["cli", "https://docs.openwhispr.com/cli/install"],
+    ["api", "http://127.0.0.1:9/api/overview"],
+    ["mcp", "http://127.0.0.1:9/integrations/mcp"],
+    ["cli", "http://127.0.0.1:9/cli/install"],
   ]) {
     await React.act(async () => click(navButton(container, section)));
     const pane = heading(container, `integrations.nav.sections.${section}`).parentNode.parentNode

@@ -16,7 +16,6 @@ test("account flow includes the complete guided setup", async () => {
       "dictation-hotkey",
       "camera",
       "dictation-demo",
-      "notes",
       "assistant-hotkey",
       "assistant-demo",
       "setup-choice",
@@ -24,12 +23,10 @@ test("account flow includes the complete guided setup", async () => {
   );
 });
 
-// The assistant demo offers to suggest meeting times from a connected calendar,
-// so the Notes step that connects one has to come first.
-test("notes precedes the assistant steps on the account route", async () => {
+test("the assistant demo follows the assistant hotkey on the account route", async () => {
   const { getOnboardingRoute } = await load();
   const route = getOnboardingRoute({ authPath: "account", setupMode: null, agentAllowed: true });
-  assert.ok(route.indexOf("notes") < route.indexOf("assistant-hotkey"));
+  assert.ok(route.indexOf("dictation-demo") < route.indexOf("assistant-hotkey"));
   assert.equal(route.indexOf("assistant-demo"), route.indexOf("assistant-hotkey") + 1);
 });
 
@@ -232,7 +229,7 @@ test("a confirmed enterprise workspace ends the account route at the last guided
       agentAllowed: false,
       skipSetupChoice: true,
     }).at(-1),
-    "notes"
+    "dictation-demo"
   );
 });
 
@@ -244,7 +241,7 @@ test("the setup decision step is whichever step precedes setup choice", async ()
     agentAllowed: true,
   });
   assert.equal(isSetupDecisionStep("assistant-demo", withChoice), true);
-  assert.equal(isSetupDecisionStep("notes", withChoice), false);
+  assert.equal(isSetupDecisionStep("dictation-demo", withChoice), false);
 
   const managed = getOnboardingRoute({
     authPath: "account",
@@ -252,36 +249,12 @@ test("the setup decision step is whichever step precedes setup choice", async ()
     agentAllowed: false,
     skipSetupChoice: true,
   });
-  assert.equal(isSetupDecisionStep("notes", managed), true);
+  assert.equal(isSetupDecisionStep("dictation-demo", managed), true);
 
   // Provider steps finish their own setup mode; workspace resolution is moot there.
   const byok = getOnboardingRoute({ authPath: "account", setupMode: "byok", agentAllowed: true });
   assert.equal(isSetupDecisionStep("byok-assistant", byok), false);
   assert.equal(isSetupDecisionStep("assistant-demo", byok), true);
-});
-
-test("notes starts with Skip and switches to Continue after a calendar connects", async () => {
-  const { getNotesFooterAction } = await load();
-
-  assert.equal(
-    getNotesFooterAction({ setupDecisionPending: false, hasConnectedCalendar: false }),
-    "skip"
-  );
-  assert.equal(
-    getNotesFooterAction({ setupDecisionPending: false, hasConnectedCalendar: true }),
-    "continue"
-  );
-  // Naming this state rather than returning null: the footer has to keep showing a
-  // Continue while workspaces resolve, disabled and loading. Reading it as "no
-  // action" left the step with nothing but Back and no explanation.
-  assert.equal(
-    getNotesFooterAction({ setupDecisionPending: true, hasConnectedCalendar: true }),
-    "loading"
-  );
-  assert.equal(
-    getNotesFooterAction({ setupDecisionPending: true, hasConnectedCalendar: false }),
-    "loading"
-  );
 });
 
 test("assistant-hotkey starts with Skip, switches to Continue on confirm, and skips past assistant-demo", async () => {
@@ -515,7 +488,7 @@ test("an off-route assistant step clamps to its neighbour, not the end of the ro
     agentAllowed: false,
   });
   assert.equal(route.includes("assistant-hotkey"), false);
-  assert.equal(reconcileStepWithRoute("assistant-hotkey", route), "notes");
+  assert.equal(reconcileStepWithRoute("assistant-hotkey", route), "dictation-demo");
   assert.equal(reconcileStepWithRoute("assistant-demo", route), "setup-choice");
   assert.equal(
     reconcileStepWithRoute(
@@ -527,7 +500,7 @@ test("an off-route assistant step clamps to its neighbour, not the end of the ro
         skipSetupChoice: true,
       })
     ),
-    "notes"
+    "dictation-demo"
   );
 
   // With the agent allowed the steps are on the route and pass through untouched.
@@ -552,7 +525,7 @@ test("progress counts every step the user is shown, once each", async () => {
   const route = getOnboardingRoute({ authPath: "account", setupMode: null, agentAllowed: true });
 
   // The compact steps render in a frame with no footer, so they carry no row and
-  // must not inflate the total — landing on languages is "1 of 9", not "3 of 11".
+  // must not inflate the total — landing on languages is "1 of 8", not "3 of 10".
   assert.equal(getOnboardingProgress("auth", route), null);
   assert.equal(getOnboardingProgress("permissions", route), null);
 
@@ -561,8 +534,8 @@ test("progress counts every step the user is shown, once each", async () => {
     counted.map((stepId) => getOnboardingProgress(stepId, route).index),
     counted.map((_, index) => index)
   );
-  assert.deepEqual(getOnboardingProgress("languages", route), { index: 0, total: 9 });
-  assert.deepEqual(getOnboardingProgress("setup-choice", route), { index: 8, total: 9 });
+  assert.deepEqual(getOnboardingProgress("languages", route), { index: 0, total: 8 });
+  assert.deepEqual(getOnboardingProgress("setup-choice", route), { index: 7, total: 8 });
 });
 
 test("progress total tracks the conditional parts of the route", async () => {
@@ -572,14 +545,14 @@ test("progress total tracks the conditional parts of the route", async () => {
   // Dropping the assistant pair shortens the row rather than leaving two dots
   // that can never fill.
   const noAgent = getOnboardingRoute({ ...context, agentAllowed: false });
-  assert.equal(getOnboardingProgress("languages", noAgent).total, 7);
-  assert.deepEqual(getOnboardingProgress("setup-choice", noAgent), { index: 6, total: 7 });
+  assert.equal(getOnboardingProgress("languages", noAgent).total, 6);
+  assert.deepEqual(getOnboardingProgress("setup-choice", noAgent), { index: 5, total: 6 });
 
   // Picking a non-cloud mode appends the provider pair, so the row grows by two
   // at that moment and the last provider step is what fills it.
   const byok = getOnboardingRoute({ ...context, setupMode: "byok" });
-  assert.deepEqual(getOnboardingProgress("setup-choice", byok), { index: 8, total: 11 });
-  assert.deepEqual(getOnboardingProgress("byok-assistant", byok), { index: 10, total: 11 });
+  assert.deepEqual(getOnboardingProgress("setup-choice", byok), { index: 7, total: 10 });
+  assert.deepEqual(getOnboardingProgress("byok-assistant", byok), { index: 9, total: 10 });
 });
 
 test("progress counts only the guest steps that draw a footer", async () => {
@@ -634,7 +607,7 @@ test("required-models coexists with policy- and enterprise-shortened routes", as
     skipSetupChoice: true,
   });
   assert.deepEqual(route.slice(0, 3), ["auth", "required-models", "permissions"]);
-  assert.equal(route.at(-1), "notes");
+  assert.equal(route.at(-1), "dictation-demo");
   assert.equal(route.includes("assistant-hotkey"), false);
 });
 
@@ -655,8 +628,8 @@ test("the required-models step is counted in progress", async () => {
     agentAllowed: true,
     requiredModelsPending: true,
   });
-  assert.deepEqual(getOnboardingProgress("required-models", route), { index: 0, total: 10 });
-  assert.deepEqual(getOnboardingProgress("languages", route), { index: 1, total: 10 });
+  assert.deepEqual(getOnboardingProgress("required-models", route), { index: 0, total: 9 });
+  assert.deepEqual(getOnboardingProgress("languages", route), { index: 1, total: 9 });
 });
 
 test("the tray suppression predicate matches only a step that owns its downloads", async () => {
@@ -761,4 +734,18 @@ test("a rotated token keeps a step that owns downloads up through the policy ref
   assert.equal(keeps({ showOnboarding: false }), false);
   assert.equal(keeps({ lastResolvedAccountId: "someone-else" }), false, "another account reloads");
   assert.equal(keeps({ policyAccountId: null, lastResolvedAccountId: null }), false, "suspended");
+});
+
+// Prompt Engine: local-only onboarding skips the setup choice and goes to local setup.
+test("a local-only guest goes from the hotkey straight to local setup", async () => {
+  const { getOnboardingRoute } = await load();
+  assert.deepEqual(
+    getOnboardingRoute({
+      authPath: "guest",
+      setupMode: "local",
+      agentAllowed: true,
+      skipSetupChoice: true,
+    }),
+    ["auth", "permissions", "dictation-hotkey", "camera", "local-setup"]
+  );
 });

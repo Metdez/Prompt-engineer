@@ -96,9 +96,7 @@ jobs:
           cl /O2 /nologo resources\windows-key-listener.c /Fe:resources\bin\windows-key-listener.exe user32.lib || exit /b 1
           cl /O2 /nologo resources\windows-fast-paste.c /Fe:resources\bin\windows-fast-paste.exe user32.lib || exit /b 1
           cl /O2 /nologo resources\windows-mic-listener.c /Fe:resources\bin\windows-mic-listener.exe ole32.lib oleaut32.lib || exit /b 1
-          cl /O2 /nologo resources\windows-system-audio-helper.c /Fe:resources\bin\windows-system-audio-helper.exe ole32.lib || exit /b 1
           cl /O2 /nologo resources\windows-text-monitor.c /Fe:resources\bin\windows-text-monitor.exe ole32.lib oleaut32.lib oleacc.lib user32.lib || exit /b 1
-          cl /O2 /nologo resources\windows-meeting-chat.c /Fe:resources\bin\windows-meeting-chat.exe ole32.lib oleaut32.lib user32.lib uuid.lib || exit /b 1
       # The binaries prebuild:win fetches, minus its prebuilt-helper downloads (compiled above).
       - name: Fetch bundled binaries and models
         shell: bash
@@ -108,9 +106,7 @@ jobs:
           npm run download:sherpa-onnx
           npm run download:yt-dlp
           npm run download:qdrant
-          npm run download:meeting-aec-helper
           npm run download:whisper-vad-model
-          npm run download:diarization-models -- --output-dir resources/bin/diarization-models
           npm run download:brand-fonts
           npm run download:mediapipe
       - name: Build the unsigned NSIS installer

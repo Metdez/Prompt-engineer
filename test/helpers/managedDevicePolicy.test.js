@@ -613,3 +613,9 @@ test("WipeLocalDataOnLaunch and WipeLocalDataIncludesModels normalize and valida
   assert.throws(() => normalizeDeviceValues({ WipeLocalDataIncludesModels: "true" }));
   assert.throws(() => normalizeDeviceValues({ WipeLocalDataIncludesModels: null }));
 });
+
+test("Prompt Engine: with no device policy deployed the app is local-only", () => {
+  const snapshot = normalizeDeviceValues({});
+  assert.equal(snapshot.status, "absent");
+  assert.equal(snapshot.localOnly, true);
+});

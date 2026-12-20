@@ -11,7 +11,9 @@ import { AgentSkillsSection } from "./AgentSkillsSection";
 import { ApiAccessNotice } from "./ApiAccessNotice";
 import { IntegrationsPane } from "./IntegrationsPane";
 
-const CLI_DOCS_URL = "https://docs.openwhispr.com/cli/install";
+import { DOCS_ORIGIN } from "../../helpers/upstreamEndpoints.js";
+
+const CLI_DOCS_URL = `${DOCS_ORIGIN}/cli/install`;
 const INSTALL_CMD = "npm install -g @openwhispr/cli";
 const LOCAL_EXAMPLE = "openwhispr --local notes list";
 const CLOUD_LOGIN_CMD = "openwhispr auth login";

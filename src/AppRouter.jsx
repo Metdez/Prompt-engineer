@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import App from "./App.jsx";
-import MeetingNotificationOverlay from "./components/MeetingNotificationOverlay.tsx";
 import { PermissionGuideOverlay } from "./components/onboarding/PermissionGuideOverlay";
 import BackgroundModelDownloadTray from "./components/onboarding/BackgroundModelDownloadTray.tsx";
 import { SettingsHost } from "./components/SettingsHost.tsx";
@@ -65,10 +64,6 @@ export default function AppRouter() {
   const params = window.location.search;
 
   if (params.includes("permission-guide=true")) return <PermissionGuideOverlay />;
-
-  if (params.includes("meeting-notification=true")) {
-    return <MeetingNotificationOverlay />;
-  }
 
   // Before MainApp: it reports the onboarding state, which only the dictation
   // window and the control panel may do.

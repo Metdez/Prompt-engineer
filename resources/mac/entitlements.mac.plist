@@ -21,9 +21,5 @@
     <!-- Camera for gesture and expression signals while recording (Prompt Engine) -->
     <key>com.apple.security.device.camera</key>
     <true/>
-
-    <!-- Calendar access for the EventKit calendar listener helper -->
-    <key>com.apple.security.personal-information.calendars</key>
-    <true/>
 </dict>
 </plist>
