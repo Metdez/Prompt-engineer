@@ -1,12 +1,12 @@
-# The merge gate for main. Branch protection requires only the `Gate` job, so jobs
+# The merge gate for integration. Branch protection requires only the `Gate` job, so jobs
 # can be added or removed here without touching repository settings.
 name: Gate
 
 on:
   pull_request:
-    branches: [main]
+    branches: [integration]
   push:
-    branches: [main]
+    branches: [integration]
 
 permissions:
   contents: read
