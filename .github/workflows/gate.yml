@@ -1,0 +1,166 @@
+# The merge gate for main. Branch protection requires only the `Gate` job, so jobs
+# can be added or removed here without touching repository settings.
+name: Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Detect changes outside .planning/** and *.md
+        id: scope
+        env:
+          # On a pull request HEAD is the merge commit; its first parent is the base.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          # Any error (e.g. a force-push whose old head is gone) counts as a code change.
+          if files=$(git diff --name-only "$BASE" HEAD); then
+            echo "$files"
+            other=$(echo "$files" | grep -vE '^\.planning/|\.md$' || true)
+          else
+            other=unknown
+          fi
+          echo "code=$([ -n "$other" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run apply:patches
+      - name: Install Linux native test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libatspi2.0-dev libglib2.0-dev libx11-dev libxtst-dev libxext-dev xvfb
+      - name: Cache better-sqlite3 for the runner's node
+        id: sqlite-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/better-sqlite3/build/Release
+          key: linux-node24-better-sqlite3-${{ hashFiles('package-lock.json') }}
+      - name: Build better-sqlite3 for the runner's node
+        if: steps.sqlite-cache.outputs.cache-hit != 'true'
+        run: npm rebuild better-sqlite3
+      - name: Remove quarantined tests (test/quarantine.txt)
+        run: sed 's/#.*//' test/quarantine.txt | xargs -r rm -v --
+      - name: Run tests (shard ${{ matrix.shard }}/4)
+        run: npm test
+        env:
+          # npm test -- --test-shard would land after the file glob, where node ignores it
+          NODE_OPTIONS: --test-shard=${{ matrix.shard }}/4
+          # keeps require("electron") from throwing when postinstall was skipped
+          ELECTRON_OVERRIDE_DIST_PATH: /tmp
+          # fail instead of silently skipping DB tests if better-sqlite3 did not build
+          REQUIRE_DB_TESTS: "1"
+
+  typecheck:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - name: Typecheck src/promptengine (strict)
+        run: npx tsc --noEmit -p tsconfig.json
+
+  windows-build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - run: npm ci
+        env:
+          SKIP_INSTALL_APP_DEPS: "1"
+      - name: Install platform-specific native binaries
+        run: npm install @rollup/rollup-win32-x64-msvc lightningcss-win32-x64-msvc @tailwindcss/oxide-win32-x64-msvc --no-save
+      - name: Compile native helpers with MSVC (never the prebuilt download)
+        shell: cmd
+        run: |
+          if not exist resources\bin mkdir resources\bin
+          cl /O2 /nologo resources\windows-key-listener.c /Fe:resources\bin\windows-key-listener.exe user32.lib || exit /b 1
+          cl /O2 /nologo resources\windows-fast-paste.c /Fe:resources\bin\windows-fast-paste.exe user32.lib || exit /b 1
+          cl /O2 /nologo resources\windows-mic-listener.c /Fe:resources\bin\windows-mic-listener.exe ole32.lib oleaut32.lib || exit /b 1
+          cl /O2 /nologo resources\windows-system-audio-helper.c /Fe:resources\bin\windows-system-audio-helper.exe ole32.lib || exit /b 1
+          cl /O2 /nologo resources\windows-text-monitor.c /Fe:resources\bin\windows-text-monitor.exe ole32.lib oleaut32.lib oleacc.lib user32.lib || exit /b 1
+          cl /O2 /nologo resources\windows-meeting-chat.c /Fe:resources\bin\windows-meeting-chat.exe ole32.lib oleaut32.lib user32.lib uuid.lib || exit /b 1
+      # afterPack refuses a Windows build without these (ONNX runtime, llama MSVC runtime).
+      - run: node scripts/download-whisper-cpp.js --current
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: node scripts/download-llama-server.js --current
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: node scripts/download-sherpa-onnx.js --current
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Build unsigned unpacked app
+        shell: bash
+        run: |
+          touch .env # electron-builder.json lists .env as an extraResource
+          npm run build:renderer
+          npx electron-builder --win --dir --publish never --config electron-builder.unsigned-win.json
+
+  Gate:
+    needs: [changes, test, typecheck, windows-build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job that ran succeeded (skipped is fine)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done
