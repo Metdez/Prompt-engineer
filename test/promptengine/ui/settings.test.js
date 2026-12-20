@@ -169,7 +169,7 @@ const vectors = (pose, seed) => {
   const rnd = mulberry32(seed);
   return Array.from({ length: 24 }, (_, i) =>
     toVector(makeHand(pose, { ...OWNER, roll: (i / 24 - 0.5) * 10 }, rnd, 0.004), 4 / 3).map(
-      (v) => Math.round(v * 1e4) / 1e4
+      (v) => Math.round(v * 1e4) / 1e4 + 0 // + 0: JSON stores -0 as 0
     )
   );
 };
@@ -257,7 +257,7 @@ test("an older gesture with no stored action or mapping can be pointed at a new 
 });
 
 test("after an edit, a synthetic recording with the gesture picks the new action", async (t) => {
-  const p = await page(t, saved());
+  const p = await page(t, saved({ cameraEnabled: true, cameraAsked: true }));
   await click(p.win, "Edit Go off");
   await setValue(p.win, dialog(p).querySelector("select"), "review_it");
   await click(p.win, "Save");
