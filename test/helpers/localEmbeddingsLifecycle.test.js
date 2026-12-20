@@ -8,8 +8,6 @@ const vm = require("node:vm");
 const WORKER_SOURCE = fs.readFileSync(path.resolve("src/workers/onnxWorker.js"), "utf8");
 const CLIENT_SOURCE = fs.readFileSync(path.resolve("src/helpers/onnxWorkerClient.js"), "utf8");
 const EMBEDDINGS_SOURCE = fs.readFileSync(path.resolve("src/helpers/localEmbeddings.js"), "utf8");
-const SPEAKER_SOURCE = fs.readFileSync(path.resolve("src/helpers/speakerEmbeddings.js"), "utf8");
-const SPEAKER_SAMPLES = new Float32Array(16000 * 2).fill(0.1);
 // Sources run in a vm context: resolve their relative requires from their own folder,
 // not from this test file's.
 const requireFromSrc = (dir) => (name) =>
@@ -44,30 +42,6 @@ function loadEmbeddings(client) {
   });
   vm.runInContext(EMBEDDINGS_SOURCE, localContext);
   return localContext.module.exports;
-}
-
-function loadSpeakerEmbeddings(client, idleTimers) {
-  const context = vm.createContext({
-    module: { exports: {} },
-    process: {},
-    setTimeout(callback) {
-      const timer = { callback, cleared: false, unref() {} };
-      idleTimers.push(timer);
-      return timer;
-    },
-    clearTimeout(timer) {
-      if (timer) timer.cleared = true;
-    },
-    require(name) {
-      if (name === "fs") return { existsSync: () => true };
-      if (name === "./debugLogger") return { debug() {}, warn() {} };
-      if (name === "./modelDirUtils") return { getModelsDirForService: () => "/models" };
-      if (name === "./onnxWorkerClient") return client;
-      return requireHelperDep(name);
-    },
-  });
-  vm.runInContext(SPEAKER_SOURCE, context);
-  return context.module.exports;
 }
 
 function createHarness() {
@@ -138,17 +112,12 @@ async function nextTurn() {
   await new Promise((resolve) => setImmediate(resolve));
 }
 
-test("unloads the text session, preserves speaker inference, and reloads on next embedding", async () => {
+test("unloads the text session and reloads on next embedding", async () => {
   const { embeddings, client, events } = createHarness();
-  await client.request("speaker.load", { modelPath: "speaker" });
   await embeddings.embedText("");
   await embeddings.unload();
   const { sessions } = await client.request("ping", {});
   assert.equal(sessions.text, false);
-  assert.equal(sessions.speaker, true);
-  await client.request("speaker.extract", { samplesBuffer: new Float32Array(400).buffer });
-  assert.ok(events.includes("speaker.run"));
-  assert.ok(!events.includes("speaker.release"));
   await embeddings.embedText("");
   assert.equal(events.filter((event) => event === "text.load").length, 2);
 });
@@ -268,7 +237,6 @@ class FakePort extends EventEmitter {
 function createIntegratedHarness({ failRelease = null } = {}) {
   const events = [];
   const workers = [];
-  const idleTimers = [];
   const nativeSession = (name) => ({
     inputNames: ["input"],
     async run() {
@@ -345,13 +313,8 @@ function createIntegratedHarness({ failRelease = null } = {}) {
   return {
     client,
     embeddings: loadEmbeddings(client),
-    speaker: loadSpeakerEmbeddings(client, idleTimers),
     events,
     workers,
-    async fireSpeakerIdleUnload() {
-      idleTimers.findLast((timer) => !timer.cleared).callback();
-      for (let i = 0; i < 10; i++) await nextTurn();
-    },
   };
 }
 
@@ -369,54 +332,10 @@ test("unloading the last session exits the worker and a later embedding respawns
   assert.deepEqual(h.events, ["text.create", "text.release", "text.create"]);
 });
 
-test("unloading text keeps the worker alive while diarization holds a speaker session", async () => {
-  const h = createIntegratedHarness();
-  await h.client.request("speaker.load", { modelPath: "speaker" });
+test("a text release that throws still lets the worker exit", async () => {
+  const h = createIntegratedHarness({ failRelease: "text" });
   await h.embeddings.embedText("");
-  await h.embeddings.unload();
-  assert.equal(h.workers.length, 1);
-  assert.equal(h.workers[0].child.killed, false);
-  assert.ok(h.client.child);
-  const { sessions } = await h.client.request("ping", {});
-  assert.equal(sessions.speaker, true);
-  assert.equal(sessions.text, false);
-});
-
-test("the speaker idle unload exits the worker once the text session is gone", async () => {
-  const h = createIntegratedHarness();
-  await h.speaker.extractEmbeddingFromSamples(SPEAKER_SAMPLES);
-  await h.embeddings.embedText("");
-  await h.embeddings.unload();
-  assert.equal(h.workers[0].child.killed, false);
-  await h.fireSpeakerIdleUnload();
+  await assert.rejects(h.embeddings.unload(), /release failed/);
   assert.equal(h.workers[0].child.killed, true);
-  assert.deepEqual(h.events, ["speaker.create", "text.create", "text.release", "speaker.release"]);
-  assert.ok(await h.speaker.extractEmbeddingFromSamples(SPEAKER_SAMPLES));
-  assert.equal(h.workers.length, 2);
+  assert.equal(h.client.child, null);
 });
-
-test("the speaker idle unload keeps the worker for a loaded text session", async () => {
-  const h = createIntegratedHarness();
-  await h.embeddings.embedText("");
-  await h.speaker.extractEmbeddingFromSamples(SPEAKER_SAMPLES);
-  await h.fireSpeakerIdleUnload();
-  assert.equal(h.workers[0].child.killed, false);
-  await h.embeddings.unload();
-  assert.equal(h.workers[0].child.killed, true);
-  assert.equal(h.workers.length, 1);
-});
-
-for (const session of ["speaker", "text"]) {
-  test(`a ${session} release that throws still lets the worker exit`, async () => {
-    const h = createIntegratedHarness({ failRelease: session });
-    if (session === "speaker") {
-      await h.speaker.extractEmbeddingFromSamples(SPEAKER_SAMPLES);
-      await assert.rejects(h.speaker.unload(), /release failed/);
-    } else {
-      await h.embeddings.embedText("");
-      await assert.rejects(h.embeddings.unload(), /release failed/);
-    }
-    assert.equal(h.workers[0].child.killed, true);
-    assert.equal(h.client.child, null);
-  });
-}

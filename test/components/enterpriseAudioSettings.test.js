@@ -105,19 +105,14 @@ test("equal-generation workspace changes clear credentials and consent and ignor
   );
 });
 
-test("meeting and upload mode picks leave the shared enterprise setup mode to its explicit controls", async (t) => {
+test("upload mode picks leave the shared enterprise setup mode to its explicit controls", async (t) => {
   let root;
   t.after(() => root && React.act(async () => root.unmount()));
-  const meetings = [];
   const uploads = [];
   installBrowserGlobals(t, {
     initialStorage: { _providerSettingsMigrated: "1", uploadTranscriptionMigrated: "true" },
     window: {
       electronAPI: {
-        meetingTranscriptionPrepare: async (options) => {
-          meetings.push(options);
-          return { success: false };
-        },
         transcribeAudioFile: async (_path, options) => {
           uploads.push(options);
           return { success: true, text: "local" };
@@ -152,13 +147,9 @@ test("meeting and upload mode picks leave the shared enterprise setup mode to it
   const { isManagedTranscriptionActive } = await vite.ssrLoadModule(
     "/services/managedTranscription.ts"
   );
-  const { MeetingTranscriptionPanel } = await vite.ssrLoadModule(
-    "/components/settings/MeetingSettings.tsx"
-  );
   const { UploadTranscriptionPanel } = await vite.ssrLoadModule(
     "/components/settings/UploadSettings.tsx"
   );
-  const { prepareTranscription } = await vite.ssrLoadModule("/stores/meetingRecordingStore.ts");
   const { transcribeFile } = await vite.ssrLoadModule("/services/fileTranscription.ts");
   usePolicyStore.setState({ status: "unmanaged", accountId: "account-a", authGeneration: 1 });
   useWorkspaceStore.setState({ activeWorkspaceId: "workspace-a" });
@@ -179,7 +170,7 @@ test("meeting and upload mode picks leave the shared enterprise setup mode to it
     authGeneration: 1,
     config: { generation: 1, providers: [record] },
   });
-  let Panel;
+  const Panel = UploadTranscriptionPanel;
   let tree;
   root = createRoot(container);
   function Harness() {
@@ -192,91 +183,76 @@ test("meeting and upload mode picks leave the shared enterprise setup mode to it
       (node) => node.props.children === "settingsPage.aiModels.managedEnterprise.usePersonalSetup"
     );
   const setupMode = () => useSettingsStore.getState().enterpriseTranscriptionSetupMode;
-  for (Panel of [MeetingTranscriptionPanel, UploadTranscriptionPanel]) {
-    const meeting = Panel === MeetingTranscriptionPanel;
-    const routedToEnterprise = async () => {
-      if (meeting) {
-        await prepareTranscription();
-        return meetings.at(-1).provider === "enterprise-realtime";
-      }
-      const settings = selectResolvedUploadTranscription(getSettings());
-      await transcribeFile(
-        "/recording.wav",
-        { ...settings, isOpenWhisprCloud: false, getApiKey: () => "", language: "auto" },
-        false
-      );
-      return Boolean(uploads.at(-1).managed);
-    };
-    await React.act(async () => {
-      useSettingsStore.setState({
-        isSignedIn: true,
-        meetingFollowsTranscription: false,
-        meetingTranscriptionMode: "local",
-        uploadTranscriptionMode: "local",
-        uploadUseLocalWhisper: true,
-        enterpriseTranscriptionSetupMode: "auto",
-      });
-      useEnterpriseIdentityStore.setState({ config: { generation: 1, providers: [record] } });
-      root.render(React.createElement(Harness, { key: Panel.name }));
+  const routedToEnterprise = async () => {
+    const settings = selectResolvedUploadTranscription(getSettings());
+    await transcribeFile(
+      "/recording.wav",
+      { ...settings, isOpenWhisprCloud: false, getApiKey: () => "", language: "auto" },
+      false
+    );
+    return Boolean(uploads.at(-1).managed);
+  };
+  await React.act(async () => {
+    useSettingsStore.setState({
+      isSignedIn: true,
+      uploadTranscriptionMode: "local",
+      uploadUseLocalWhisper: true,
+      enterpriseTranscriptionSetupMode: "auto",
     });
+    useEnterpriseIdentityStore.setState({ config: { generation: 1, providers: [record] } });
+    root.render(React.createElement(Harness));
+  });
 
-    // A managed default rollout offers only the enterprise tile plus the explicit opt-out.
-    assert.equal(selector().props.activeMode, "enterprise");
+  // A managed default rollout offers only the enterprise tile plus the explicit opt-out.
+  assert.equal(selector().props.activeMode, "enterprise");
+  assert.deepEqual(
+    selector().props.modes.map((option) => option.id),
+    ["enterprise"]
+  );
+  assert.ok(personalSetup());
+  // An ordinary mode pick never moves dictation or the other context off the gateway.
+  await React.act(async () => selector().props.onSelect("providers"));
+  assert.equal(setupMode(), "auto");
+  assert.equal(isManagedTranscriptionActive(), true);
+  assert.equal(await routedToEnterprise(), true);
+
+  // The explicit opt-out is the only control that selects the personal setup.
+  await React.act(async () => personalSetup().props.onClick());
+  assert.equal(setupMode(), "manual");
+  await React.act(async () => selector().props.onSelect("local"));
+  assert.equal(setupMode(), "manual");
+  assert.equal(selector().props.activeMode, "local");
+  assert.ok(selector().props.modes.some((option) => option.id === "enterprise"));
+  assert.equal(await routedToEnterprise(), false);
+  assert.equal(uploads.at(-1).provider, "whisper");
+
+  await React.act(async () => selector().props.onSelect("enterprise"));
+  assert.equal(setupMode(), "managed");
+  assert.equal(await routedToEnterprise(), true);
+
+  // Neither pick nor a click on the active enterprise tile overwrites the personal
+  // choice, so the opt-out returns to it instead of an unroutable "enterprise".
+  await React.act(async () => selector().props.onSelect("enterprise"));
+  const personal = useSettingsStore.getState();
+  assert.equal(personal.uploadTranscriptionMode, "local");
+  assert.equal(personal.uploadCloudTranscriptionMode, "byok");
+  await React.act(async () => personalSetup().props.onClick());
+  assert.equal(selector().props.activeMode, "local");
+  assert.equal(await routedToEnterprise(), false);
+
+  // Required profiles win over a stored opt-out and offer no personal setup.
+  for (const overrides of [{ mode: "managed_required" }, { allowManualSetup: false }]) {
+    await React.act(async () => {
+      useSettingsStore.setState({ enterpriseTranscriptionSetupMode: "manual" });
+      useEnterpriseIdentityStore.setState({
+        config: { generation: 1, providers: [{ ...record, ...overrides }] },
+      });
+    });
     assert.deepEqual(
       selector().props.modes.map((option) => option.id),
       ["enterprise"]
     );
-    assert.ok(personalSetup());
-    // An ordinary mode pick never moves dictation or the other context off the gateway.
-    await React.act(async () => selector().props.onSelect("providers"));
-    assert.equal(setupMode(), "auto");
-    assert.equal(isManagedTranscriptionActive(), true);
+    assert.equal(personalSetup(), undefined);
     assert.equal(await routedToEnterprise(), true);
-
-    // The explicit opt-out is the only control that selects the personal setup.
-    await React.act(async () => personalSetup().props.onClick());
-    assert.equal(setupMode(), "manual");
-    await React.act(async () => selector().props.onSelect("local"));
-    assert.equal(setupMode(), "manual");
-    assert.equal(selector().props.activeMode, "local");
-    assert.ok(selector().props.modes.some((option) => option.id === "enterprise"));
-    assert.equal(await routedToEnterprise(), false);
-    if (!meeting) assert.equal(uploads.at(-1).provider, "whisper");
-
-    await React.act(async () => selector().props.onSelect("enterprise"));
-    assert.equal(setupMode(), "managed");
-    assert.equal(await routedToEnterprise(), true);
-
-    // Neither pick nor a click on the active enterprise tile overwrites the personal
-    // choice, so the opt-out returns to it instead of an unroutable "enterprise".
-    await React.act(async () => selector().props.onSelect("enterprise"));
-    const personal = useSettingsStore.getState();
-    assert.equal(
-      meeting ? personal.meetingTranscriptionMode : personal.uploadTranscriptionMode,
-      "local"
-    );
-    assert.equal(
-      meeting ? personal.meetingCloudTranscriptionMode : personal.uploadCloudTranscriptionMode,
-      "byok"
-    );
-    await React.act(async () => personalSetup().props.onClick());
-    assert.equal(selector().props.activeMode, "local");
-    assert.equal(await routedToEnterprise(), false);
-
-    // Required profiles win over a stored opt-out and offer no personal setup.
-    for (const overrides of [{ mode: "managed_required" }, { allowManualSetup: false }]) {
-      await React.act(async () => {
-        useSettingsStore.setState({ enterpriseTranscriptionSetupMode: "manual" });
-        useEnterpriseIdentityStore.setState({
-          config: { generation: 1, providers: [{ ...record, ...overrides }] },
-        });
-      });
-      assert.deepEqual(
-        selector().props.modes.map((option) => option.id),
-        ["enterprise"]
-      );
-      assert.equal(personalSetup(), undefined);
-      assert.equal(await routedToEnterprise(), true);
-    }
   }
 });

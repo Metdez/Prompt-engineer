@@ -72,13 +72,6 @@ function assertGuidancePrecedesActions(markup, guidance) {
   );
 }
 
-const systemAudio = {
-  granted: false,
-  mode: "portal",
-  supportsOnboardingGrant: false,
-  request: async () => false,
-};
-
 const screenContext = {
   enabled: false,
   granted: false,
@@ -141,7 +134,6 @@ test("a denied microphone exposes the existing Linux settings recovery", async (
   const markup = renderToStaticMarkup(
     React.createElement(CompactPermissionsStep, {
       permissions: permissions({ micPermissionError: "Microphone blocked by the OS" }),
-      systemAudio,
       onContinue: noop,
     })
   );
@@ -171,7 +163,6 @@ test("Linux onboarding shows paste-tool installation and recheck guidance", asyn
           recommendedInstall: "xdotool",
         },
       }),
-      systemAudio,
       onContinue: noop,
     })
   );
@@ -204,7 +195,6 @@ test("COSMIC onboarding does not recommend wtype when uinput is available", asyn
             recommendedInstall: available ? undefined : "xdotool",
           },
         }),
-        systemAudio,
         onContinue: noop,
       })
     );
@@ -223,7 +213,6 @@ test("permissions offers Back ahead of Continue and gates Continue on microphone
     renderToStaticMarkup(
       React.createElement(CompactPermissionsStep, {
         permissions: permissions({ micPermissionGranted }),
-        systemAudio,
         screenContext,
         onBack,
         onContinue: noop,
@@ -260,7 +249,6 @@ test("macOS onboarding offers optional Screen Context setup", async (t) => {
   const markup = renderToStaticMarkup(
     React.createElement(CompactPermissionsStep, {
       permissions: permissions(),
-      systemAudio,
       screenContext,
       onContinue: noop,
     })
@@ -271,8 +259,8 @@ test("macOS onboarding offers optional Screen Context setup", async (t) => {
   assert.doesNotMatch(markup, /onboarding\.permissions\.recommended/);
   assert.equal(
     markup.match(/onboarding\.permissions\.optional/g)?.length,
-    2,
-    "System Audio and Screen Context should be labelled Optional on macOS"
+    1,
+    "Screen Context should be labelled Optional on macOS"
   );
   assert.doesNotMatch(markup, /dictationAgent\.screenContext\.relaunchHint/);
 });
@@ -286,7 +274,6 @@ test("macOS onboarding shows the Screen Context relaunch guidance when needed", 
   const markup = renderToStaticMarkup(
     React.createElement(CompactPermissionsStep, {
       permissions: permissions(),
-      systemAudio,
       screenContext: {
         ...screenContext,
         enabled: true,
@@ -311,7 +298,6 @@ test("macOS onboarding omits Screen Context when the flow does not offer it", as
   const markup = renderToStaticMarkup(
     React.createElement(CompactPermissionsStep, {
       permissions: permissions(),
-      systemAudio,
       onContinue: noop,
     })
   );
@@ -328,7 +314,6 @@ test("Windows onboarding offers Screen Context as a permissionless opt-in", asyn
   const markup = renderToStaticMarkup(
     React.createElement(CompactPermissionsStep, {
       permissions: permissions(),
-      systemAudio,
       screenContext: {
         ...screenContext,
         enabled: true,
@@ -358,7 +343,6 @@ test("Linux onboarding does not show Screen Context", async (t) => {
   const markup = renderToStaticMarkup(
     React.createElement(CompactPermissionsStep, {
       permissions: permissions(),
-      systemAudio,
       screenContext,
       onContinue: noop,
     })
