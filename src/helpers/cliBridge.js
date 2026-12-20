@@ -550,11 +550,6 @@ class CliBridge {
         wm.sendToggleTranslation();
         return { data: { action: "toggle", target: "translation" } };
       }),
-      exact("POST", "/v1/meeting/toggle", async () => {
-        const wm = requireWindowManager();
-        await wm.startManualMeeting({ activate: false, startSource: "hotkey" });
-        return { data: { action: "toggle", target: "meeting" } };
-      }),
       exact("GET", "/v1/notes/list", ({ query }) => {
         const noteType = query.get("note_type") || null;
         const limit = parsePositiveIntQuery(query, "limit", 100);
