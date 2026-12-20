@@ -110,7 +110,8 @@ test("all three transcription pickers open the OpenWhispr tab for Ribbon 1", asy
   assert.match(legacyCohereMarkup, />Legacy</);
 });
 
-test("Dictation Cleanup puts OpenWhispr first and hides cleanup-only models from general LLM scopes", async (t) => {
+// FORK-05: the AGPL-licensed OpenWhispr Text Edit models are never offered.
+test("Dictation Cleanup offers no OpenWhispr Text Edit model; general LLM scopes neither", async (t) => {
   const vite = await renderer(t);
   const { default: ReasoningModelSelector } = await vite.ssrLoadModule(
     "/components/ReasoningModelSelector.tsx"
@@ -129,14 +130,8 @@ test("Dictation Cleanup puts OpenWhispr first and hides cleanup-only models from
       scope: "dictationCleanup",
     })
   );
-  assert.match(cleanupMarkup, />OpenWhispr</);
-  assert.match(cleanupMarkup, />OpenWhispr Text Edit 0\.8B</);
-  assert.match(cleanupMarkup, />OpenWhispr Text Edit 2B</);
-  assert.match(cleanupMarkup, />OpenWhispr Text Edit 4B</);
-  assert.ok(
-    cleanupMarkup.indexOf(">OpenWhispr<") < cleanupMarkup.indexOf(">Qwen<"),
-    "OpenWhispr tab precedes Qwen in dictation cleanup"
-  );
+  assert.doesNotMatch(cleanupMarkup, />OpenWhispr Text Edit/);
+  assert.match(cleanupMarkup, />Qwen</);
 
   for (const scope of [
     "dictationAgent",
