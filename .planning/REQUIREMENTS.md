@@ -111,7 +111,7 @@ Nothing from the owner's handed-over list is cut or deferred. Owner decisions st
 
 - **V2-01**: Undo on the toast that reverts the paste in the target app.
 - **V2-02**: A spoken cue so voice-only users can reach Keep going.
-- **V2-03**: Further modes mapped to gestures (grill-me, plan first, TDD, review).
+- **V2-03**: Further built-in modes beyond the six (for example Test first, Prove it) with their own default gestures.
 - **V2-04**: Signed and notarised macOS builds (Apple Developer ID) with auto-update; signed Windows builds.
 - **V2-05**: Per-app behaviour (different snippets per target app).
 - **V2-06**: Motion-gesture classifier trained on recorded samples.
@@ -134,13 +134,77 @@ Nothing from the owner's handed-over list is cut or deferred. Owner decisions st
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (filled by roadmap) | | |
+| FORK-01 | Phase 1 | Pending |
+| FORK-02 | Phase 2 | Pending |
+| FORK-03 | Phase 2 | Pending |
+| FORK-04 | Phase 2 | Pending |
+| FORK-05 | Phase 6 | Pending |
+| DICT-01 | Phase 2 | Pending |
+| DICT-02 | Phase 2 | Pending |
+| DICT-03 | Phase 2 | Pending |
+| DICT-04 | Phase 6 | Pending |
+| DICT-05 | Phase 9 | Pending |
+| DICT-06 | Phase 2 | Pending |
+| DICT-07 | Phase 2 | Pending |
+| HOTK-01 | Phase 8 | Pending |
+| HOTK-02 | Phase 8 | Pending |
+| HOTK-03 | Phase 8 | Pending |
+| HOTK-04 | Phase 8 | Pending |
+| SIG-01 | Phase 3 | Pending |
+| SIG-02 | Phase 3 | Pending |
+| SIG-03 | Phase 3 | Pending |
+| SIG-04 | Phase 3 | Pending |
+| SIG-05 | Phase 3 | Pending |
+| SIG-06 | Phase 3 | Pending |
+| MODE-01 | Phase 5 | Pending |
+| MODE-02 | Phase 5 | Pending |
+| MODE-03 | Phase 5 | Pending |
+| MODE-04 | Phase 5 | Pending |
+| MODE-05 | Phase 10 | Pending |
+| MODE-06 | Phase 5 | Pending |
+| MODE-07 | Phase 5 | Pending |
+| MODE-08 | Phase 9 | Pending |
+| MODE-09 | Phase 5 | Pending |
+| MODE-10 | Phase 5 | Pending |
+| MODE-11 | Phase 5 | Pending |
+| PRMT-01 | Phase 9 | Pending |
+| PRMT-02 | Phase 6 | Pending |
+| PRMT-03 | Phase 6 | Pending |
+| PRMT-04 | Phase 6 | Pending |
+| PRMT-05 | Phase 6 | Pending |
+| PRMT-06 | Phase 6 | Pending |
+| PRMT-07 | Phase 7 | Pending |
+| PRMT-08 | Phase 6 | Pending |
+| GEST-01 | Phase 4 | Pending |
+| GEST-06 | Phase 4 | Pending |
+| GEST-07 | Phase 4 | Pending |
+| GEST-02 | Phase 4 | Pending |
+| GEST-03 | Phase 4 | Pending |
+| GEST-04 | Phase 7 | Pending |
+| GEST-05 | Phase 4 | Pending |
+| UI-01 | Phase 9 | Pending |
+| UI-02 | Phase 7 | Pending |
+| UI-03 | Phase 7 | Pending |
+| UI-04 | Phase 7 | Pending |
+| UI-05 | Phase 7 | Pending |
+| UI-06 | Phase 7 | Pending |
+| PRIV-01 | Phase 3 | Pending |
+| PRIV-02 | Phase 3 | Pending |
+| PRIV-03 | Phase 3 | Pending |
+| HIST-01 | Phase 9 | Pending |
+| HIST-02 | Phase 9 | Pending |
+| REL-01 | Phase 2 | Pending |
+| REL-02 | Phase 1 | Pending |
+| REL-03 | Phase 2 | Pending |
+| REL-04 | Phase 2 | Pending |
+| REL-05 | Phase 10 | Pending |
+| REL-06 | Phase 10 | Pending |
 
 **Coverage:**
 - v1 requirements: 65 total
-- Mapped to phases: 0
-- Unmapped: 65 ⚠️
+- Mapped to phases: 65
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-20*
-*Last updated: 2026-12-20 after initial definition*
+*Last updated: 2026-12-20 after roadmap creation (traceability filled)*
