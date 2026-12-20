@@ -33,7 +33,6 @@ export const SECTION_ALIASES: Record<string, SettingsSectionType> = {
   noteFormatting: "llms",
   prompts: "llms",
   transcription: "speechToText",
-  uploadTranscription: "speechToText",
   noteRecording: "speechToText",
   softwareUpdates: "system",
   privacy: "privacyData",
@@ -43,7 +42,6 @@ export const SECTION_ALIASES: Record<string, SettingsSectionType> = {
 
 export const LEGACY_SUB_TAB: Record<string, string> = {
   transcription: "dictation",
-  uploadTranscription: "upload",
   noteRecording: "noteRecording",
   dictationAgent: "dictationAgent",
   dictationCleanup: "dictationCleanup",

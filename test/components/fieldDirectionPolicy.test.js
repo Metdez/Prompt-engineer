@@ -70,11 +70,8 @@ const EXPECTED_SHARED_FIELD_DIRECTIONS = {
   "src/components/dictionary/DictionaryToolbar.tsx": ["auto"],
   "src/components/dictionary/DictionaryWordList.tsx": ["auto"],
   "src/components/dictionary/SnippetsToolbar.tsx": ["auto"],
-  "src/components/notes/ActionManagerDialog.tsx": ["auto", "auto", "auto"],
   "src/components/notes/DeleteSpaceDialog.tsx": ["auto"],
-  "src/components/notes/FolderNotesPopover.tsx": ["auto"],
   // Names, emails and teams typed in one field: a name may be in any script.
-  "src/components/notes/UploadAudioView.tsx": ["auto"],
   "src/components/settings/WhisperVadSettings.tsx": ["ltr", "ltr", "ltr", "ltr", "ltr", "ltr"],
   // Teamspace search: names in any script.
   // Member search: names in any script.
@@ -115,19 +112,9 @@ const EXPECTED_NATIVE_FIELD_DIRECTIONS = {
   "src/components/chat/SalesforceApprovalFields.tsx": ["auto"],
   // A proposed skill's name and when it's used, and an update's description: prose.
   "src/components/chat/SkillApprovalCard.tsx": ["auto", "auto", "auto", "auto", "auto", "auto"],
-  "src/components/notes/ActionManagerDialog.tsx": ["auto", "auto"],
-  "src/components/notes/AddNotesToFolderDialog.tsx": ["auto"],
-  "src/components/notes/MeetingSpeakerControls.tsx": ["auto", "auto"],
-  "src/components/notes/MeetingTranscriptChat.tsx": ["ltr"],
-  "src/components/notes/NoteEditor.tsx": ["auto", "auto"],
-  "src/components/notes/NoteEventPicker.tsx": ["auto"],
-  "src/components/notes/NoteParticipants.tsx": ["auto"],
-  "src/components/notes/ShareNoteDialog.tsx": ["auto"],
   "src/components/notes/SpaceNameField.tsx": ["auto"],
   // A teamspace's name and description, edited in place in the settings header: prose in any script.
   "src/components/notes/SpaceSettingsDialog.tsx": ["auto", "auto"],
-  "src/components/notes/SpacesTree.tsx": ["auto", "auto", "auto", "auto"],
-  "src/components/notes/UploadAudioView.tsx": ["ltr", "ltr", "inherit"],
   "src/components/onboarding/DemoStep.tsx": ["auto"],
   "src/components/onboarding/LanguageSelectionStep.tsx": ["auto"],
   "src/components/onboarding/UseCaseStep.tsx": ["auto"],
@@ -146,7 +133,6 @@ const EXPECTED_NATIVE_FIELD_DIRECTIONS = {
   // A skill's instructions: Markdown prose in any script.
   "src/components/ui/LineNumberedTextarea.tsx": ["auto"],
   // Find and replace terms are user text in any script.
-  "src/components/ui/editorBlocks/FindReplacePanel.tsx": ["auto", "auto"],
 };
 
 test("shared field primitives inherit unless a consumer declares its content direction", async (t) => {
@@ -194,7 +180,7 @@ test("native text fields use the same reviewed direction policy", () => {
   assert.deepEqual(inventoryByFile(inventory), EXPECTED_NATIVE_FIELD_DIRECTIONS);
 });
 
-test("representative prose, identity, secret, and rich-editor surfaces keep their policy", () => {
+test("representative prose, identity and secret surfaces keep their policy", () => {
   assert.match(
     source("src/components/ui/ProviderCheckField.tsx"),
     /<Input\s+dir="ltr"\s+\{\.\.\.inputProps\}/
@@ -202,14 +188,6 @@ test("representative prose, identity, secret, and rich-editor surfaces keep thei
   assert.match(
     source("src/components/dictionary/DictionaryAddField.tsx"),
     /<Input\s+dir="auto"\s+ref=\{inputRef\}/
-  );
-  assert.match(
-    source("src/components/notes/UploadAudioView.tsx"),
-    /<input\s+dir="ltr"\s+type="url"/
-  );
-  assert.match(
-    source("src/components/notes/ShareNoteDialog.tsx"),
-    /<input\s+dir="auto"[\s\S]*?placeholder=\{t\("noteEditor\.share\.dialog\.searchPlaceholder"\)\}/
   );
   assert.match(
     source("src/components/ui/ApiKeyInput.tsx"),
@@ -226,17 +204,4 @@ test("representative prose, identity, secret, and rich-editor surfaces keep thei
     /function HotkeyChord[\s\S]*?<div\s+dir="ltr"/
   );
   assert.match(source("src/components/ErrorBoundary.tsx"), /<pre\s+dir="ltr"/);
-  assert.match(
-    source("src/components/notes/NoteEditor.tsx"),
-    /<div\s+dir="auto"\s+ref=\{titleRef\}/
-  );
-  assert.match(source("src/components/ui/RichTextEditor.tsx"), /dir: "auto"/);
-  assert.match(
-    source("src/index.css"),
-    /\.rich-text-editor-content \{[\s\S]*?unicode-bidi: plaintext;/
-  );
-  assert.match(
-    source("src/index.css"),
-    /\.rich-text-editor-content code,[\s\S]*?direction: ltr;[\s\S]*?unicode-bidi: isolate;/
-  );
 });

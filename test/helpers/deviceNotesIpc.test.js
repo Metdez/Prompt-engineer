@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const Module = require("node:module");
 
 // Registers the real handler closures against a fake `this` (the scaffolding
-// from noteUndoIpc.test.js): moving or claiming a device note must reach every
-// window, the search index and the mirror like any other note write.
+// from noteUndoIpc.test.js): claiming a device note must reach every window
+// like any other note write.
 const handlersModulePath = require.resolve("../../src/helpers/ipcHandlers");
 const originalLoad = Module._load;
 const handlers = new Map();
@@ -76,9 +76,8 @@ function anything() {
 }
 
 const MOVED_ROW = { id: 4, title: "Kept on this device" };
-const calls = { database: [], notesMoved: 0, vectors: 0 };
+const calls = { database: [] };
 let activeAccountId = "account-1";
-let moveResult;
 let claimResult;
 let deviceNotes;
 
@@ -87,19 +86,11 @@ test.before(() => {
   const IPCHandlers = require(handlersModulePath);
   const Ctor = IPCHandlers.default || IPCHandlers;
   const target = {
-    notifyVectorChanges: () => calls.vectors++,
-    noteFiles: {
-      notesMoved: () => calls.notesMoved++,
-    },
     databaseManager: {
       get activeAccountId() {
         return activeAccountId;
       },
       getDeviceNotes: () => deviceNotes,
-      moveDeviceNotesToPrivate: (request) => {
-        calls.database.push(["move", request]);
-        return moveResult;
-      },
       resolveStandInOwnership: (...args) => {
         calls.database.push(["resolve", args]);
         return claimResult;
@@ -122,8 +113,6 @@ test.after(() => {
 test.beforeEach(() => {
   sent.length = 0;
   calls.database.length = 0;
-  calls.notesMoved = 0;
-  calls.vectors = 0;
   activeAccountId = "account-1";
 });
 
@@ -138,90 +127,11 @@ test("db-get-device-notes passes the database result through", async () => {
   assert.equal(await invoke("db-get-device-notes"), deviceNotes);
 });
 
-test("db-move-device-notes refuses another account's request", async () => {
-  const result = await invoke("db-move-device-notes", { noteIds: [4], accountId: "account-2" });
-  assert.equal(result.success, false);
-  assert.equal(result.code, "ACCOUNT_CHANGED");
-  assert.deepEqual(calls.database, []);
-});
-
-test("db-move-device-notes refuses a request that names no notes, which would move them all", async () => {
-  for (const request of [{ accountId: "account-1" }, { noteIds: [], accountId: "account-1" }]) {
-    const result = await invoke("db-move-device-notes", request);
-    assert.equal(result.success, false);
-    assert.equal(result.code, "invalid_request");
-  }
-  assert.deepEqual(calls.database, []);
-});
-
-test("db-move-device-notes refuses malformed ids", async () => {
-  for (const request of [
-    { noteIds: ["4"], accountId: "account-1" },
-    { folderId: 0, accountId: "account-1" },
-    { noteIds: [4], workspaceId: 7, accountId: "account-1" },
-    { noteIds: [4], targetFolderId: "9", accountId: "account-1" },
-  ]) {
-    assert.equal((await invoke("db-move-device-notes", request)).code, "invalid_request");
-  }
-  assert.deepEqual(calls.database, []);
-});
-
-test("db-move-device-notes broadcasts after a move", async () => {
-  moveResult = { moved: [MOVED_ROW], skipped: 1 };
-  const result = await invoke("db-move-device-notes", {
-    noteIds: [4, 5],
-    workspaceId: "workspace-1",
-    accountId: "account-1",
-  });
-  assert.deepEqual(result, { success: true, moved: [MOVED_ROW], skipped: 1 });
-  assert.deepEqual(calls.database, [
-    [
-      "move",
-      {
-        noteIds: [4, 5],
-        folderId: undefined,
-        workspaceId: "workspace-1",
-        targetFolderId: undefined,
-      },
-    ],
-  ]);
-  assert.deepEqual(sent, [
-    ["note-updated", MOVED_ROW],
-    ["device-notes-changed", undefined],
-  ]);
-  assert.equal(calls.notesMoved, 1);
-  assert.equal(calls.vectors, 1);
-});
-
-test("db-move-device-notes with nothing moved broadcasts nothing", async () => {
-  moveResult = { moved: [], skipped: 2 };
-  const result = await invoke("db-move-device-notes", { folderId: 3, accountId: "account-1" });
-  assert.deepEqual(result, { success: true, moved: [], skipped: 2 });
-  assert.deepEqual(sent, []);
-  assert.equal(calls.notesMoved, 0);
-  assert.equal(calls.vectors, 0);
-});
-
-test("db-move-device-notes into a folder the account can't file in moves and broadcasts nothing", async () => {
-  moveResult = { moved: [], skipped: 1, code: "folder_unavailable" };
-  const result = await invoke("db-move-device-notes", {
-    noteIds: [4],
-    targetFolderId: 9,
-    accountId: "account-1",
-  });
-  assert.equal(result.success, false);
-  assert.equal(result.code, "folder_unavailable");
-  assert.equal(calls.database[0][1].targetFolderId, 9);
-  assert.deepEqual(sent, []);
-  assert.equal(calls.notesMoved, 0);
-});
-
 test("db-resolve-stand-in-ownership broadcasts only when claimed", async () => {
   const request = { noteId: 4, cloudId: "cloud-4", owned: true, accountId: "account-1" };
   claimResult = { claimed: false };
   assert.deepEqual(await invoke("db-resolve-stand-in-ownership", request), { claimed: false });
   assert.deepEqual(sent, []);
-  assert.equal(calls.notesMoved, 0);
 
   claimResult = { claimed: true, note: MOVED_ROW };
   assert.deepEqual(await invoke("db-resolve-stand-in-ownership", request), { claimed: true });
@@ -230,8 +140,6 @@ test("db-resolve-stand-in-ownership broadcasts only when claimed", async () => {
     ["note-updated", MOVED_ROW],
     ["device-notes-changed", undefined],
   ]);
-  assert.equal(calls.notesMoved, 1);
-  assert.equal(calls.vectors, 1);
 });
 
 test("db-resolve-stand-in-ownership keeps a claimed tombstone out of note-updated", async () => {
@@ -239,8 +147,6 @@ test("db-resolve-stand-in-ownership keeps a claimed tombstone out of note-update
   claimResult = { claimed: true, note: { ...MOVED_ROW, deleted_at: "2026-01-02 03:04:05" } };
   await invoke("db-resolve-stand-in-ownership", request);
   assert.deepEqual(sent, [["device-notes-changed", undefined]]);
-  assert.equal(calls.notesMoved, 1);
-  assert.equal(calls.vectors, 1);
 });
 
 test("db-resolve-stand-in-ownership refuses another account and malformed arguments", async () => {

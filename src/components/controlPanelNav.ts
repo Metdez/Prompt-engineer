@@ -1,11 +1,10 @@
 import type React from "react";
 import { useTranslation } from "react-i18next";
-import { Home, MessageSquare, NotebookPen, Pencil, Upload, Blocks } from "./icons";
-import { isAgentAllowed, isPolicyActionAllowed } from "../stores/policyRules";
+import { Home, MessageSquare, Pencil, Blocks } from "./icons";
+import { isAgentAllowed } from "../stores/policyRules";
 import { usePolicyStore } from "../stores/policyStore";
 
-export type ControlPanelView =
-  "home" | "chat" | "personal-notes" | "dictionary" | "upload" | "integrations";
+export type ControlPanelView = "home" | "chat" | "dictionary" | "integrations";
 
 export interface ControlPanelNavItem {
   id: ControlPanelView;
@@ -21,16 +20,11 @@ export interface ControlPanelNavItem {
 export function useControlPanelNavItems(): ControlPanelNavItem[] {
   const { t } = useTranslation();
   const agentAllowed = usePolicyStore(isAgentAllowed);
-  const policyActionsAllowed = usePolicyStore((state) => isPolicyActionAllowed(state));
 
   return [
     { id: "home", label: t("sidebar.home"), icon: Home },
     ...(agentAllowed
       ? [{ id: "chat" as const, label: t("sidebar.chat"), icon: MessageSquare }]
-      : []),
-    { id: "personal-notes", label: t("sidebar.notes"), icon: NotebookPen },
-    ...(policyActionsAllowed
-      ? [{ id: "upload" as const, label: t("sidebar.upload"), icon: Upload }]
       : []),
     { id: "dictionary", label: t("sidebar.writing"), icon: Pencil },
     { id: "integrations", label: t("sidebar.integrations"), icon: Blocks },

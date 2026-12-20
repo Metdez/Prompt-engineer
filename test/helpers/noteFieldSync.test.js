@@ -499,6 +499,10 @@ test("a create ack resets the operations a rejected create keeps; creates never 
   assert.deepEqual(operations(db.getNote(rejected.id)), ["set", null]);
 });
 
+// S6c: the create was written, the server row changed, and the retry was
+// refused. Keep must deliver the text this device created, not take the
+// server's copy of a field it "never edited".
+
 test("the upgrade marks unsynced text from a release as a set, once", (t) => {
   const db = createDb(t);
   if (!db) return;
@@ -565,6 +569,17 @@ test("a database from before sync status marks all its text as a set", (t) => {
     ]
   );
 });
+
+// U3: an offline edit made on a release, then the upgrade, then a conflict.
+
+// U1: the server stores a desktop's legacy blank as unknown intent, so a clear
+// pushed without a revision would never reach other devices.
+
+// N3: this device kept its text over a blank another client never marked as a
+// clear. Sending that text back would overwrite newer text written elsewhere.
+
+// U2b: an ack applies a clear made elsewhere while the editor's title save
+// waits. The save then writes only the title, so the clear stays.
 
 test("a conflict is stale once the note's base covers the cloud copy it recorded", async () => {
   const { isStaleNoteConflict } = await import("../../src/helpers/noteFieldSync.js");

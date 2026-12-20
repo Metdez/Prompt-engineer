@@ -485,14 +485,10 @@ test("local-only device policy refuses direct remote IPC despite saved keys and 
   assert.equal((await invoke("assemblyai-streaming-warmup", { mode: "byok" })).success, true);
   const warmed = target.assemblyAiStreaming;
   const enterprise = new AbortController();
-  const download = new AbortController();
   target.enterpriseStreamAborts.set("policy-probe", enterprise);
-  target.activeUrlDownloads.set("policy-probe", download);
   setDeviceValues({ RequireSignIn: false });
   assert.equal(enterprise.signal.aborted, true);
-  assert.equal(download.signal.aborted, true);
   target.enterpriseStreamAborts.delete("policy-probe");
-  target.activeUrlDownloads.delete("policy-probe");
   assert.ok(warmed.disconnects > 0);
   assert.equal(target.assemblyAiStreaming, null);
   for (const channel of [
