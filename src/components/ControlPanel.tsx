@@ -41,7 +41,6 @@ import {
   useSettingsStore,
 } from "../stores/settingsStore";
 import {
-  startNewChat,
   subscribeChatAccountScope,
   subscribeChatPolicy,
 } from "../stores/chatTurnStore";
@@ -87,10 +86,8 @@ import {
 } from "../services/managedTranscription";
 import {
   cancelPreparedTranscription,
-  getActiveRecordingSessionId,
   prepareTranscription,
   useIsMeetingMode,
-  useIsNarrowWindow,
   useMeetingRecordingStore,
 } from "../stores/meetingRecordingStore";
 import { extractAttendeeKeytermNames } from "../utils/noteAttendees";
@@ -112,22 +109,18 @@ import {
 } from "./meetingNotificationNavigation";
 import MeetingRecordingMount from "./MeetingRecordingMount";
 import MeetingRecordingPill from "./notes/MeetingRecordingPill";
-import NewNoteMenu from "./notes/NewNoteMenu";
 import ProfileMenu from "./ProfileMenu";
 
 import { getCachedPlatform } from "../utils/platform";
 import { isAccessibilitySkipped } from "../utils/permissions";
-import { startRecordingForNote, useCreateNote } from "../hooks/useCreateNote";
+import { startRecordingForNote } from "../hooks/useCreateNote";
 import { useSignInCloudNudge } from "../hooks/useSignInCloudNudge";
 import {
   setActiveNoteId,
   setActiveFolderId,
-  navigateToContainer,
-  ensureNoteLoaded,
   getActiveNoteIdValue,
   getNoteFromStore,
   useActiveNoteId,
-  initializeNotes,
   subscribeMeetingNotificationFolders,
 } from "../stores/noteStore";
 import { fetchProviders as fetchStreamingProviders } from "../stores/streamingProvidersStore";
@@ -149,8 +142,6 @@ import {
 } from "../utils/englishSpelling";
 import { getAgentName } from "../utils/agentName";
 import HistoryView from "./HistoryView";
-import BackgroundActionToastListener from "./notes/BackgroundActionToastListener";
-import AssistantNoteUndoListener from "./notes/AssistantNoteUndoListener";
 import { assertValidCleanupOutput } from "../utils/cleanupOutput";
 import { providerErrorActions, providerErrorToastProps } from "../utils/describeProviderError";
 import SpaceSyncToastListener from "./notes/SpaceSyncToastListener";
@@ -161,14 +152,12 @@ import AcceptInvitationModal from "./AcceptInvitationModal";
 import JoinYourTeamModal from "./JoinYourTeamModal";
 import { GpuAccelerationBanner } from "./GpuAccelerationBanner";
 import { useModalGate } from "../stores/modalGateStore";
-import { useInvitationNotesEntry } from "../hooks/useInvitationNotesEntry";
 import {
   consumePendingInvitationToken,
   clearPendingInvitationToken,
 } from "../utils/pendingInvitationToken";
 import type { WritingTab } from "./DictionaryView";
 import type { SkillChatRequest, SkillChatStart, SkillOpenRequest } from "../types/skills";
-import type { SourceNote } from "./chat/useSourceNote";
 import type { MeetingStartSource } from "../types/electron";
 
 const platform = getCachedPlatform();
@@ -176,10 +165,8 @@ const platform = getCachedPlatform();
 const SIDEBAR_WIDTH_PX = 192;
 
 const ReferralModal = React.lazy(() => import("./ReferralModal"));
-const PersonalNotesView = React.lazy(() => import("./notes/PersonalNotesView"));
 const InsightsView = React.lazy(() => import("./InsightsView"));
 const DictionaryView = React.lazy(() => import("./DictionaryView"));
-const UploadAudioView = React.lazy(() => import("./notes/UploadAudioView"));
 const IntegrationsView = React.lazy(() => import("./IntegrationsView"));
 const ChatView = React.lazy(() => import("./chat/ChatView"));
 const CommandSearch = React.lazy(() => import("./CommandSearch"));
@@ -211,14 +198,6 @@ export default function ControlPanel({
   // The chat keeps its turns running behind other views; one that waits on the user marks Chat.
   const chatNeedsAttention = useChatNeedsAttention();
   useModalGate("invitation", invitationToken !== null);
-  // Accepting an invitation or joining a workspace routes to Notes, which may open its structure
-  // intro. Notes is lazy, so it can mount late; this holds the gate until it has taken over.
-  const [notesHandOff, setNotesHandOff] = useState(false);
-  const finishNotesHandOff = useCallback(() => setNotesHandOff(false), []);
-  useModalGate("notesHandOff", notesHandOff && activeView === "personal-notes");
-  const [invitationNotesEntry, setInvitationNotesEntry] = useInvitationNotesEntry(
-    activeView === "personal-notes"
-  );
   const [integrationsSection, setIntegrationsSection] = useState<IntegrationsSection>(
     DEFAULT_INTEGRATIONS_SECTION
   );
@@ -240,13 +219,11 @@ export default function ControlPanel({
     leaveToggle: leaveSidebarToggle,
   } = useCollapsibleSidebar();
   const isMeetingMode = useIsMeetingMode();
-  const isNarrowWindow = useIsNarrowWindow();
   const activeNoteId = useActiveNoteId();
-  const isSidePanelLayout =
-    isMeetingMode || (isNarrowWindow && activeView === "personal-notes" && activeNoteId != null);
+  const isSidePanelLayout = isMeetingMode;
   const recordingNoteId = useMeetingRecordingStore((s) => s.recordingNoteId);
   const recordingFolderId = useMeetingRecordingStore((s) => s.recordingFolderId);
-  const [meetingRecordingRequest, setMeetingRecordingRequest] = useState<{
+  const [, setMeetingRecordingRequest] = useState<{
     noteId: number;
     folderId: number | null;
     event: any;
@@ -373,12 +350,6 @@ export default function ControlPanel({
   // Main resolves where new private notes go from the workspace this window has active.
   useEffect(startWorkspaceScopeBridge, []);
   useEnsureDefaultWorkspace();
-  const { createNote } = useCreateNote(canAutoStartMeeting);
-  // The note is created before the view switches so Notes mounts with it already open.
-  const handleNewNote = useCallback(async () => {
-    await createNote();
-    setActiveView("personal-notes");
-  }, [createNote]);
   const clearVocabularyTabRequest = useCallback(() => {
     setVocabularyTabRequest(null);
   }, []);
@@ -553,11 +524,10 @@ export default function ControlPanel({
           return;
         }
         closeOverlays();
-        setActiveView("personal-notes");
         await navigateMeetingNotification(
           { ...data, navigationId: data.navigationId, spaceId: data.spaceId },
           isCurrent,
-          () => import("./notes/PersonalNotesView"),
+          async () => {},
           (note) => {
             const { user: recordingUser, t: translate } = recordingIdentityRef.current;
             if (data.noteSessionId)
@@ -611,7 +581,6 @@ export default function ControlPanel({
         prepareGen = prepareTranscription(attendeeNames)?.generation ?? null;
       }
       closeOverlays();
-      setActiveView("personal-notes");
       await navigateAndLoadMeetingNote(data.noteId, data.spaceId, data.folderId);
       if (
         !isCurrent() ||
@@ -655,29 +624,6 @@ export default function ControlPanel({
     };
   }, [canAutoStartMeeting, closeOverlays, meetingNoteSession]);
 
-  useEffect(() => {
-    const drain = async () => {
-      const data = await window.electronAPI?.getPendingNoteNavigation?.();
-      if (!data) return;
-      if (data.folderId) {
-        setActiveFolderId(data.folderId);
-        initializeNotes(null, 50, data.folderId);
-      }
-      // A recording can move to a recovery copy if its original note disappears.
-      const noteId =
-        data.recordingSessionId && data.recordingSessionId === getActiveRecordingSessionId()
-          ? (useMeetingRecordingStore.getState().recordingNoteId ?? data.noteId)
-          : data.noteId;
-      setActiveNoteId(noteId);
-      void ensureNoteLoaded(noteId);
-      closeOverlays();
-      setActiveView("personal-notes");
-    };
-    drain();
-    const cleanup = window.electronAPI?.onNoteNavigationPending?.(drain);
-    return () => cleanup?.();
-  }, [closeOverlays]);
-
   // When accessibility is missing on macOS, open the permissions settings page
   useEffect(() => {
     const cleanup = window.electronAPI?.onAccessibilityMissing?.(async () => {
@@ -701,11 +647,6 @@ export default function ControlPanel({
     if (meetingAllowedByPolicy) fetchStreamingProviders();
   }, [meetingAllowedByPolicy]);
 
-  const handleMeetingRecordingRequestHandled = useCallback(
-    () => setMeetingRecordingRequest(null),
-    []
-  );
-
   const startSkillChat = useCallback((start: SkillChatStart) => {
     setSkillChatRequest({ ...start, id: Date.now() });
     setActiveView("chat");
@@ -717,15 +658,6 @@ export default function ControlPanel({
     setActiveView("integrations");
   }, []);
   const handleOpenSkillRequestHandled = useCallback(() => setOpenSkillRequest(null), []);
-  // Settings sits over the notes view, so a teamspace opens by closing it and landing the tree there.
-  const openTeamspace = useCallback(
-    (spaceId: number) => {
-      settingsNavigation.getState().setSettingsOpen(false);
-      navigateToContainer(spaceId, null);
-      setActiveView("personal-notes");
-    },
-    [settingsNavigation]
-  );
   // Integrations is a view, not a Settings section; SettingsHost hands its links over.
   const openIntegrations = useCallback((section: string) => {
     setIntegrationsSection(section as IntegrationsSection);
@@ -742,34 +674,17 @@ export default function ControlPanel({
   }, []);
   useEffect(() => {
     settingsNavigation.setState({
-      openTeamspace,
       openIntegrations,
       openVocabulary,
       openUpgradePrompt,
     });
     return () =>
       settingsNavigation.setState({
-        openTeamspace: null,
         openIntegrations: null,
         openVocabulary: null,
         openUpgradePrompt: null,
       });
-  }, [settingsNavigation, openTeamspace, openIntegrations, openVocabulary, openUpgradePrompt]);
-  const openNoteInNotes = useCallback(
-    (noteId: number, folderId: number | null, spaceId?: number | null) => {
-      if (folderId != null) setActiveFolderId(folderId);
-      else if (spaceId != null) navigateToContainer(spaceId, null);
-      setActiveNoteId(noteId);
-      void ensureNoteLoaded(noteId);
-      closeOverlays();
-      setActiveView("personal-notes");
-    },
-    [closeOverlays]
-  );
-  const openChatSourceNote = useCallback(
-    (note: SourceNote) => openNoteInNotes(note.id, note.folderId, note.spaceId),
-    [openNoteInNotes]
-  );
+  }, [settingsNavigation, openIntegrations, openVocabulary, openUpgradePrompt]);
 
   // The side-panel layout is shared by meeting mode and by a note opened in a
   // narrow window, so leaving it means different things in each case.
@@ -1368,7 +1283,6 @@ export default function ControlPanel({
         activeView={activeView}
         activeNoteId={activeNoteId}
         onReturnToNote={() => {
-          setActiveView("personal-notes");
           setActiveFolderId(recordingFolderId);
           setActiveNoteId(recordingNoteId);
         }}
@@ -1415,11 +1329,6 @@ export default function ControlPanel({
       <AcceptInvitationModal
         token={invitationToken}
         onClose={() => setInvitationToken(null)}
-        onAccepted={(entry) => {
-          setInvitationNotesEntry(entry);
-          setNotesHandOff(true);
-          setActiveView("personal-notes");
-        }}
       />
 
       <JoinYourTeamModal
@@ -1440,8 +1349,6 @@ export default function ControlPanel({
           removeJoinableEntry(workspaceId);
           closeJoinPrompt();
           setManualJoinOpen(false);
-          setNotesHandOff(true);
-          setActiveView("personal-notes");
         }}
       />
 
@@ -1451,11 +1358,6 @@ export default function ControlPanel({
           open={showSearch}
           onOpenChange={setShowSearch}
           transcriptions={history}
-          onNoteSelect={openNoteInNotes}
-          onContainerSelect={(spaceId, folderId) => {
-            navigateToContainer(spaceId, folderId);
-            setActiveView("personal-notes");
-          }}
           onTranscriptSelect={() => {
             setActiveView("home");
           }}
@@ -1533,17 +1435,6 @@ export default function ControlPanel({
               onExitSidePanel={handleExitSidePanel}
               actions={
                 <div className="flex items-center gap-2">
-                  <NewNoteMenu
-                    onNewNote={handleNewNote}
-                    onNewChat={
-                      agentAllowedByPolicy
-                        ? () => {
-                            startNewChat();
-                            setActiveView("chat");
-                          }
-                        : undefined
-                    }
-                  />
                   <ProfileMenu
                     onOpenSettings={openSettings}
                     onOpenReferrals={() => setShowReferrals(true)}
@@ -1647,21 +1538,6 @@ export default function ControlPanel({
                     skillRequest={skillChatRequest}
                     onSkillRequestHandled={handleSkillChatRequestHandled}
                     onOpenSkill={openSkill}
-                    onOpenNote={openChatSourceNote}
-                  />
-                </Suspense>
-              )}
-              {activeView === "personal-notes" && (
-                <Suspense fallback={null}>
-                  <PersonalNotesView
-                    onOpenSettings={openSettings}
-                    meetingRecordingRequest={meetingRecordingRequest}
-                    canAutoStartMeeting={canAutoStartMeeting}
-                    onMeetingRecordingRequestHandled={handleMeetingRecordingRequestHandled}
-                    invitationEntry={invitationNotesEntry}
-                    onInvitationEntryHandled={() => setInvitationNotesEntry(null)}
-                    notesHandOff={notesHandOff}
-                    onNotesHandOffDone={finishNotesHandOff}
                   />
                 </Suspense>
               )}
@@ -1672,18 +1548,6 @@ export default function ControlPanel({
                     onOpenCleanupSettings={() => openSettings("llms", "dictationCleanup")}
                     requestedTab={vocabularyTabRequest}
                     onRequestedTabHandled={clearVocabularyTabRequest}
-                  />
-                </Suspense>
-              )}
-              {activeView === "upload" && policyActionsAllowed && (
-                <Suspense fallback={null}>
-                  <UploadAudioView
-                    onNoteCreated={(noteId, folderId) => {
-                      setActiveNoteId(noteId);
-                      if (folderId) setActiveFolderId(folderId);
-                      setActiveView("personal-notes");
-                    }}
-                    onOpenSettings={openSettings}
                   />
                 </Suspense>
               )}
@@ -1704,8 +1568,6 @@ export default function ControlPanel({
           </div>
         </main>
       </div>
-      <BackgroundActionToastListener />
-      <AssistantNoteUndoListener />
       <SpaceSyncToastListener />
       <SharedDictionaryArrivalToastListener onViewWords={showDictionary} />
     </div>

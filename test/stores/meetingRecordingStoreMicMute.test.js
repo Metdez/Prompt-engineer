@@ -1,12 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const React = require("react");
-const { createRoot } = require("react-dom/client");
 const {
   addTeardown,
   createRendererServer,
   installBrowserGlobals,
-  installHappyDom,
   installMicCaptureGlobals,
 } = require("../lib/rendererTestHarness");
 
@@ -56,7 +53,7 @@ function makeMicStream(label) {
   };
 }
 
-async function installMuteHarness(t, { connection, withDom = false } = {}) {
+async function installMuteHarness(t, { connection } = {}) {
   let store;
   // node:test runs these hooks in order. Stop before restoring the recording's window.
   addTeardown(t, async () => {
@@ -115,14 +112,9 @@ async function installMuteHarness(t, { connection, withDom = false } = {}) {
     onMeetingSystemAudioSilent: noopListener,
     onMeetingSystemAudioDegraded: noopListener,
   };
-  if (withDom) {
-    const window = await installHappyDom(t);
-    window.electronAPI = api;
-  } else {
-    installBrowserGlobals(t, {
-      window: { electronAPI: api, setTimeout: (fn, ms) => setTimeout(fn, ms) },
-    });
-  }
+  installBrowserGlobals(t, {
+    window: { electronAPI: api, setTimeout: (fn, ms) => setTimeout(fn, ms) },
+  });
 
   const vite = await createRendererServer(t, {
     cachePrefix: "openwhispr-meeting-mic-mute-test-",
@@ -213,51 +205,4 @@ test("mute is reported to main so auto-end doesn't read the room as silent", asy
     { sessionId, muted: true },
     { sessionId, muted: false },
   ]);
-});
-
-test("the mute button silences only the microphone audio captured while muted during setup", async (t) => {
-  let root;
-  addTeardown(t, async () => {
-    if (root) await React.act(() => root.unmount());
-  });
-  const connection = Promise.withResolvers();
-  const { store, vite, mics, workletPorts, sent, mutedReports } = await installMuteHarness(t, {
-    connection,
-    withDom: true,
-  });
-  const { default: MicMuteButton } = await vite.ssrLoadModule(
-    "/components/notes/MicMuteButton.tsx"
-  );
-  const host = globalThis.document.createElement("div");
-  root = createRoot(host);
-  const starting = store.startRecording(START_ARGS);
-  for (let i = 0; i < 20 && !workletPorts[0]?.onmessage; i++) await flush();
-  await React.act(() => root.render(React.createElement(MicMuteButton)));
-  const button = host.querySelector("button");
-  assert.ok(button, "the open mic can be muted before main connects");
-
-  const port = workletPorts[0];
-  port.onmessage({ data: speech() });
-  await React.act(() => button.click());
-  assert.equal(mics[0].track.enabled, false);
-  assert.equal(button.getAttribute("aria-pressed"), "true");
-  port.onmessage({ data: speech() });
-  await React.act(() => button.click());
-  assert.equal(mics[0].track.enabled, true);
-  port.onmessage({ data: speech() });
-  await React.act(() => button.click());
-  port.onmessage({ data: speech() });
-  assert.equal(sent.length, 0);
-
-  connection.resolve();
-  await starting;
-  const silence = new ArrayBuffer(speech().byteLength);
-  assert.deepEqual(
-    sent.filter((entry) => entry.source === "mic").map(({ chunk }) => chunk),
-    [speech(), silence, speech(), silence]
-  );
-  assert.deepEqual(
-    mutedReports.map(({ muted }) => muted),
-    [true, false, true, true]
-  );
 });

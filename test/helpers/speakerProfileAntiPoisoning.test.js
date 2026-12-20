@@ -672,7 +672,6 @@ test("_tryAutoLabelOneOnOne honors recorded diarized cluster durations, rejects 
   const handlersModulePath = require.resolve("../../src/helpers/ipcHandlers");
   const originalLoad = Module._load;
   const broadcasts = [];
-  const mirrored = [];
   const electronStub = {
     app: {
       getPath: () => os.tmpdir(),
@@ -728,7 +727,6 @@ test("_tryAutoLabelOneOnOne honors recorded diarized cluster durations, rejects 
       const otherNote = { id: 88, transcript: "[]", deleted_at: null };
       const instance = Object.assign(Object.create(IPCHandlers.prototype), {
         _diarizationClusterDurationsByNote: new Map(),
-        _asyncMirrorWrite: (n) => mirrored.push(n.id),
         databaseManager: {
           getNote: (id) => (id === 88 ? otherNote : note),
           getGoogleAccounts: () => [],
@@ -798,7 +796,6 @@ test("_tryAutoLabelOneOnOne honors recorded diarized cluster durations, rejects 
       broadcasts.some((b) => b.ch === "note-updated" && b.data.id === 88),
       "profile note update must be broadcast"
     );
-    assert.ok(mirrored.includes(88), "profile note update must mirror via _asyncMirrorWrite");
 
     // Diarized cluster duration >= 10s enrolls cleanly even when endTimestamp was stripped.
     const longCluster = await run({

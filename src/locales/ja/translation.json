@@ -18,43 +18,6 @@
       "chineseScriptSimplified": "簡体字 (简体)",
       "chineseScriptTraditional": "繁体字 (繁體)"
     },
-    "noteFiles": {
-      "title": "ノートをファイルとして保存",
-      "description": "ノートと文字起こしをファイルとしてディスクに自動保存し、フォルダごとに整理",
-      "path": "保存先",
-      "changePath": "保存先を変更",
-      "rebuild": "すべてのファイルを再構築",
-      "rebuildDescription": "すべてのノートと文字起こしをディスクに再同期",
-      "rebuildError": {
-        "title": "再構築に失敗しました",
-        "description": "ノートファイルを再構築できませんでした。機能が有効になっており、フォルダーに書き込み可能であることを確認してください。"
-      }
-    },
-    "granolaImport": {
-      "title": "Granola からインポート",
-      "description": "Granola の CSV エクスポートから会議ノートをインポート",
-      "howTo": "Granola で Settings → Profile → Export historical data → Generate CSV を実行します。エクスポートは通常数時間以内にメールで届きます。",
-      "chooseFile": "CSV ファイルを選択",
-      "preview": {
-        "title": "Granola からインポート",
-        "summary": "{{total}} 件のノートが見つかりました: 新規 {{newCount}} 件、インポート済み {{duplicateCount}} 件",
-        "warnings": "{{warningCount}} 行に問題があります(スキップ、または日付なしでインポート)",
-        "confirm": "{{newCount}} 件のノートをインポート",
-        "nothingNew": "このファイルのノートはすべてインポート済みです。"
-      },
-      "done": {
-        "title": "インポート完了",
-        "summary": "{{imported}} 件のノートを「Imported」フォルダにインポートし、{{skipped}} 件の重複をスキップしました"
-      },
-      "error": {
-        "title": "インポートに失敗しました",
-        "EMPTY_FILE": "ファイルが空です。",
-        "HEADERS_UNRECOGNIZED": "Granola の CSV エクスポートではないようです。",
-        "NO_DATA_ROWS": "このファイルにはノートが見つかりませんでした。",
-        "FILE_TOO_LARGE": "このファイルは大きすぎてインポートできません。",
-        "generic": "ファイルの読み込み中に問題が発生しました。"
-      }
-    },
     "meeting": {
       "speakerDetection": {
         "title": "話者を識別してラベル付け",
@@ -260,7 +223,6 @@
     "managedConfigUnavailable": "マネージド エンタープライズ アクセスを利用できません。再度サインインするか、管理者にお問い合わせください。",
     "managedConfigAmbiguous": "組織のマネージド設定に矛盾があります。管理者にお問い合わせください。",
     "managedPolicyConflict": "ワークスペースのポリシーによりマネージド アクセスがブロックされています。管理者にお問い合わせください。",
-    "resizePanel": "パネルのサイズを変更",
     "managedDevice": "管理対象デバイス",
     "managedDeviceAndWorkspace": "管理対象デバイスとワークスペース",
     "deviceLocalOnly": "このデバイスではローカル処理のみを使用します。以前ログインしたアカウントでもクラウド機能は利用できません。",
@@ -3956,19 +3918,12 @@
       "generic": "変更を完了できませんでした。もう一度お試しください。"
     },
     "sidebar": {
-      "newNote": "新しいノート",
-      "searchNotes": "ノートを検索",
-      "templatesAndActions": "テンプレートとアクション"
+      "searchNotes": "ノートを検索"
     },
     "spaces": {
-      "privateSpaces": "プライベート",
-      "teamSpaces": "Teamspaces",
       "personal": "プライベート",
-      "privateTooltip": "ここのフォルダーとノートは自分だけが見ることができます。",
-      "newSpace": "新しい Teamspace",
       "nameAndIconLabel": "名前とアイコン",
       "changeEmoji": "絵文字を変更",
-      "settings": "設定",
       "couldNotRename": "スペースの名前を変更できませんでした",
       "couldNotChangeEmoji": "絵文字を変更できませんでした",
       "deleteSpace": "スペースを削除",
@@ -3980,41 +3935,8 @@
       "deleteTypeName": "確認のため {{space}} と入力してください",
       "couldNotDelete": "スペースを削除できませんでした",
       "deleted": "{{space}} を削除しました",
-      "moveTo": "移動",
-      "moveToSpace": "スペースに移動…",
-      "searchSpaces": "スペースを検索...",
-      "noSpacesFound": "スペースが見つかりません",
-      "spaceRoot": "スペースのルート",
-      "moveConfirm": "移動",
-      "copyToPrivate": "プライベートにコピー",
-      "moveToWorkspacePrivate": "{{workspace}} › プライベートに移動",
-      "workspacePrivate": "{{workspace}} › プライベート",
-      "confirmCopyTitle": "プライベートにコピーしますか？",
-      "confirmCopy": "ノートは{{space}}に残ります。",
-      "copiedToPrivate": "プライベートにコピーしました",
-      "couldNotCopyNote": "ノートをコピーできませんでした",
-      "openCopy": "開く",
-      "noteAlreadyInTeam": "「{{title}}」はすでに{{space}}にあります。プライベートなコピーを残すには「プライベートにコピー」を使ってください。",
-      "folderAlreadyInTeam": "「{{name}}」はすでに{{space}}にあります。プライベートなコピーを残すには、その中のノートで「プライベートにコピー」を使ってください。",
-      "workspacesLoading": "ワークスペースを読み込んでいます。しばらくしてからもう一度お試しください。",
-      "cantMoveIntoLegacy": "{{space}}はワークスペースに属していないため、ノートを移動できません。",
-      "confirmMoveInTitle": "{{space}}に移動しますか？",
-      "confirmMoveIn": "{{space}}の全員がこのノートを表示・編集できるようになります。ノートは後から Teamspace の外に移動できません。",
-      "confirmMoveInFolder": "{{space}}の全員がこのフォルダとそのノートを表示・編集できるようになります。フォルダとノートは後から Teamspace の外に移動できません。",
-      "confirmMoveInFolderSubfolders": "{{space}}の全員がこのフォルダと、その中の {{subfolders}} と {{notes}} を表示・編集できるようになります。フォルダとノートは後から Teamspace の外に移動できません。",
-      "confirmMoveInSubfolder": "{{space}}の全員がこのサブフォルダとそのノートを表示・編集できるようになります。{{space}}では最上位のフォルダになり、この移動は取り消せません。",
-      "cantMoveOut": "ノートは Teamspace の外に移動できません。",
-      "cantMoveTeammate": "ノートを別のスペースに移動できるのは、所有者またはワークスペースの管理者のみです。",
       "moved": "「{{title}}」を{{target}}に移動しました",
-      "couldNotMove": "フォルダを移動できませんでした",
-      "couldNotMoveNote": "ノートを移動できませんでした",
       "folderNameTaken": "「{{name}}」を移動できませんでした。同じ名前のフォルダが既に存在します",
-      "undo": "元に戻す",
-      "emptySpace": "まだノートがありません。ここのノートは{{space}}の全員に表示されます。",
-      "emptyTeamHint": "共有されたスペースはここに表示されます。",
-      "emptyTeamTitle": "共有スペースはありません",
-      "noteCount_one": "{{count}} 件のノート",
-      "noteCount_other": "{{count}} 件のノート",
       "accessRevoked": "{{space}} へのアクセス権がなくなりました",
       "accessRevokedActiveNote": "{{space}} へのアクセス権がなくなりました — 「{{title}}」はこのデバイスでは利用できなくなりました",
       "movedToPersonal": "{{space}} へのアクセス権がなくなったため、「{{title}}」はプライベートに移動されました",
@@ -4022,10 +3944,6 @@
       "deleteDeniedNote": "「{{title}}」は削除されませんでした — 削除できるのはノートの所有者または管理者のみです",
       "updateDeniedFolder": "「{{name}}」を変更する権限がありません — 未同期の作業内容はプライベートに保存されました",
       "deleteDeniedFolder": "「{{name}}」は削除されませんでした — スペースのフォルダを削除できるのは管理者のみです",
-      "conflictBanner": "このノートには新しいバージョンがあります。",
-      "conflictRefresh": "更新",
-      "conflictKeep": "編集を続ける",
-      "editedBy": "{{name}} が編集 · {{time}}",
       "members": {
         "stillViaTeams": "{{name}} は {{teams}} 経由で引き続きアクセスできます",
         "roleUpdated": "役割を更新しました",
@@ -4046,90 +3964,18 @@
         "loadError": "チームを読み込めませんでした。"
       }
     },
-    "deviceNotes": {
-      "title": "このデバイス",
-      "info": "これらのノートはどのアカウントにも割り当てられていません。ノートを残して編集するには移動してください。",
-      "infoLabel": "このデバイス上のノートについて",
-      "moveNote": "自分のプライベートに移動",
-      "moveFolder": "フォルダーを自分のプライベートに移動",
-      "moveAll": "すべて自分のプライベートに移動",
-      "moveAllTo": "すべてフォルダに移動",
-      "moved": "プライベートに移動しました",
-      "movedCount_one": "{{count}} 件のノートをプライベートに移動しました",
-      "movedCount_other": "{{count}} 件のノートをプライベートに移動しました",
-      "moveFailed": "このノートを移動できませんでした",
-      "moveFolderFailed": "これらのノートを移動できませんでした",
-      "banner": "このノートはまだアカウントに割り当てられていません。",
-      "notesHeading": "ノート",
-      "summaryHeading": "AI要約",
-      "transcriptHeading": "文字起こし"
-    },
-    "structureIntro": {
-      "title": "ノートの保存場所",
-      "description": "Prompt Engine は個人的な考えと共同作業を分け、適切な人だけがノートを見られるようにします。",
-      "personal": {
-        "title": "プライベート",
-        "description": "ここのフォルダーとノートは自分だけが見ることができます。"
-      },
-      "workspace": {
-        "title": "ワークスペース",
-        "description": "ワークスペースのメンバー、役割、Teamspace をまとめて管理します。"
-      },
-      "teamSpace": {
-        "title": "Teamspace",
-        "description": "ワークスペース内の共有エリア。人やチームを追加してアクセスを付与します。"
-      },
-      "contents": "各スペースにはフォルダーとノートを作成でき、各フォルダーにはサブフォルダーを作成できます。",
-      "done": "了解",
-      "reopen": "スペースの構成を確認"
-    },
     "editor": {
       "transcribe": "文字起こし",
-      "staleIndicator": "強化後にコンテンツが変更されました",
       "live": "ライブ",
-      "transcript": "文字起こし",
-      "notes": "あなたのノート",
-      "conversationWillAppear": "会話がここに表示されます...",
       "linkedEvent": "リンクされたイベント",
-      "noFolder": "フォルダなし",
       "participants": "参加者",
-      "untitled": "無題",
-      "noteTitle": "ノートのタイトル",
       "stop": "停止",
-      "processing": "処理中...",
       "export": "エクスポート",
-      "asMarkdown": "Markdown 形式",
-      "asPlainText": "プレーンテキスト形式",
-      "asTranscriptText": "プレーンテキスト (.txt)",
-      "asSubtitles": "字幕ファイル (.srt)",
-      "asJson": "JSON (.json)",
-      "asTranscriptMarkdown": "Markdown (.md)",
       "raw": "元のテキスト",
-      "aiSummary": "AI要約",
-      "saving": "保存中",
-      "transcriptEmptyTitle": "文字起こしはまだありません",
-      "transcriptEmptyDescription": "録音を始めると、話した内容がここに表示されます。",
-      "startRecording": "録音を開始",
       "retryingConnection": "文字起こしを開始するため再接続しています…",
       "connectionStartFailed": "文字起こしを開始できませんでした。接続を確認して、もう一度お試しください。",
-      "retryConnection": "再接続",
-      "generateSummary": "AI要約を生成",
-      "generateWithTemplate": "{{template}}で生成",
-      "startWriting": "書き始める...",
-      "tabToLeave": "Esc キーを押してから Tab または Shift+Tab を押すと、エディターから移動できます。",
-      "table": {
-        "actions": "表の操作",
-        "insertRowAbove": "上に行を挿入",
-        "insertRowBelow": "下に行を挿入",
-        "insertColumnLeft": "左に列を挿入",
-        "insertColumnRight": "右に列を挿入",
-        "deleteRow": "行を削除",
-        "deleteColumn": "列を削除",
-        "deleteTable": "表を削除"
-      },
       "format": {
         "toolbar": "書式",
-        "withShortcut": "{{action}}（{{shortcut}}）",
         "bold": "太字",
         "italic": "斜体",
         "strike": "取り消し線",
@@ -4254,73 +4100,14 @@
           "title": "目次",
           "empty": "見出しを追加すると目次が作成されます。"
         }
-      },
-      "lostNoteCopy": {
-        "title": "最新の編集内容は新しいメモに保存されました",
-        "description": "「{{title}}」は編集内容が保存される前に削除されたため、プライベートの新しいメモに保存しました。",
-        "open": "メモを開く"
-      },
-      "muteMic": "マイクをミュート",
-      "unmuteMic": "マイクのミュートを解除",
-      "micMuted": "マイクはミュート中"
+      }
     },
     "participants": {
       "attendee": "名の参加者",
       "attendees": "名の参加者",
-      "addAttendees": "参加者を追加",
-      "addPlaceholder": "参加者を追加...",
-      "typeEmail": "メールアドレスを入力して追加...",
       "me": "（自分）"
     },
-    "eventLink": {
-      "selectEvent": "カレンダーの予定を選択",
-      "searchPlaceholder": "予定を検索…",
-      "back": "戻る",
-      "removeEvent": "カレンダーの予定を解除",
-      "allDay": "終日",
-      "noEventsOnDay": "この日に予定はありません",
-      "searchOtherDays": "検索すると他の日の予定も見つかります",
-      "outsideWindow": "リンクできるのは過去{{days}}日間の予定のみです",
-      "noResults": "一致する予定はありません",
-      "noCalendar": "予定をリンクするには「連携」でカレンダーを接続してください",
-      "loadFailed": "カレンダーの予定を読み込めませんでした",
-      "join": "参加",
-      "calendar": "カレンダー",
-      "openInGoogle": "Google Calendar で開く",
-      "openInOutlook": "Outlook で開く",
-      "linkedEvent": "カレンダーの予定",
-      "unavailable": "この予定はこのデバイスのカレンダーにありません"
-    },
-    "context": {
-      "moveToFolder": "フォルダに移動",
-      "delete": "削除",
-      "rename": "名前を変更",
-      "searchFolders": "フォルダを検索...",
-      "noResults": "フォルダが見つかりません",
-      "newFolder": "新しいフォルダ",
-      "newSubfolder": "新しいサブフォルダ",
-      "showInFileManager": "{{manager}}で表示"
-    },
     "actions": {
-      "allActions": "すべてのアクション",
-      "selectAction": "アクションを選択",
-      "manage": "アクションを管理...",
-      "addAction": "新しいアクション",
-      "editAction": "アクションを編集",
-      "namePlaceholder": "アクション名",
-      "descriptionPlaceholder": "簡単な説明（任意）",
-      "promptPlaceholder": "AIにノートの内容をどう処理させますか？",
-      "builtIn": "組み込み",
-      "save": "保存",
-      "update": "更新",
-      "cancel": "キャンセル",
-      "noActions": "カスタムアクションはまだありません",
-      "promptLabel": "プロンプト",
-      "emptyEditorTitle": "アクションを選択",
-      "emptyEditorDescription": "リストからアクションを選択するか、新しく作成してください",
-      "done": "完了",
-      "chunkProgress": "パート {{step}} / {{total}}",
-      "emptyReply": "モデルから空の応答が返されました。もう一度お試しいただくか、別のモデルを選択してください。",
       "builtin": {
         "generateNotes": {
           "name": "AI要約",
@@ -4381,71 +4168,12 @@
         }
       },
       "errors": {
-        "noModel": "AIモデルが選択されていません。設定で構成してください。",
-        "actionFailed": "アクションに失敗しました",
-        "noEndpoint": "セルフホストサーバーの URL が設定されていません。設定で構成してください。",
-        "outputTruncated": "AIモデルが出力の上限に達して最後まで書けなかったため、ノートは変更されていません。",
-        "outputSpentThinking": "AIモデルが出力の上限をすべて思考に使い、ノートを書きませんでした。ノートは変更されていません。設定 → 言語モデル → ノートのフォーマット で「思考出力を無効にする」をオンにするか、思考の少ないモデルを選んで、もう一度お試しください。",
-        "outputSpentThinkingDisabled": "「思考出力を無効にする」がオンでも、AIモデルが出力の上限をすべて思考に使い、ノートを書きませんでした。ノートは変更されていません。設定 → 言語モデル → ノートのフォーマット で別のモデルを選んでください。",
-        "outputSpentThinkingOtherModel": "AIモデルが出力の上限をすべて思考に使い、ノートを書きませんでした。ノートは変更されていません。設定 → 言語モデル → ノートのフォーマット で思考の少ないモデルを選んでください。",
-        "nothingToSummarize": "このノートにはまだ要約できる内容がないため、AI要約はそのままです。",
-        "saveFailed": "保存できませんでした。長すぎる項目がないか確認して、もう一度お試しください。"
-      },
-      "tab": "アクション",
-      "output": {
-        "chat": "チャット",
-        "summary": "AI要約",
-        "chatHint": "このアクションはチャットに返信します。保存済みのAI要約は変更されません。",
-        "summaryHint": "この組み込みアクションは保存済みのAI要約を更新します。変更は元に戻せます。"
-      },
-      "applied": "{{name}}でAI要約を更新しました"
-    },
-    "templates": {
-      "defaultLabel": "デフォルトの要約テンプレート",
-      "defaultHint": "会議終了後の要約ボタンにこのテンプレートを使用します。",
-      "defaultBadge": "デフォルト",
-      "saveBeforeDefault": "デフォルトに設定するには、このテンプレートを保存してください。",
-      "defaultSaveFailed": "デフォルトのテンプレートを更新できませんでした。もう一度お試しください。",
-      "tab": "テンプレート",
-      "managerTitle": "テンプレートとアクション",
-      "manage": "テンプレートを管理...",
-      "select": "テンプレートを選択",
-      "regenerate": "再生成",
-      "addTemplate": "新しいテンプレート",
-      "editTemplate": "テンプレートを編集",
-      "namePlaceholder": "テンプレート名",
-      "contextLabel": "コンテキスト",
-      "contextPlaceholder": "どのような会議で、要約では何に重点を置くべきですか？",
-      "sectionsLabel": "セクション",
-      "addSection": "セクションを追加",
-      "sectionHeadingPlaceholder": "セクションの見出し",
-      "sectionInstructionPlaceholder": "このセクションに何を書きますか？",
-      "moveSectionUp": "セクションを上に移動",
-      "moveSectionDown": "セクションを下に移動",
-      "removeSection": "セクションを削除",
-      "noSectionsHint": "セクションがない場合、コンテキストが要約への指示のすべてになります。",
-      "noTemplates": "テンプレートはまだありません",
-      "emptyEditorTitle": "テンプレートを選択",
-      "emptyEditorDescription": "リストからテンプレートを選択するか、新しく作成してください",
-      "outputHint": "テンプレートを適用すると、ノートと文字起こしをもとにAI要約を作成、または置き換えます。"
+        "noEndpoint": "セルフホストサーバーの URL が設定されていません。設定で構成してください。"
+      }
     },
     "empty": {
       "title": "まだノートがありません",
-      "description": "最初のノートを作成して書き始めましょう",
-      "selectTitle": "ノートを選択",
-      "selectDescription": "サイドバーからノートを選んでください",
-      "createNote": "ノートを作成",
       "emptyFolder": "このフォルダにノートはありません"
-    },
-    "addToFolder": {
-      "title": "ノートを追加",
-      "searchPlaceholder": "追加するノートを検索...",
-      "addExisting": "既存を追加",
-      "addCount": "{{count}}件のノートを追加",
-      "noResults": "一致するノートがありません",
-      "noNotesAvailable": "他のノートはありません",
-      "notAdded_one": "{{count}} 件のノートを追加できませんでした",
-      "notAdded_other": "{{count}} 件のノートを追加できませんでした"
     },
     "folders": {
       "defaults": {
@@ -4453,117 +4181,28 @@
         "meetings": "ミーティング",
         "videos": "ビデオ"
       },
-      "title": "フォルダ",
-      "soon": "近日公開",
-      "folderName": "フォルダ名",
-      "topLevel": "最上位",
-      "couldNotCreate": "フォルダを作成できませんでした",
-      "couldNotRename": "フォルダの名前を変更できませんでした",
-      "couldNotDelete": "フォルダを削除できませんでした",
-      "deleteTitle": "フォルダを削除しますか？",
-      "deleteDescription": "「{{name}}」と {{count}} 件のノートを完全に削除します。この操作は取り消せません。",
-      "deleteDescriptionEmpty": "「{{name}}」を完全に削除します。この操作は取り消せません。",
-      "deleteDescriptionSubfolders": "「{{name}}」と、その中の {{subfolders}} と {{notes}} を完全に削除します。この操作は取り消せません。",
-      "subfolderCount_one": "{{count}} 件のサブフォルダ",
-      "subfolderCount_other": "{{count}} 件のサブフォルダ",
-      "deleteConfirm": "フォルダとノートを削除",
-      "recordingInFolder": "このフォルダ内の「{{title}}」は録音中です。録音を停止してから、フォルダを削除してください。"
+      "title": "フォルダ"
     },
     "list": {
-      "title": "ノート",
-      "newNote": "新規ノート",
       "untitled": "無題",
       "untitledNote": "無題のノート",
-      "shared": "共有中",
       "timeNow": "たった今",
       "minutesAgo": "{{count}}分前",
       "hoursAgo": "{{count}}時間前",
       "daysAgo": "{{count}}日前"
     },
-    "createMenu": {
-      "note": "ノート",
-      "assistantChat": "アシスタントとのチャット",
-      "chooseType": "作成する項目を選択"
-    },
     "upload": {
-      "title": "音声をアップロード",
-      "using": "{{model}} を使用中",
-      "dropOrBrowse": "音声または動画ファイルをドロップ、またはクリックして選択",
-      "supportedFormats": "MP3、WAV、M4A、MP4、MOV など、ほとんどの音声・動画形式",
-      "unsupportedFiles": "{{names}} をスキップしました: 対応していない音声・動画形式です。",
-      "dropToUpload": "ドロップしてアップロード",
-      "transcribe": "文字起こし",
-      "cancel": "キャンセル",
-      "transcribingCloud": "クラウドで文字起こし中...",
-      "transcribingLocal": "ローカルで文字起こし中...",
-      "transcribingProvider": "{{provider}} で文字起こし中...",
-      "cancelTranscription": "文字起こしをキャンセル",
-      "transcriptionComplete": "文字起こし完了",
       "partialWarning": "音声の一部を文字起こしできませんでした。",
-      "partialWarningCount": "{{total}}個の音声セクションのうち{{failed}}個を文字起こしできませんでした。",
-      "diarizationWarning": "話者識別を適用できませんでした。文字起こしは話者ラベルなしで保存されました。",
       "chunkLossExceeded": "ネットワークの問題で音声の大部分が失われました。接続を確認してもう一度お試しください。",
-      "openNote": "ノートを開く",
-      "uploadAnother": "別のファイルをアップロード",
-      "retry": "再試行",
-      "startOver": "やり直す",
-      "newFolder": "新しいフォルダ",
-      "folderName": "フォルダ名",
-      "create": "作成",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "カスタム",
-      "selectFolder": "フォルダを選択",
       "transcriptionFailed": "文字起こしに失敗しました",
-      "errorOccurred": "エラーが発生しました",
       "noSpeechDetected": "この音声から発話を検出できませんでした。",
-      "noProviderTitle": "文字起こしプロバイダーが設定されていません",
-      "noProviderDescription": "API キーを追加するか、ローカルモデルをダウンロードして文字起こしを開始してください。",
-      "noProviderAction": "文字起こし設定を開く",
-      "fileTooLarge": "このファイルは 500 MB の制限を超えています。",
-      "largeFileNote": "大容量ファイルは分割され、並列で文字起こしされます。",
-      "chunkProgress": "パート {{completed}} / {{total}} を文字起こし中...",
-      "paidPlanRequired": "25 MB を超えるファイルのクラウド文字起こしには有料プランが必要です。大容量ファイルは OpenWhispr Cloud で信頼性の高い高品質な結果を得られます。",
-      "byokTooLarge": "サードパーティの API キーは {{size}} MB までのファイルのみ対応しています。",
-      "byokTooLargeDetail": "{{size}} MB を超えるファイルは、OpenWhispr Cloud が分割・並列処理・結合を行います。サードパーティの制限に依存せず、信頼性の高い結果が得られます。",
-      "byokTooLargeNeedsAccount": "アカウントを作成し、有料プランにアップグレードすると、OpenWhispr Cloud でより大きなファイルを文字起こしできます。",
-      "byokTooLargeNeedsUpgrade": "有料プランにアップグレードすると、OpenWhispr Cloud でより大きなファイルを文字起こしできます。",
-      "switchToCloudForLargeFiles": "このファイルを文字起こしするには OpenWhispr Cloud に切り替えてください。",
-      "createAccount": "アカウント作成",
-      "upgrade": "アップグレード",
-      "switchToCloud": "OpenWhispr Cloud",
-      "orDivider": "または",
-      "urlPlaceholder": "YouTubeまたは音声URLを貼り付け",
-      "urlDownloading": "音声をダウンロード中...",
-      "urlResolving": "URLを解析中...",
-      "urlInvalid": "無効なURLです。YouTubeリンクまたは音声ファイルの直接URLを貼り付けてください。",
       "urlVideoUnavailable": "この動画は利用できません。非公開、削除済み、または地域制限されている可能性があります。",
       "urlPlaylistNotSupported": "プレイリストには対応していません。個別の動画URLを貼り付けてください。",
       "urlContentTypeInvalid": "このURLは音声または動画ファイルを指していません。",
-      "urlDownloadFailed": "ダウンロードに失敗しました。URLを確認してもう一度お試しください。",
-      "urlCancelDownload": "ダウンロードをキャンセル",
-      "addToQueue": "キューに追加",
-      "queueProgress": "{{completed}}/{{total}} 完了",
-      "cancelAll": "すべてキャンセル",
-      "clearQueue": "クリア",
-      "pasteUrls": "URLを貼り付け（1行に1つ）",
-      "speakerDetection": "話者検出",
-      "speakerDetectionDescription": "音声内の異なる話者を識別",
-      "numSpeakersPlaceholder": "自動検出",
-      "numSpeakersLabel": "話者の人数",
-      "numSpeakersHint": "話者はこの人数を上限として自動で検出されます。",
-      "downloadingModels": "モデルをダウンロード中...",
-      "openaiDiarizeNote": "話者検出をサポートする唯一のOpenAIモデルであるgpt-4o-transcribe-diarizeに切り替わります。選択したモデルとコストが異なる場合があります。",
-      "mistralDiarizeNote": "Voxtralでの話者検出は追加料金なしで利用できます。",
-      "groqDiarizeNote": "Groqでは話者検出を利用できません。代わりにローカルダイアライゼーションが使用されます。",
       "batchCancelled": "キャンセル済み",
       "batchTranscriptionFailed": "文字起こしに失敗しました",
       "batchSaveFailed": "ノートの保存に失敗しました",
       "batchUnknownError": "不明なエラー",
-      "removeFromQueue": "キューから削除",
-      "diarizationRunsLocally": "話者検出はお使いのデバイス上でローカルに実行されます。",
-      "urlSubmit": "リンクを追加",
-      "urlsSkipped": "追加できなかったリンクがあります（{{n}}件）",
-      "queueFailed": "{{n}}件失敗",
       "urlFileTooLarge": "ファイルが大きすぎてダウンロードできません。最大サイズは500 MBです。",
       "urlYoutubeBlocked": "YouTubeがお使いのネットワークからのダウンロードを一時的にブロックしています。しばらくしてからもう一度お試しください。",
       "customEndpointInvalid": "カスタム文字起こしエンドポイントが未設定か無効です。設定から更新してください。",
@@ -4665,24 +4304,12 @@
       },
       "stoppedAccountChanged": "サインアウトまたはアカウントの切り替えにより、録音を停止しました。",
       "stoppedPolicyUnresolved": "組織の設定を確認できなかったため、録音を停止しました。",
-      "stoppedWorkspaceChanged": "ワークスペースを切り替えたため、録音を停止しました。",
-      "recordingCopy": {
-        "title": "録音を新しいメモに移しました",
-        "description": "「{{title}}」は録音中に削除されました。文字起こしはプライベートの新しいメモに保存されます。",
-        "open": "メモを開く"
-      }
+      "stoppedWorkspaceChanged": "ワークスペースを切り替えたため、録音を停止しました。"
     },
     "meetingPill": {
       "returnToNote": "録音に戻る",
       "waitingForMicrophone": "マイクを待っています",
       "micMuted": "マイクはミュート中"
-    },
-    "realtimeBanner": {
-      "message": "Pro でリアルタイム文字起こしが利用可能",
-      "upgrade": "アップグレード"
-    },
-    "enhance": {
-      "title": "強化エラー"
     },
     "speaker": {
       "you": "あなた",
@@ -4693,81 +4320,15 @@
       "identifyingSpeakers": "話者を識別中...",
       "liveAccuracyHint": "話者を識別中です。通話終了後にラベルの精度が向上します。",
       "speakersIdentified": "話者を識別しました",
-      "typeNamePlaceholder": "名前を入力",
-      "knownSpeakers": "登録済みの話者",
-      "thisIsMe": "これは自分です",
-      "meetingAttendees": "会議の参加者",
       "assignName": "名前を割り当て",
-      "isThisPerson": "{{name}}さんですか？",
-      "selected": "{{n}}件選択中",
-      "assignTo": "割り当て…",
-      "deselectAll": "すべて選択解除",
       "confirmed": "確認済み",
-      "nameAssigned": "名前を割り当てました",
-      "state": {
-        "provisional": "仮",
-        "confirmed": "確認済み",
-        "suggested": "候補",
-        "locked": "固定"
-      },
-      "pill": {
-        "identifying": "話者を識別中",
-        "finalizing": "話者を確定中…",
-        "justYou": "あなたのみ",
-        "assumedHint": "2人と想定 — 違う場合は変更してください",
-        "assumedHintAuto": "2人と想定 — それ以上は自動で検出されます",
-        "speakersLabel": "話者数",
-        "sharedMic": "共有マイク",
-        "sharedMicAria": "この録音でマイクを共有する複数の話者を識別する",
-        "sharedMicTooltip": "同じ部屋に2人以上いる場合に、録音停止後に話者を区別します",
-        "incAria": "想定する話者数を増やす",
-        "decAria": "想定する話者数を減らす"
-      },
-      "consentNotice": "他の人を録音するときは必ず同意を得てください",
-      "createNewPrefix": "作成",
-      "emailPlaceholder": "name@example.com",
-      "nameOrEmailPlaceholder": "名前またはメールを入力",
-      "addContact": "連絡先を追加",
-      "save": "保存",
-      "cancel": "キャンセル",
-      "rosterTitle": "話者",
-      "unmappedCount": "{{count}} 名未設定",
-      "turnCount_one": "{{count}} 件の発言",
-      "turnCount_other": "{{count}} 件の発言",
-      "firstAt": "初回 {{time}}",
-      "confirmSuggestion": "{{name}} を確定",
-      "dismissSuggestion": "候補を閉じる",
-      "scopeAria": "話者ラベルの適用範囲",
-      "scopeAllTurns_one": "全 {{count}} 件の発言",
-      "scopeAllTurns_other": "全 {{count}} 件の発言",
-      "scopeThisTurn": "この発言のみ",
-      "mergeWith": "統合先…",
-      "splitTurnAction": "この発言を分割…",
-      "splitShort": "分割",
-      "splitPointLabel": "「{{sentence}}」の後で分割",
-      "splitSecondSpeaker": "2人目の話者",
-      "splitAssignSecondTo": "後半の話者を選択",
-      "splitOtherSpeaker": "その他…",
-      "splitConfirm": "分割する",
-      "waitingForSpeakersBeforeSummary": "要約を生成する前に話者の識別完了を待っています…",
-      "generateNow": "今すぐ生成",
-      "summaryOutOfSyncBanner": "話者名が更新されました",
-      "summaryUpdated": "新しい話者名で要約を更新しました",
-      "updateSummaryAction": "要約を更新",
-      "regenerateSummaryAction": "再生成"
+      "nameAssigned": "名前を割り当てました"
     },
     "overview": {
       "subtitle": {
         "team": "このスペースの全員がノートを閲覧できます。",
         "private": "このノートはあなただけが閲覧できます。"
       },
-      "meta": {
-        "folders_one": "{{count}} 件のフォルダ",
-        "folders_other": "{{count}} 件のフォルダ",
-        "members_one": "{{count}} 人のメンバー",
-        "members_other": "{{count}} 人のメンバー"
-      },
-      "subfolders": "サブフォルダ",
       "banner": {
         "title": {
           "team": "Teamspace",
@@ -4776,46 +4337,13 @@
         "body": {
           "team": "会議のノートをチームと共有しましょう。ユーザーインタビュー、営業の通話、チームミーティングを追加して、全員が最新情報を把握できます。",
           "private": "会議のノート、アイデア、下書きを一か所にまとめて、このスペースの内容について何でも質問できます。"
-        },
-        "dismiss": "閉じる"
-      },
-      "ask": {
-        "placeholder": "何でも質問",
-        "chips": {
-          "catchUp": "最新情報をまとめて",
-          "keyDecisions": "重要な決定事項を一覧に",
-          "openActionItems": "未完了のアクションアイテムを一覧に"
         }
-      },
-      "invite": "招待",
-      "author": {
-        "you": "自分"
-      },
-      "emptyShowcase": {
-        "heading": "すべてのノートでできること",
-        "customize": "カスタマイズ",
-        "templatesDescription": "AIによる要約の形式を指定できます。標準テンプレートを選ぶか、独自のセクションを定義しましょう。",
-        "browseTemplates": "テンプレートを見る",
-        "actionsDescription": "どのノートでもワンクリックでフォローアップメールの作成、タスク抽出、要約の短縮を実行できます。",
-        "browseActions": "アクションを見る",
-        "newTemplate": "新規",
-        "newAction": "新規"
       }
     },
     "assistantUndo": {
       "applied": "アシスタントが「{{title}}」を更新しました",
       "changed": "アシスタントの編集後にノートが変更されたため、元に戻せません。",
       "failed": "編集を元に戻せませんでした。もう一度お試しください。"
-    },
-    "folderMore": {
-      "more": "他 {{count}} 件",
-      "search": "{{folder}} の {{count}} 件のノートを検索",
-      "newest": "新しい順",
-      "openFolder": "フォルダーを開く",
-      "empty": "一致するノートがありません",
-      "loading": "ノートを読み込み中…",
-      "retry": "ノートを読み込めませんでした。再試行",
-      "results": "{{total}} 件中 {{count}} 件のノート"
     }
   },
   "dictionary": {
@@ -5302,8 +4830,6 @@
   "sidebar": {
     "insights": "統計",
     "home": "ホーム",
-    "notes": "ノート",
-    "upload": "アップロード",
     "referral": "1か月無料を取得",
     "settings": "設定",
     "getHelp": "ヘルプ",
@@ -7036,70 +6562,14 @@
     "deleteNote": "ノートを削除",
     "deleteConfirmTitle": "ノートを削除しますか？",
     "deleteConfirmDescription": "このノートは完全に削除され、復元できません。",
-    "deleteConfirm": "削除",
-    "share": {
-      "button": "共有",
-      "dialog": {
-        "title": "ノートを共有",
-        "description": "メールで招待するか、このノートへのリンクを共有します。",
-        "searchPlaceholder": "ユーザー、フォルダー、メールを検索",
-        "noResults": "一致する結果が見つかりません",
-        "emailLabel": "ユーザー、フォルダー、メール",
-        "shareButton": "共有",
-        "createLink": "リンクを作成",
-        "copyLink": "リンクをコピー",
-        "copied": "コピーしました",
-        "replaceLink": {
-          "title": "共有リンクを置き換えますか？",
-          "description": "このデバイスには現在のリンクがないため、コピーするには新しいリンクを作成する必要があります。古いリンクは、招待メール内のリンクも含めて使えなくなります。招待された人が引き続きノートを開けるように、各招待を再送信してください。",
-          "confirm": "リンクを置き換え"
-        },
-        "export": "エクスポート",
-        "owner": "オーナー",
-        "editor": "編集可能",
-        "viewer": "閲覧可能",
-        "teamAudience": "この Teamspace の全員",
-        "pending": "保留中",
-        "accepted": "アクセス権あり",
-        "resend": "招待を再送信",
-        "revoke": "削除",
-        "invitationActions": "招待の操作",
-        "resendSent": "招待を送信しました",
-        "resendThrottled": "招待を送信したばかりです。1分ほど待ってからお試しください。",
-        "syncPrompt": "共有すると、このノートのコピーが Prompt Engine クラウドに保存されます。共有相手を選ぶまでは、あなた以外は閲覧できません。",
-        "syncAndShare": "ノートを同期",
-        "visibility": {
-          "label": "公開範囲",
-          "private": "非公開",
-          "privateOption": "非公開 — 自分のみ",
-          "link": "リンクを持つ全員",
-          "domain": "{{domain}} の全員（リンクを持つ人）",
-          "invited": "招待された人のみ"
-        },
-        "error": {
-          "invalidEmail": "有効なメールアドレスを入力してください",
-          "alreadyInvited": "{{email}} はすでに招待されています",
-          "inviteFailed": "招待を送信できませんでした。もう一度お試しください。",
-          "visibilityFailed": "共有設定を更新できませんでした。もう一度お試しください。",
-          "copyFailed": "リンクをコピーできませんでした。もう一度お試しください。",
-          "revokeFailed": "招待を削除できませんでした。もう一度お試しください。",
-          "resendFailed": "招待を再送信できませんでした。もう一度お試しください。",
-          "syncFailed": "このノートを同期できませんでした。もう一度お試しください。",
-          "loadFailed": "共有設定を読み込めませんでした",
-          "retry": "再試行"
-        }
-      }
-    }
+    "deleteConfirm": "削除"
   },
   "commandSearch": {
-    "allSpaces": "すべてのスペース",
     "title": "検索",
     "description": "ノートと文字起こしを検索",
     "placeholder": "ノートと文字起こしを検索…",
     "sections": {
-      "notes": "ノート",
-      "transcripts": "文字起こし",
-      "jumpTo": "移動"
+      "transcripts": "文字起こし"
     },
     "noResults": "結果なし",
     "emptyState": "入力して検索",
@@ -7182,13 +6652,6 @@
       "createFailed": "APIキーを作成できませんでした",
       "revokeFailed": "APIキーを取り消せませんでした"
     }
-  },
-  "embeddedChat": {
-    "askPlaceholder": "ノートについて何でも質問",
-    "close": "チャットを閉じる",
-    "newChat": "新しいチャット",
-    "conversationSelector": "会話を切り替え",
-    "history": "履歴"
   },
   "transcriptionPreview": {
     "label": "プレビュー",
@@ -8197,6 +7660,7 @@
       "modesGroup": "モード",
       "snippetsGroup": "スニペット",
       "unavailable": "カメラを使用できません。他のアプリが使っていないか確認してください。",
+      "recording": "録音中です。終了してからもう一度お試しください。",
       "hint": {
         "frames": "手全体を映してください。",
         "still": "手を動かさないでください。",

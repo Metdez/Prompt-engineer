@@ -12,11 +12,6 @@ const {
 // request, the New chat menu) is what's under test; everything it renders around that is a stub.
 const NULL_COMPONENT = "export default () => null;";
 const MOCKS = {
-  "./notes/PersonalNotesView": `
-    export default function PersonalNotesView(props) {
-      globalThis.__notesProps = props;
-      return null;
-    }`,
   "/hooks/useCreateNote": `
     export const useCreateNote = (canAutoStart) => {
       globalThis.__createNoteCheck = canAutoStart;
@@ -62,14 +57,8 @@ const MOCKS = {
   "./HistoryView": NULL_COMPONENT,
   "./MeetingRecordingMount": NULL_COMPONENT,
   "./notes/MeetingRecordingPill": NULL_COMPONENT,
-  "./notes/NewNoteMenu": `
-    export default function NewNoteMenu(props) {
-      globalThis.__newNoteMenu = props;
-      return null;
-    }`,
   "./chat/ChatView": NULL_COMPONENT,
   "./ProfileMenu": NULL_COMPONENT,
-  "./notes/BackgroundActionToastListener": NULL_COMPONENT,
   "./notes/AssistantNoteUndoListener": NULL_COMPONENT,
   "./notes/SpaceSyncToastListener": NULL_COMPONENT,
   "./SharedDictionaryArrivalToastListener": NULL_COMPONENT,
@@ -117,10 +106,8 @@ async function mount(
   };
   t.after(async () => {
     if (root) await unmount();
-    delete globalThis.__notesProps;
     delete globalThis.__starts;
     delete globalThis.__createNoteCheck;
-    delete globalThis.__newNoteMenu;
   });
   const calls = { noteOnly: [], restore: [], closed: [], unmount, vite: null };
   globalThis.__starts = [];
@@ -180,52 +167,6 @@ async function until(condition) {
   assert.ok(condition(), "timed out waiting for the meeting navigation to settle");
 }
 
-const NOTIFICATION = {
-  navigationId: "nav",
-  noteSessionId: "session",
-  noteId: 9,
-  spaceId: 1,
-  folderId: null,
-};
-
-test("a meeting prompt records under automatic policy", async (t) => {
-  const calls = await mount(t, NOTIFICATION, "automatic");
-  await until(() => globalThis.__starts.length > 0);
-  assert.deepEqual(globalThis.__starts, [[9, "prompt"]]);
-  assert.equal(globalThis.__createNoteCheck(), true, "New note follows the policy too");
-  assert.deepEqual(calls.noteOnly, []);
-});
-
-test("a meeting prompt only opens the note under manual policy", async (t) => {
-  const calls = await mount(t, NOTIFICATION, "manual");
-  await until(() => calls.noteOnly.length > 0);
-  assert.deepEqual(globalThis.__starts, []);
-  assert.deepEqual(calls.noteOnly, ["session"]);
-  assert.deepEqual(calls.restore, [], "suppression leaves the layout alone");
-  assert.equal(globalThis.__createNoteCheck(), false, "New note follows the policy too");
-});
-
-test("a pending navigation hands its trigger, start source and session to the notes view", async (t) => {
-  await mount(
-    t,
-    {
-      noteId: 9,
-      folderId: null,
-      event: null,
-      trigger: "hotkey",
-      startSource: "tray",
-      noteSessionId: "session",
-    },
-    "manual"
-  );
-  await until(() => globalThis.__notesProps?.meetingRecordingRequest);
-  const request = globalThis.__notesProps.meetingRecordingRequest;
-  assert.equal(request.trigger, "hotkey");
-  assert.equal(request.startSource, "tray");
-  assert.equal(request.noteSessionId, "session");
-  assert.equal(globalThis.__notesProps.canAutoStartMeeting, globalThis.__createNoteCheck);
-});
-
 test("a navigation the panel unmounted before reading closes its session", async (t) => {
   const pending = Promise.withResolvers();
   const calls = await mount(t, pending.promise, "manual");
@@ -239,221 +180,6 @@ test("a navigation the panel unmounted before reading closes its session", async
   });
   await new Promise(setImmediate);
   assert.deepEqual(calls.closed, ["session"], "main already gave this navigation away");
-});
-
-test("an older meeting's recording request waits for its saved note to load", async (t) => {
-  const saved = Promise.withResolvers();
-  const note = { ...NOTE, folder_id: 10, transcript: "Previously saved meeting words." };
-  t.after(() => saved.resolve(note));
-  let pageLoaded = false;
-  const { vite } = await mount(
-    t,
-    { noteId: 9, spaceId: 1, folderId: 10, trigger: "calendar-join", noteSessionId: "session" },
-    "automatic",
-    {},
-    {
-      getFolders: async () => [{ id: 10, space_id: 1, name: "Meetings", is_default: 1 }],
-      getNotes: async () => {
-        pageLoaded = true;
-        return Array.from({ length: 50 }, (_, index) => ({ ...note, id: 100 + index }));
-      },
-      getNote: async () => saved.promise,
-    }
-  );
-  await until(() => pageLoaded && globalThis.__notesProps);
-  assert.equal(globalThis.__notesProps.meetingRecordingRequest, null);
-
-  await React.act(async () => saved.resolve(note));
-  await until(() => globalThis.__notesProps.meetingRecordingRequest);
-
-  const store = await vite.ssrLoadModule("/stores/noteStore.ts");
-  assert.equal(globalThis.__notesProps.meetingRecordingRequest.noteId, 9);
-  assert.equal(store.getNoteFromStore(9)?.transcript, "Previously saved meeting words.");
-});
-
-for (const interruption of ["unmount", "account change", "note switch"]) {
-  test(`a delayed meeting load cannot request recording after ${interruption}`, async (t) => {
-    const saved = Promise.withResolvers();
-    t.after(() => saved.resolve(NOTE));
-    let requested = false;
-    const calls = await mount(
-      t,
-      { noteId: 9, spaceId: 1, folderId: null, trigger: "calendar-join", noteSessionId: "session" },
-      "automatic",
-      {},
-      {
-        getNote: async () => {
-          requested = true;
-          return saved.promise;
-        },
-      }
-    );
-    await until(() => requested && globalThis.__notesProps);
-    const store = await calls.vite.ssrLoadModule("/stores/noteStore.ts");
-    if (interruption === "unmount") await calls.unmount();
-    else {
-      await React.act(async () => {
-        if (interruption === "account change") store.resetForAccountChange();
-        else store.setActiveNoteId(123);
-      });
-    }
-
-    await React.act(async () => {
-      saved.resolve(NOTE);
-      await new Promise(setImmediate);
-    });
-
-    assert.equal(globalThis.__notesProps.meetingRecordingRequest, null);
-    assert.ok(calls.closed.includes("session"));
-    if (interruption === "account change") assert.equal(store.getNoteFromStore(9), null);
-  });
-}
-
-for (const unavailable of [null, { ...NOTE, deleted_at: "2026-11-17T10:00:00Z" }]) {
-  test(`an ${unavailable ? "already deleted" : "unavailable"} meeting never requests recording`, async (t) => {
-    const calls = await mount(
-      t,
-      { noteId: 9, spaceId: 1, folderId: null, trigger: "calendar-join", noteSessionId: "session" },
-      "automatic",
-      {},
-      { getNote: async () => unavailable }
-    );
-    await until(() => calls.closed.includes("session") && globalThis.__notesProps);
-    assert.equal(globalThis.__notesProps.meetingRecordingRequest, null);
-    assert.deepEqual(globalThis.__starts, []);
-  });
-}
-
-// Main names the recording's original note (8); the live recording moved to a
-// recovery copy (9). Only a navigation for that recording follows it. The folder
-// the recording started in (5) may be stale, since moving the note doesn't
-// update it, so no navigation switches folders.
-for (const recordingSessionId of ["live", "ended", undefined]) {
-  const follows = recordingSessionId === "live";
-  test(`a note navigation ${follows ? "follows the live recording to its recovery copy" : `for ${recordingSessionId ?? "no"} recording opens the note main named`}`, async (t) => {
-    const folderLoads = [];
-    const { vite } = await mount(
-      t,
-      null,
-      "automatic",
-      {},
-      {
-        getPendingNoteNavigation: async () => ({ noteId: 8, recordingSessionId }),
-        getNotes: async (_type, _limit, folderId) => {
-          if (folderId != null) folderLoads.push(folderId);
-          return [];
-        },
-      },
-      {
-        "/stores/meetingRecordingStore": `
-        const state = { isRecording: true, recordingNoteId: 9, recordingFolderId: 5 };
-        export const getActiveRecordingSessionId = () => "live";
-        export const useMeetingRecordingStore = Object.assign((select) => select(state), {
-          getState: () => state,
-        });
-        export const useIsMeetingMode = () => false;
-        export const useIsNarrowWindow = () => false;
-      `,
-      }
-    );
-    const store = await vite.ssrLoadModule("/stores/noteStore.ts");
-    await until(() => store.getActiveNoteIdValue() === (follows ? 9 : 8));
-    assert.deepEqual(folderLoads, []);
-  });
-}
-
-test("hotkey navigation does not snap to side-panel while another note owns a recording", async (t) => {
-  let snaps = 0;
-  await mount(
-    t,
-    {
-      noteId: 9,
-      spaceId: 1,
-      folderId: null,
-      trigger: "hotkey",
-      startSource: "hotkey",
-      noteSessionId: "s-hotkey",
-    },
-    "automatic",
-    { meetingHotkeyLayoutMode: "side-panel" },
-    {
-      snapToMeetingMode: async () => {
-        snaps += 1;
-      },
-    },
-    {
-      "/stores/meetingRecordingStore": `
-        const state = { isRecording: true, recordingNoteId: 8, recordingFolderId: null };
-        export const getActiveRecordingSessionId = () => "live";
-        export const useMeetingRecordingStore = Object.assign((select) => select(state), {
-          getState: () => state,
-        });
-        export const useIsMeetingMode = () => false;
-        export const useIsNarrowWindow = () => false;
-      `,
-    }
-  );
-  await until(() => globalThis.__notesProps?.meetingRecordingRequest?.noteSessionId === "s-hotkey");
-  assert.equal(snaps, 0);
-});
-
-test("note navigation closes an open Settings modal before showing the recording note", async (t) => {
-  let onNotePending;
-  globalThis.__settingsMounted = false;
-  t.after(() => delete globalThis.__settingsMounted);
-  const { vite, settingsNavigation } = await mount(
-    t,
-    null,
-    "automatic",
-    {},
-    {
-      getPendingNoteNavigation: async () => null,
-      onNoteNavigationPending: (cb) => {
-        onNotePending = cb;
-        return () => {};
-      },
-    },
-    {
-      "./SettingsModal": `
-        import { useEffect } from "react";
-        export default function SettingsModal() {
-          useEffect(() => {
-            globalThis.__settingsMounted = true;
-            return () => {
-              globalThis.__settingsMounted = false;
-            };
-          }, []);
-          return null;
-        }`,
-      "/stores/meetingRecordingStore": `
-        const state = { isRecording: true, recordingNoteId: 9, recordingFolderId: null };
-        export const getActiveRecordingSessionId = () => "live";
-        export const useMeetingRecordingStore = Object.assign((select) => select(state), {
-          getState: () => state,
-        });
-        export const useIsMeetingMode = () => false;
-        export const useIsNarrowWindow = () => false;
-      `,
-    }
-  );
-  await React.act(async () => settingsNavigation.getState().openSettings("general"));
-  await until(() => typeof onNotePending === "function" && globalThis.__settingsMounted === true);
-  globalThis.window.electronAPI.getPendingNoteNavigation = async () => ({
-    noteId: 8,
-    recordingSessionId: "live",
-  });
-  await React.act(async () => onNotePending());
-  const store = await vite.ssrLoadModule("/stores/noteStore.ts");
-  await until(() => store.getActiveNoteIdValue() === 9 && globalThis.__settingsMounted === false);
-  assert.equal(globalThis.__settingsMounted, false);
-});
-
-test("New chat from the menu opens a new chat, not the conversation Chat had open", async (t) => {
-  const { vite } = await mount(t, null, "automatic", { agentEnabled: true });
-  const { useChatTurnStore, selectChat } = await vite.ssrLoadModule("/stores/chatTurnStore.ts");
-  selectChat({ kind: "conversation", conversationId: 7 });
-  await React.act(async () => globalThis.__newNoteMenu.onNewChat());
-  assert.deepEqual(useChatTurnStore.getState().selection, { kind: "new-chat" });
 });
 
 test("History retry cleans Sarvam's English output and translates it back to a Hindi target", async (t) => {

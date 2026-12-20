@@ -96,7 +96,7 @@ const samePath = (a, b) =>
 function defaultRoots({ includeModels = false } = {}) {
   const { app } = require("electron");
   const { getBridgeFilePath } = require("./cliBridge");
-  const homeCache = path.join(os.homedir(), ".cache", "openwhispr");
+  const homeCache = path.join(os.homedir(), ".cache", "prompt-engine");
   let sharedTemp = [];
   if (process.platform === "win32") {
     const safeTemp = require("./safeTempDir").getSafeTempDir();
@@ -115,7 +115,7 @@ function defaultRoots({ includeModels = false } = {}) {
     cliConfigFile: path.join(os.homedir(), ".openwhispr", "cli-config.json"),
     portalTokenFile: path.join(
       process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"),
-      "openwhispr",
+      "prompt-engine",
       "portal-paste-token"
     ),
   };

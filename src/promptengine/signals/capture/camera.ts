@@ -36,6 +36,17 @@ export function announceRecording(): void {
   }
 }
 
+/** While a recording runs, answers the Teach dialog's 'ask' with 'recording'. Returns the stop function. */
+export function answerAsks(): () => void {
+  try {
+    const c = new BroadcastChannel(CAMERA_CHANNEL);
+    c.onmessage = (e) => e.data === 'ask' && c.postMessage('recording');
+    return () => c.close();
+  } catch {
+    return () => {};
+  }
+}
+
 /** Stops every track. Never `track.enabled = false`: that keeps the camera (and its light) on. */
 export function stopStream(stream: MediaStream | null): void {
   for (const track of stream?.getTracks() ?? []) track.stop();

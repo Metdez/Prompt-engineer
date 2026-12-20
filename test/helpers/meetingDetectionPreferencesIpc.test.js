@@ -151,8 +151,6 @@ test("disabled audio features refuse direct IPC calls before native, network or 
     "meeting-transcription-prepare",
     "meeting-transcription-start",
     "start-manual-meeting",
-    "select-audio-file",
-    "download-url-audio",
     "transcribe-audio-file",
     "diarize-audio-file",
     "transcribe-audio-file-cloud",

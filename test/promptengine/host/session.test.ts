@@ -1,4 +1,4 @@
-// One dictation through the composed host: capture -> gesture hold -> decision -> hidden block -> finalize.
+// One dictation through the composed host: capture -> gesture hold -> decision -> finalize (model cleans, snippet appended).
 // Fakes stand in for the camera, the mic and the model; nothing opens a device.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -23,19 +23,6 @@ function store(values: Record<string, unknown>) {
 }
 const ON = { "pe.settings.v1": { version: 1, enabled: true, cameraEnabled: true, cameraAsked: true } };
 
-// Upstream's cleanup system prompt with the host's block appended (seam S3).
-async function systemPrompt(modeInstruction: string | null): Promise<string> {
-  // Upstream modules are not strict-clean, so keep them out of this project's typecheck.
-  const upstream = (path: string): Promise<any> => import(path);
-  const { BaseReasoningService } = await upstream("../../../src/services/BaseReasoningService.ts");
-  class Probe extends BaseReasoningService {
-    prompt(config: object) {
-      return (this as any).getSystemPrompt(null, config);
-    }
-  }
-  return (new Probe() as any).prompt({ inferenceScope: "dictationCleanup", language: "en", modeInstruction });
-}
-
 const SIX = [
   ["swarm-victory", "swarm"],
   ["research-L", "research_first"],
@@ -56,14 +43,10 @@ describe("full session: a held gesture in a recorded-style timeline picks each o
       host.begin({ source: "pushToTalk" });
       host.end();
 
-      const block = await host.modeBlock();
+      // The model only cleans (eval 2026-12); the snippet is appended in code.
+      assert.equal(await host.modeBlock(), null);
       const snippet = SNIPPET_DEFAULTS[mode].text;
-      assert.ok(block?.endsWith(`Instruction to add: ${snippet}`), block ?? "null");
-      assert.ok((await systemPrompt(block)).endsWith(`\n\n${block}`));
-
-      // The fake model follows the block but breaks the paste rule with line breaks.
-      const llmText = `Fix the login bug in auth.ts.\n\n${snippet}\n`;
-      const out = await host.finalize({ rawTranscript: "fix the login bug in auth dot ts", llmText });
+      const out = await host.finalize({ rawTranscript: "fix the login bug in auth dot ts", llmText: "Fix the login bug in auth.ts.\n" });
       assert.equal(out.decision.mode, mode);
       assert.equal(out.via, "llm");
       assert.equal(out.text, `Fix the login bug in auth.ts. ${snippet}`);
@@ -174,6 +157,20 @@ describe("composed capture: privacy and failure", () => {
     assert.ok(w.tracks.every((t) => t.stopped));
     assert.equal(w.loopRunning, false);
     assert.equal(host.lastResult(), null);
+  });
+
+  it("the loudness meter opens the microphone upstream recorded with", async () => {
+    const w = fakeWorld();
+    const audio: unknown[] = [];
+    const media = {
+      ...w.deps.media,
+      getUserMedia: async (c?: MediaStreamConstraints) => (c?.audio && audio.push(c.audio), w.deps.media.getUserMedia(c)),
+    };
+    const host = createHost(composeParts({ ...w.deps, media, storage: store(ON) }));
+    host.begin({ source: "toggle", micDeviceId: "usb-mic-7" });
+    await flush();
+    host.end();
+    assert.deepEqual(audio, [{ echoCancellation: false, noiseSuppression: false, autoGainControl: false, deviceId: { exact: "usb-mic-7" } }]);
   });
 
   it("cameraEnabled off never asks for video", async () => {

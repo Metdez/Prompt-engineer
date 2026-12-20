@@ -99,7 +99,7 @@
 3. If bundled binary fails, install via package manager:
    - macOS: `brew install whisper-cpp`
    - Linux: Build from source at https://github.com/ggml-org/whisper.cpp
-4. Clear model cache: `rm -rf ~/.cache/openwhispr/whisper-models`
+4. Clear model cache: `rm -rf ~/.cache/prompt-engine/whisper-models`
 5. Try cloud transcription as fallback
 
 **GPU acceleration (CUDA / Vulkan):** CUDA and Vulkan runtime packs download directly from GitHub's release asset CDN (`release-assets.githubusercontent.com`). If the GPU-accelerated whisper-server crashes at startup (unsupported GPU, out of VRAM), OpenWhispr automatically restarts it on CPU, retries the same request, and shows a "using CPU instead" notice — the dictation still completes. GPU acceleration can be toggled off from the GPU card in the transcription model picker. That card also shows the error line that caused the fallback (for example `vk::PhysicalDevice::createDevice: ErrorDeviceLost`); include it, or a screenshot of the card, when you report a GPU problem. Recordings longer than two minutes automatically disable decoder context carryover (`max_context=0`) so local Whisper does not loop on repeated phrases.
@@ -126,7 +126,7 @@
 
 OpenWhispr tries clipboard methods in order: `wl-copy` (most reliable) → renderer `navigator.clipboard` → X11 fallback.
 
-On GNOME and KDE, the first automatic paste can show a remote-interaction permission dialog. Approval is remembered in `~/.cache/openwhispr/portal-paste-token`; revoking permission or invalidating that token makes the prompt return. If automatic paste fails, the transcription remains in the clipboard for manual paste.
+On GNOME and KDE, the first automatic paste can show a remote-interaction permission dialog. Approval is remembered in `~/.cache/prompt-engine/portal-paste-token`; revoking permission or invalidating that token makes the prompt return. If automatic paste fails, the transcription remains in the clipboard for manual paste.
 
 ### Linux Window Flicker
 
@@ -242,7 +242,7 @@ Windows may ask whether to allow `sherpa-onnx-ws-win32-x64` on public and privat
 ```batch
 rd /s /q "%APPDATA%\open-whispr"
 rd /s /q "%LOCALAPPDATA%\open-whispr-updater"
-rd /s /q "%USERPROFILE%\.cache\openwhispr"
+rd /s /q "%USERPROFILE%\.cache\prompt-engine"
 del "%USERPROFILE%\.openwhispr\cli-bridge.json"
 ```
 

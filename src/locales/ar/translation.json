@@ -3382,60 +3382,7 @@
     "deleteNote": "حذف الملاحظة",
     "deleteConfirmTitle": "هل تريد حذف الملاحظة؟",
     "deleteConfirmDescription": "سيتم حذف هذه الملاحظة نهائيًا ولا يمكن استعادتها.",
-    "deleteConfirm": "حذف",
-    "share": {
-      "button": "مشاركة",
-      "dialog": {
-        "title": "مشاركة الملاحظة",
-        "description": "قم بدعوة الأشخاص عبر البريد الإلكتروني أو شارك رابطًا لهذه الملاحظة.",
-        "searchPlaceholder": "ابحث عن أشخاص أو مجلدات أو رسائل بريد إلكتروني",
-        "noResults": "لم يتم العثور على تطابقات",
-        "emailLabel": "الأشخاص أو المجلدات أو البريد الإلكتروني",
-        "shareButton": "مشاركة",
-        "createLink": "إنشاء رابط",
-        "copyLink": "نسخ الرابط",
-        "copied": "تم النسخ",
-        "replaceLink": {
-          "title": "استبدال رابط المشاركة؟",
-          "description": "لا يتوفر الرابط الحالي على هذا الجهاز، لذا يتطلب نسخه إنشاء رابط جديد. سيتوقف الرابط القديم عن العمل، بما في ذلك الروابط في رسائل الدعوة. أعد إرسال كل دعوة حتى يظل بإمكان المدعوين فتح الملاحظة.",
-          "confirm": "استبدال الرابط"
-        },
-        "export": "تصدير",
-        "owner": "المالك",
-        "editor": "يمكنه التعديل",
-        "viewer": "يمكنه العرض",
-        "teamAudience": "الجميع في مساحة الفريق هذه",
-        "pending": "قيد الانتظار",
-        "accepted": "لديه صلاحية الوصول",
-        "resend": "إعادة إرسال الدعوة",
-        "revoke": "إزالة",
-        "invitationActions": "إجراءات الدعوة",
-        "resendSent": "تم إرسال الدعوة",
-        "resendThrottled": "تم إرسال الدعوة مؤخرًا. حاول مرة أخرى بعد دقيقة.",
-        "syncPrompt": "تحتفظ المشاركة بنسخة من هذه الملاحظة في سحابة Prompt Engine الخاصة بك. لا يراها أحد سواك حتى تختار من تشاركها معه.",
-        "syncAndShare": "مزامنة الملاحظة",
-        "visibility": {
-          "label": "من يمكنه الاطلاع",
-          "private": "خاص",
-          "privateOption": "خاص — أنت فقط",
-          "link": "أي شخص لديه الرابط",
-          "domain": "الجميع في {{domain}} ممن لديهم الرابط",
-          "invited": "فقط الأشخاص المدعوون"
-        },
-        "error": {
-          "invalidEmail": "أدخل عنوان بريد إلكتروني صالح",
-          "alreadyInvited": "{{email}} مدعو بالفعل",
-          "inviteFailed": "تعذر إرسال الدعوة. حاول مرة أخرى.",
-          "visibilityFailed": "تعذر تحديث المشاركة. حاول مرة أخرى.",
-          "copyFailed": "تعذر نسخ الرابط. حاول مرة أخرى.",
-          "revokeFailed": "تعذر إزالة الدعوة. حاول مرة أخرى.",
-          "resendFailed": "تعذر إعادة إرسال الدعوة. حاول مرة أخرى.",
-          "syncFailed": "تعذر مزامنة هذه الملاحظة. حاول مرة أخرى.",
-          "loadFailed": "تعذر تحميل إعدادات المشاركة",
-          "retry": "إعادة المحاولة"
-        }
-      }
-    }
+    "deleteConfirm": "حذف"
   },
   "app": {
     "toasts": {
@@ -3549,19 +3496,12 @@
       "generic": "تعذر إكمال التغيير. يرجى المحاولة مرة أخرى."
     },
     "sidebar": {
-      "newNote": "ملاحظة جديدة",
-      "searchNotes": "البحث في الملاحظات",
-      "templatesAndActions": "القوالب والإجراءات"
+      "searchNotes": "البحث في الملاحظات"
     },
     "spaces": {
-      "privateSpaces": "خاص",
-      "teamSpaces": "مساحات الفريق",
       "personal": "خاص",
-      "privateTooltip": "أنت فقط من يمكنه رؤية المجلدات والملاحظات هنا.",
-      "newSpace": "مساحة فريق جديدة",
       "nameAndIconLabel": "الاسم والأيقونة",
       "changeEmoji": "تغيير الرمز التعبيري",
-      "settings": "الإعدادات",
       "couldNotRename": "تعذر إعادة تسمية المساحة",
       "couldNotChangeEmoji": "تعذّر تغيير الرمز التعبيري",
       "deleteSpace": "حذف المساحة",
@@ -3573,45 +3513,8 @@
       "deleteTypeName": "اكتب {{space}} للتأكيد",
       "couldNotDelete": "تعذر حذف المساحة",
       "deleted": "تم حذف {{space}}",
-      "moveTo": "نقل إلى",
-      "moveToSpace": "نقل إلى مساحة…",
-      "searchSpaces": "البحث في المساحات...",
-      "noSpacesFound": "لم يتم العثور على مساحات",
-      "spaceRoot": "جذر المساحة",
-      "moveConfirm": "نقل",
-      "copyToPrivate": "نسخ إلى خاص",
-      "moveToWorkspacePrivate": "نقل إلى {{workspace}} › خاص",
-      "workspacePrivate": "{{workspace}} › خاص",
-      "confirmCopyTitle": "نسخ إلى خاص؟",
-      "confirmCopy": "تبقى الملاحظة في {{space}}.",
-      "copiedToPrivate": "تم النسخ إلى خاص",
-      "couldNotCopyNote": "تعذر نسخ الملاحظة",
-      "openCopy": "فتح",
-      "noteAlreadyInTeam": "“{{title}}” موجودة بالفعل في {{space}}. استخدم “نسخ إلى خاص” للاحتفاظ بنسخة خاصة.",
-      "folderAlreadyInTeam": "“{{name}}” موجود بالفعل في {{space}}. استخدم “نسخ إلى خاص” على ملاحظاته للاحتفاظ بنسخ خاصة.",
-      "workspacesLoading": "لا تزال مساحات العمل قيد التحميل. حاول مرة أخرى بعد قليل.",
-      "cantMoveIntoLegacy": "لا يمكن نقل الملاحظات إلى {{space}} لأنها ليست جزءًا من مساحة عمل.",
-      "confirmMoveInTitle": "نقل إلى {{space}}؟",
-      "confirmMoveIn": "سيتمكن كل شخص في {{space}} من عرض هذه الملاحظة وتعديلها. لا يمكن نقل الملاحظات خارج مساحة الفريق لاحقًا.",
-      "confirmMoveInFolder": "سيتمكن كل شخص في {{space}} من عرض هذا المجلد وملاحظاته وتعديلها. لا يمكن نقل المجلدات والملاحظات خارج مساحة الفريق لاحقًا.",
-      "confirmMoveInFolderSubfolders": "سيتمكن كل شخص في {{space}} من عرض هذا المجلد وتعديله، بما في ذلك {{subfolders}} و{{notes}}. لا يمكن نقل المجلدات والملاحظات خارج مساحة الفريق لاحقًا.",
-      "confirmMoveInSubfolder": "سيتمكن كل شخص في {{space}} من عرض هذا المجلد الفرعي وملاحظاته وتعديلها. سيصبح مجلدًا من المستوى الأعلى في {{space}}، ولا يمكن التراجع عن هذا النقل.",
-      "cantMoveOut": "لا يمكن نقل الملاحظات خارج مساحة الفريق.",
-      "cantMoveTeammate": "يمكن فقط لمالك الملاحظة أو مسؤول مساحة العمل نقلها إلى مساحة أخرى.",
       "moved": "تم نقل “{{title}}” إلى {{target}}",
-      "couldNotMove": "تعذر نقل المجلد",
-      "couldNotMoveNote": "تعذر نقل الملاحظة",
       "folderNameTaken": "تعذر نقل “{{name}}” — يوجد مجلد بهذا الاسم بالفعل هناك",
-      "undo": "تراجع",
-      "emptySpace": "لا توجد ملاحظات بعد. الملاحظات هنا مرئية للجميع في {{space}}.",
-      "emptyTeamHint": "ستظهر المساحات المشتركة معك هنا.",
-      "emptyTeamTitle": "لا توجد مساحات مشتركة",
-      "noteCount_zero": "{{count}} ملاحظات",
-      "noteCount_one": "{{count}} ملاحظة",
-      "noteCount_two": "{{count}} ملاحظتان",
-      "noteCount_few": "{{count}} ملاحظات",
-      "noteCount_many": "{{count}} ملاحظةً",
-      "noteCount_other": "{{count}} ملاحظة",
       "accessRevoked": "لم يعد لديك وصول إلى {{space}}",
       "accessRevokedActiveNote": "لم يعد لديك وصول إلى {{space}} — \"{{title}}\" لم تعد متوفرة على هذا الجهاز",
       "movedToPersonal": "لم يعد لديك وصول إلى {{space}} — تم نقل “{{title}}” إلى «خاص»",
@@ -3619,10 +3522,6 @@
       "deleteDeniedNote": "لم يتم حذف “{{title}}” — يمكن فقط لمالك الملاحظة أو المسؤول حذفها",
       "updateDeniedFolder": "ليس لديك إذن لتغيير “{{name}}” — تم حفظ عملك غير المتزامن في «خاص»",
       "deleteDeniedFolder": "لم يتم حذف “{{name}}” — يمكن فقط للمسؤول حذف المجلدات داخل مساحة الفريق",
-      "conflictBanner": "توجد نسخة أحدث من هذه الملاحظة.",
-      "conflictRefresh": "تحديث",
-      "conflictKeep": "متابعة التعديل",
-      "editedBy": "تم التعديل بواسطة {{name}} · {{time}}",
       "members": {
         "stillViaTeams": "لا يزال {{name}} يملك الوصول عبر {{teams}}",
         "roleUpdated": "تم تحديث الدور",
@@ -3647,136 +3546,34 @@
         "loadError": "تعذر تحميل الفرق."
       }
     },
-    "deviceNotes": {
-      "title": "على هذا الجهاز",
-      "info": "هذه الملاحظات غير مخصّصة لأي حساب. انقل ملاحظة للاحتفاظ بها وتعديلها.",
-      "infoLabel": "حول الملاحظات على هذا الجهاز",
-      "moveNote": "نقل إلى خاص",
-      "moveFolder": "نقل المجلد إلى خاص",
-      "moveAll": "نقل الكل إلى خاص",
-      "moveAllTo": "نقل الكل إلى مجلد",
-      "moved": "تم النقل إلى خاص",
-      "movedCount_zero": "تم نقل {{count}} ملاحظات إلى خاص",
-      "movedCount_one": "تم نقل {{count}} ملاحظة إلى خاص",
-      "movedCount_two": "تم نقل {{count}} ملاحظتين إلى خاص",
-      "movedCount_few": "تم نقل {{count}} ملاحظات إلى خاص",
-      "movedCount_many": "تم نقل {{count}} ملاحظةً إلى خاص",
-      "movedCount_other": "تم نقل {{count}} ملاحظة إلى خاص",
-      "moveFailed": "تعذّر نقل هذه الملاحظة",
-      "moveFolderFailed": "تعذّر نقل هذه الملاحظات",
-      "banner": "هذه الملاحظة غير مخصّصة لأي حساب بعد.",
-      "notesHeading": "الملاحظات",
-      "summaryHeading": "الملخص بالذكاء الاصطناعي",
-      "transcriptHeading": "النص المفرَّغ"
-    },
-    "structureIntro": {
-      "title": "أين تُحفظ ملاحظاتك",
-      "description": "يفصل Prompt Engine الأفكار الخاصة عن العمل المشترك حتى يرى الأشخاص المناسبون الملاحظات المناسبة.",
-      "personal": {
-        "title": "خاص",
-        "description": "أنت فقط من يمكنه رؤية المجلدات والملاحظات هنا."
-      },
-      "workspace": {
-        "title": "مساحة العمل",
-        "description": "هنا يُدار أعضاء مساحة عملك وأدوارهم ومساحات الفريق فيها."
-      },
-      "teamSpace": {
-        "title": "مساحة الفريق",
-        "description": "منطقة مشتركة داخل مساحة العمل. أضف أشخاصًا أو فرق لمنحهم الوصول."
-      },
-      "contents": "يمكن أن تحتوي كل مساحة على مجلدات وملاحظات، ويمكن أن يحتوي كل مجلد على مجلدات فرعية.",
-      "done": "فهمت",
-      "reopen": "تعرف على كيفية تنظيم المساحات"
-    },
     "folders": {
       "defaults": {
         "personal": "شخصي",
         "meetings": "الاجتماعات",
         "videos": "الفيديوهات"
       },
-      "title": "المجلدات",
-      "soon": "قريبًا",
-      "folderName": "اسم المجلد",
-      "topLevel": "المستوى الأعلى",
-      "couldNotCreate": "تعذر إنشاء المجلد",
-      "couldNotRename": "تعذر إعادة تسمية المجلد",
-      "couldNotDelete": "تعذر حذف المجلد",
-      "deleteTitle": "حذف المجلد؟",
-      "deleteDescription": "سيؤدي هذا إلى حذف \"{{name}}\" وملاحظاتها البالغ عددها {{count}} بشكل دائم. لا يمكن التراجع عن هذا.",
-      "deleteDescriptionEmpty": "سيؤدي هذا إلى حذف \"{{name}}\" بشكل دائم. لا يمكن التراجع عن هذا.",
-      "deleteDescriptionSubfolders": "سيؤدي هذا إلى حذف \"{{name}}\" بشكل دائم، بما في ذلك {{subfolders}} و{{notes}}. لا يمكن التراجع عن هذا.",
-      "subfolderCount_zero": "{{count}} مجلدات فرعية",
-      "subfolderCount_one": "{{count}} مجلد فرعي",
-      "subfolderCount_two": "{{count}} مجلدان فرعيان",
-      "subfolderCount_few": "{{count}} مجلدات فرعية",
-      "subfolderCount_many": "{{count}} مجلدًا فرعيًا",
-      "subfolderCount_other": "{{count}} مجلد فرعي",
-      "deleteConfirm": "حذف المجلد والملاحظات",
-      "recordingInFolder": "يجري تسجيل “{{title}}” في هذا المجلد. أوقف التسجيل، ثم احذف المجلد."
+      "title": "المجلدات"
     },
     "list": {
-      "title": "الملاحظات",
-      "newNote": "ملاحظة جديدة",
       "untitled": "بدون عنوان",
       "untitledNote": "ملاحظة بدون عنوان",
-      "shared": "مشتركة",
       "timeNow": "الآن",
       "minutesAgo": "منذ {{count}} د",
       "hoursAgo": "منذ {{count}} س",
       "daysAgo": "منذ {{count}} ي"
     },
-    "createMenu": {
-      "note": "ملاحظة",
-      "assistantChat": "دردشة مع المساعد",
-      "chooseType": "اختر ما تريد إنشاءه"
-    },
     "editor": {
-      "untitled": "بدون عنوان",
-      "noteTitle": "عنوان الملاحظة",
       "stop": "إيقاف",
       "transcribe": "تفريغ",
-      "processing": "جاري المعالجة...",
       "export": "تصدير",
-      "asMarkdown": "بصيغة Markdown",
-      "asPlainText": "كنص عادي",
-      "asTranscriptText": "كنص عادي (.txt)",
-      "asSubtitles": "كترجمة (.srt)",
-      "asJson": "بصيغة JSON (.json)",
-      "asTranscriptMarkdown": "بصيغة Markdown (.md)",
       "raw": "خام",
-      "aiSummary": "ملخص بالذكاء الاصطناعي",
-      "saving": "جاري الحفظ",
-      "transcriptEmptyTitle": "لا يوجد نص مفرَّغ بعد",
-      "transcriptEmptyDescription": "ابدأ التسجيل وسيظهر هنا كل ما يُقال.",
-      "startRecording": "بدء التسجيل",
       "retryingConnection": "جارٍ إعادة الاتصال لبدء التفريغ النصي…",
       "connectionStartFailed": "لم يبدأ التفريغ النصي. تحقّق من اتصالك وحاول مرة أخرى.",
-      "retryConnection": "إعادة محاولة الاتصال",
-      "generateSummary": "إنشاء ملخص بالذكاء الاصطناعي",
-      "generateWithTemplate": "إنشاء باستخدام {{template}}",
-      "startWriting": "ابدأ الكتابة...",
-      "tabToLeave": "اضغط على Esc ثم Tab أو Shift+Tab للخروج من المحرر.",
-      "staleIndicator": "تم تغيير المحتوى منذ التحسين",
       "live": "مباشر",
-      "transcript": "النص المفرَّغ",
-      "notes": "ملاحظاتك",
-      "conversationWillAppear": "ستظهر المحادثة هنا...",
       "linkedEvent": "الحدث المرتبط",
-      "noFolder": "بدون مجلد",
       "participants": "المشاركون",
-      "table": {
-        "actions": "إجراءات الجدول",
-        "insertRowAbove": "إدراج صف أعلى",
-        "insertRowBelow": "إدراج صف أسفل",
-        "insertColumnLeft": "إدراج عمود إلى اليسار",
-        "insertColumnRight": "إدراج عمود إلى اليمين",
-        "deleteRow": "حذف الصف",
-        "deleteColumn": "حذف العمود",
-        "deleteTable": "حذف الجدول"
-      },
       "format": {
         "toolbar": "التنسيق",
-        "withShortcut": "{{action}} ({{shortcut}})",
         "bold": "غامق",
         "italic": "مائل",
         "strike": "يتوسطه خط",
@@ -3901,126 +3698,29 @@
           "title": "المحتويات",
           "empty": "أضف عناوين لإنشاء جدول المحتويات."
         }
-      },
-      "lostNoteCopy": {
-        "title": "تعديلاتك الأخيرة في ملاحظة جديدة",
-        "description": "حُذفت “{{title}}” قبل حفظ تعديلاتك، لذا حُفظت في ملاحظة جديدة في «خاص».",
-        "open": "فتح الملاحظة"
-      },
-      "muteMic": "كتم الميكروفون",
-      "unmuteMic": "إلغاء كتم الميكروفون",
-      "micMuted": "الميكروفون مكتوم"
+      }
     },
     "participants": {
       "attendee": "حاضر",
       "attendees": "حاضرون",
-      "addAttendees": "إضافة حاضرين",
-      "addPlaceholder": "إضافة حاضرين...",
-      "typeEmail": "اكتب بريدًا إلكترونيًا لإضافته...",
       "me": "(أنا)"
     },
-    "eventLink": {
-      "selectEvent": "اختيار حدث من التقويم",
-      "searchPlaceholder": "البحث عن حدث…",
-      "back": "رجوع",
-      "removeEvent": "إزالة حدث التقويم",
-      "allDay": "طوال اليوم",
-      "noEventsOnDay": "لا توجد أحداث في هذا اليوم",
-      "searchOtherDays": "ابحث للعثور على أحداث من أيام أخرى",
-      "outsideWindow": "يمكن ربط أحداث آخر {{days}} أيام فقط",
-      "noResults": "لا توجد أحداث مطابقة",
-      "noCalendar": "اربط تقويمًا من «التكاملات» لربط الأحداث",
-      "loadFailed": "تعذّر تحميل أحداث التقويم",
-      "join": "انضمام",
-      "calendar": "التقويم",
-      "openInGoogle": "فتح في Google Calendar",
-      "openInOutlook": "فتح في Outlook",
-      "linkedEvent": "حدث التقويم",
-      "unavailable": "هذا الحدث غير موجود في تقاويمك على هذا الجهاز"
-    },
     "upload": {
-      "title": "رفع ملف صوتي",
-      "using": "باستخدام {{model}}",
-      "dropOrBrowse": "أفلت ملف صوت أو فيديو، أو انقر للتصفح",
-      "supportedFormats": "MP3 وWAV وM4A وMP4 وMOV ومعظم صيغ الصوت أو الفيديو الأخرى",
-      "unsupportedFiles": "تم تخطي {{names}}: صيغة صوت أو فيديو غير مدعومة.",
-      "dropToUpload": "أسقط للرفع",
-      "transcribe": "تفريغ",
-      "cancel": "إلغاء",
-      "transcribingCloud": "جاري التفريغ عبر السحابة...",
-      "transcribingLocal": "جاري التفريغ محليًا...",
-      "transcribingProvider": "جاري التفريغ عبر {{provider}}...",
-      "cancelTranscription": "إلغاء التفريغ",
-      "transcriptionComplete": "اكتمل التفريغ",
       "partialWarning": "تعذر تفريغ جزء من الصوت.",
-      "partialWarningCount": "عدد الأجزاء الصوتية التي تعذر تفريغها: {{failed}} من أصل {{total}}.",
       "chunkLossExceeded": "فُقد جزء كبير من الصوت بسبب مشكلة في الشبكة. تحقق من اتصالك وحاول مرة أخرى.",
-      "openNote": "فتح الملاحظة",
-      "uploadAnother": "رفع ملف آخر",
-      "retry": "إعادة المحاولة",
-      "startOver": "البدء من جديد",
-      "newFolder": "مجلد جديد",
-      "folderName": "اسم المجلد",
-      "create": "إنشاء",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "مخصص",
-      "selectFolder": "تحديد مجلد",
       "transcriptionFailed": "فشل التفريغ",
-      "errorOccurred": "حدث خطأ",
       "noSpeechDetected": "لم يتم اكتشاف أي كلام في هذا الصوت.",
-      "noProviderTitle": "لم يتم إعداد مزود تفريغ",
-      "noProviderDescription": "أضف مفتاح API أو قم بتنزيل نموذج محلي لبدء التفريغ.",
-      "noProviderAction": "فتح إعدادات التفريغ",
-      "fileTooLarge": "يتجاوز هذا الملف حد الـ 500 ميغابايت.",
-      "paidPlanRequired": "التفريغ السحابي للملفات التي يزيد حجمها عن 25 ميغابايت يتطلب خطة مدفوعة. تتم معالجة الملفات الكبيرة باستخدام OpenWhispr Cloud للحصول على نتائج موثوقة وعالية الجودة.",
-      "largeFileNote": "يتم تقسيم الملفات الكبيرة وتفريغها بالتوازي.",
-      "chunkProgress": "جاري تفريغ الجزء {{completed}} من {{total}}...",
-      "byokTooLarge": "تدعم مفاتيح API التابعة لجهات خارجية ملفات يصل حجمها إلى {{size}} ميغابايت فقط.",
-      "byokTooLargeDetail": "بالنسبة إلى الملفات التي يزيد حجمها على {{size}} ميغابايت، يتولى OpenWhispr Cloud تقسيمها ومعالجتها بالتوازي وإعادة تجميعها — لتحصل على نتائج موثوقة دون الاعتماد على حدود مزودي الجهات الخارجية.",
-      "byokTooLargeNeedsAccount": "أنشئ حسابًا وقم بالترقية إلى خطة مدفوعة لتفريغ الملفات الأكبر حجمًا باستخدام OpenWhispr Cloud.",
-      "byokTooLargeNeedsUpgrade": "قم بالترقية إلى خطة مدفوعة لتفريغ الملفات الأكبر حجمًا باستخدام OpenWhispr Cloud.",
-      "switchToCloudForLargeFiles": "قم بالتبديل إلى OpenWhispr Cloud لتفريغ هذا الملف.",
-      "createAccount": "إنشاء حساب",
-      "upgrade": "ترقية",
-      "switchToCloud": "OpenWhispr Cloud",
-      "orDivider": "أو",
-      "urlPlaceholder": "الصق رابط YouTube أو رابط صوتي",
-      "urlDownloading": "جاري تنزيل الصوت...",
-      "urlResolving": "جاري تحليل الرابط...",
-      "urlInvalid": "رابط غير صالح. الصق رابط YouTube أو رابط ملف صوتي مباشر.",
       "urlVideoUnavailable": "هذا الفيديو غير متاح. قد يكون خاصًا أو محذوفًا أو محظورًا جغرافيًا.",
       "urlPlaylistNotSupported": "قوائم التشغيل غير مدعومة. الصق رابط فيديو واحد.",
       "urlContentTypeInvalid": "هذا الرابط لا يشير إلى ملف صوتي أو فيديو.",
-      "urlDownloadFailed": "فشل التنزيل. تحقق من الرابط وحاول مرة أخرى.",
-      "urlCancelDownload": "إلغاء التنزيل",
-      "addToQueue": "إضافة إلى قائمة الانتظار",
-      "queueProgress": "اكتمل {{completed}}/{{total}}",
-      "cancelAll": "إلغاء الكل",
-      "clearQueue": "مسح",
-      "pasteUrls": "لصق الروابط (رابط واحد في كل سطر)",
-      "speakerDetection": "اكتشاف المتحدث",
-      "speakerDetectionDescription": "تحديد المتحدثين المختلفين في الصوت",
-      "numSpeakersPlaceholder": "اكتشاف تلقائي",
-      "numSpeakersLabel": "عدد المتحدثين",
-      "numSpeakersHint": "يُكتشف المتحدثون تلقائيًا، بحد أقصى هذا العدد.",
-      "downloadingModels": "جاري تنزيل النماذج...",
-      "openaiDiarizeNote": "يستبدل نموذج التفريغ الذي اخترته بالنموذج gpt-4o-transcribe-diarize، وهو نموذج OpenAI الوحيد الذي يدعم اكتشاف المتحدثين. قد تختلف التكاليف عن نموذجك المحدد.",
-      "mistralDiarizeNote": "تم تضمين ميزة اكتشاف المتحدث بدون تكلفة إضافية مع Voxtral.",
-      "groqDiarizeNote": "ميزة اكتشاف المتحدثين غير متوفرة مع Groq. سيتم استخدام اكتشاف المتحدثين المحلي بدلًا من ذلك.",
       "batchCancelled": "تم الإلغاء",
       "batchTranscriptionFailed": "فشل التفريغ",
       "batchSaveFailed": "فشل حفظ الملاحظة",
       "batchUnknownError": "خطأ غير معروف",
-      "removeFromQueue": "إزالة من قائمة الانتظار",
-      "diarizationRunsLocally": "يعمل اكتشاف المتحدث محليًا على جهازك.",
-      "urlSubmit": "إضافة رابط",
-      "urlsSkipped": "تعذر إضافة بعض الروابط ({{n}})",
-      "queueFailed": "فشل {{n}}",
       "urlFileTooLarge": "الملف كبير جدًا بحيث لا يمكن تنزيله. الحد الأقصى للحجم هو 500 ميغابايت.",
       "urlYoutubeBlocked": "يحظر YouTube التنزيلات من شبكتك مؤقتًا. حاول مرة أخرى بعد قليل.",
       "customEndpointInvalid": "نقطة نهاية التفريغ المخصصة غير مهيأة أو غير صالحة. قم بتحديثها في الإعدادات.",
       "streamingOnlyProvider": "هذا المزود يدعم التفريغ المباشر فقط. اختر مزودًا آخر لرفع الملفات وإعادة المحاولة.",
-      "diarizationWarning": "تعذر تطبيق تحديد المتحدثين. حُفظ النص المفرَّغ دون تسميات المتحدثين.",
       "disabledByOrg": "تم تعطيل رفع الملفات الصوتية بواسطة مؤسستك."
     },
     "meeting": {
@@ -4118,12 +3818,7 @@
       },
       "stoppedAccountChanged": "توقف التسجيل لأنك سجّلت الخروج أو بدّلت الحساب.",
       "stoppedPolicyUnresolved": "توقف التسجيل لأنه تعذّر التحقق من إعدادات مؤسستك.",
-      "stoppedWorkspaceChanged": "توقف التسجيل لأنك بدّلت مساحة العمل.",
-      "recordingCopy": {
-        "title": "نُقل التسجيل إلى ملاحظة جديدة",
-        "description": "حُذفت “{{title}}” أثناء التسجيل. يُحفظ النص المكتوب في ملاحظة جديدة في «خاص».",
-        "open": "فتح الملاحظة"
-      }
+      "stoppedWorkspaceChanged": "توقف التسجيل لأنك بدّلت مساحة العمل."
     },
     "meetingPill": {
       "returnToNote": "العودة إلى التسجيل",
@@ -4132,62 +3827,9 @@
     },
     "empty": {
       "title": "لا توجد ملاحظات هنا بعد",
-      "description": "أنشئ ملاحظتك الأولى لبدء الكتابة",
-      "selectTitle": "اختر ملاحظة",
-      "selectDescription": "اختر ملاحظة من الشريط الجانبي",
-      "createNote": "إنشاء ملاحظة",
       "emptyFolder": "لا توجد ملاحظات في هذا المجلد"
     },
-    "addToFolder": {
-      "title": "إضافة ملاحظات",
-      "searchPlaceholder": "البحث عن ملاحظات لإضافتها...",
-      "addExisting": "إضافة ملاحظات موجودة",
-      "addCount": "إضافة {{count}} ملاحظات",
-      "addCount_zero": "إضافة {{count}} ملاحظات",
-      "addCount_one": "إضافة {{count}} ملاحظة",
-      "addCount_two": "إضافة {{count}} ملاحظتين",
-      "addCount_few": "إضافة {{count}} ملاحظات",
-      "addCount_many": "إضافة {{count}} ملاحظةً",
-      "addCount_other": "إضافة {{count}} ملاحظة",
-      "noResults": "لا توجد ملاحظات مطابقة",
-      "noNotesAvailable": "لا توجد ملاحظات أخرى متاحة",
-      "notAdded_zero": "تعذّرت إضافة {{count}} ملاحظة",
-      "notAdded_one": "تعذّرت إضافة ملاحظة واحدة ({{count}})",
-      "notAdded_two": "تعذّرت إضافة ملاحظتين ({{count}})",
-      "notAdded_few": "تعذّرت إضافة {{count}} ملاحظات",
-      "notAdded_many": "تعذّرت إضافة {{count}} ملاحظة",
-      "notAdded_other": "تعذّرت إضافة {{count}} ملاحظة"
-    },
-    "context": {
-      "moveToFolder": "نقل إلى مجلد",
-      "delete": "حذف",
-      "rename": "إعادة تسمية",
-      "searchFolders": "البحث في المجلدات...",
-      "noResults": "لم يتم العثور على مجلدات",
-      "newFolder": "مجلد جديد",
-      "newSubfolder": "مجلد فرعي جديد",
-      "showInFileManager": "إظهار في {{manager}}"
-    },
     "actions": {
-      "done": "تم",
-      "chunkProgress": "الجزء {{step}} من {{total}}",
-      "emptyReply": "أعاد النموذج ردًا فارغًا. حاول مرة أخرى، أو اختر نموذجًا آخر.",
-      "allActions": "كل الإجراءات",
-      "selectAction": "تحديد إجراء",
-      "manage": "إدارة الإجراءات...",
-      "addAction": "إجراء جديد",
-      "editAction": "تعديل الإجراء",
-      "namePlaceholder": "اسم الإجراء",
-      "descriptionPlaceholder": "وصف موجز (اختياري)",
-      "promptPlaceholder": "ما الذي يجب أن يفعله الذكاء الاصطناعي بمحتوى الملاحظة؟",
-      "builtIn": "مضمّن",
-      "save": "حفظ",
-      "update": "تحديث",
-      "cancel": "إلغاء",
-      "noActions": "لا توجد إجراءات مخصصة بعد",
-      "promptLabel": "الموجه (Prompt)",
-      "emptyEditorTitle": "اختر إجراءً",
-      "emptyEditorDescription": "اختر إجراءً من القائمة أو أنشئ إجراءً جديدًا",
       "builtin": {
         "generateNotes": {
           "name": "ملخص بالذكاء الاصطناعي",
@@ -4248,60 +3890,8 @@
         }
       },
       "errors": {
-        "noModel": "لم يتم تحديد نموذج ذكاء اصطناعي. قم بتكوين واحد في الإعدادات.",
-        "actionFailed": "فشل الإجراء",
-        "noEndpoint": "لم يتم تعيين عنوان URL لخادم مستضاف ذاتيًا. قم بتكوين واحد في الإعدادات.",
-        "outputTruncated": "نفدت المساحة لدى نموذج الذكاء الاصطناعي قبل أن ينتهي، لذا بقيت الملاحظة كما هي.",
-        "outputSpentThinking": "استهلك نموذج الذكاء الاصطناعي كامل حد المخرجات في التفكير ولم يكتب أي ملاحظات، لذا بقيت الملاحظة كما هي. فعّل \"تعطيل مخرجات التفكير\" أو اختر نموذجًا يفكر أقل في الإعدادات ← النموذج اللغوي ← تنسيق الملاحظات، ثم حاول مرة أخرى.",
-        "outputSpentThinkingDisabled": "استهلك نموذج الذكاء الاصطناعي كامل حد المخرجات في التفكير ولم يكتب أي ملاحظات، رغم تفعيل \"تعطيل مخرجات التفكير\"، لذا بقيت الملاحظة كما هي. اختر نموذجًا آخر في الإعدادات ← النموذج اللغوي ← تنسيق الملاحظات.",
-        "outputSpentThinkingOtherModel": "استهلك نموذج الذكاء الاصطناعي كامل حد المخرجات في التفكير ولم يكتب أي ملاحظات، لذا بقيت الملاحظة كما هي. اختر نموذجًا يفكر أقل في الإعدادات ← النموذج اللغوي ← تنسيق الملاحظات.",
-        "nothingToSummarize": "لا يوجد في هذه الملاحظة ما يمكن تلخيصه بعد، لذا بقي الملخص بالذكاء الاصطناعي كما هو.",
-        "saveFailed": "تعذّر الحفظ. تأكد من أن لا شيء أطول من اللازم ثم حاول مرة أخرى."
-      },
-      "tab": "الإجراءات",
-      "output": {
-        "chat": "الدردشة",
-        "summary": "الملخص بالذكاء الاصطناعي",
-        "chatHint": "يرد هذا الإجراء في المحادثة. يظل ملخص الذكاء الاصطناعي المحفوظ دون تغيير.",
-        "summaryHint": "يحدّث هذا الإجراء المدمج ملخص الذكاء الاصطناعي المحفوظ. يمكنك التراجع عن التغيير."
-      },
-      "applied": "تم تحديث الملخص بالذكاء الاصطناعي باستخدام {{name}}"
-    },
-    "templates": {
-      "defaultLabel": "قالب الملخص الافتراضي",
-      "defaultHint": "استخدم هذا القالب لزر الملخص بعد الاجتماع.",
-      "defaultBadge": "افتراضي",
-      "saveBeforeDefault": "احفظ هذا القالب لتعيينه كقالب افتراضي.",
-      "defaultSaveFailed": "تعذّر تحديث القالب الافتراضي. حاول مرة أخرى.",
-      "tab": "القوالب",
-      "managerTitle": "القوالب والإجراءات",
-      "manage": "إدارة القوالب...",
-      "select": "اختر قالبًا",
-      "regenerate": "إعادة الإنشاء",
-      "addTemplate": "قالب جديد",
-      "editTemplate": "تعديل القالب",
-      "namePlaceholder": "اسم القالب",
-      "contextLabel": "السياق",
-      "contextPlaceholder": "ما نوع هذا الاجتماع، وعلامَ يجب أن يركّز الملخص؟",
-      "sectionsLabel": "الأقسام",
-      "addSection": "إضافة قسم",
-      "sectionHeadingPlaceholder": "عنوان القسم",
-      "sectionInstructionPlaceholder": "ماذا يتضمن هذا القسم؟",
-      "moveSectionUp": "نقل القسم لأعلى",
-      "moveSectionDown": "نقل القسم لأسفل",
-      "removeSection": "إزالة القسم",
-      "noSectionsHint": "من دون أقسام، يكون السياق هو التعليمات الكاملة للملخص.",
-      "noTemplates": "لا توجد قوالب بعد",
-      "emptyEditorTitle": "اختر قالبًا",
-      "emptyEditorDescription": "اختر قالبًا من القائمة أو أنشئ قالبًا جديدًا",
-      "outputHint": "يؤدي تطبيق قالب إلى إنشاء ملخص بالذكاء الاصطناعي أو استبداله باستخدام ملاحظاتك ونص التسجيل."
-    },
-    "realtimeBanner": {
-      "message": "التفريغ في الوقت الفعلي متاح في خطة Pro",
-      "upgrade": "ترقية"
-    },
-    "enhance": {
-      "title": "خطأ في التحسين"
+        "noEndpoint": "لم يتم تعيين عنوان URL لخادم مستضاف ذاتيًا. قم بتكوين واحد في الإعدادات."
+      }
     },
     "speaker": {
       "you": "أنت",
@@ -4312,97 +3902,15 @@
       "identifyingSpeakers": "جاري التعرف على المتحدثين...",
       "liveAccuracyHint": "لا يزال التعرف على المتحدثين جاريًا. ستتحسن دقة التسمية بمجرد انتهاء المكالمة.",
       "speakersIdentified": "تم التعرف على المتحدثين",
-      "typeNamePlaceholder": "اكتب اسمًا",
-      "nameOrEmailPlaceholder": "اكتب اسمًا أو بريدًا إلكترونيًا",
-      "knownSpeakers": "متحدثون معروفون",
-      "thisIsMe": "هذا أنا",
-      "meetingAttendees": "حاضرو الاجتماع",
-      "createNewPrefix": "إنشاء",
-      "addContact": "إضافة جهة اتصال",
-      "emailPlaceholder": "name@example.com",
-      "save": "حفظ",
-      "cancel": "إلغاء",
       "assignName": "تعيين اسم",
-      "isThisPerson": "هل هذا {{name}}؟",
-      "selected": "تم تحديد {{n}}",
-      "assignTo": "تعيين إلى…",
-      "deselectAll": "إلغاء تحديد الكل",
       "confirmed": "مؤكد",
-      "nameAssigned": "تم تعيين الاسم",
-      "state": {
-        "provisional": "مؤقت",
-        "confirmed": "مؤكد",
-        "suggested": "مقترح",
-        "locked": "مقفول"
-      },
-      "pill": {
-        "identifying": "التعرف على المتحدثين",
-        "finalizing": "جاري إنهاء تحديد المتحدثين…",
-        "justYou": "أنت فقط",
-        "assumedHint": "بافتراض 2 — قم بالتعديل إذا كان هناك المزيد",
-        "assumedHintAuto": "بافتراض 2 — يُكتشف الآخرون تلقائيًا",
-        "speakersLabel": "المتحدثون",
-        "sharedMic": "ميكروفون مشترك",
-        "sharedMicAria": "تحديد عدة متحدثين يتشاركون الميكروفون لهذا التسجيل",
-        "sharedMicTooltip": "لشخصين أو أكثر في الغرفة نفسها: يفصل أصواتهم بعد إيقاف التسجيل",
-        "incAria": "زيادة عدد المتحدثين المتوقع",
-        "decAria": "تقليل عدد المتحدثين المتوقع"
-      },
-      "consentNotice": "احصل دائمًا على الموافقة عند تسجيل الآخرين",
-      "rosterTitle": "المتحدثون",
-      "unmappedCount": "{{count}} بلا اسم",
-      "turnCount_zero": "{{count}} مداخلات",
-      "turnCount_one": "مداخلة واحدة ({{count}})",
-      "turnCount_two": "مداخلتان ({{count}})",
-      "turnCount_few": "{{count}} مداخلات",
-      "turnCount_many": "{{count}} مداخلة",
-      "turnCount_other": "{{count}} مداخلة",
-      "firstAt": "أول ظهور عند {{time}}",
-      "confirmSuggestion": "تأكيد {{name}}",
-      "dismissSuggestion": "تجاهل الاقتراح",
-      "scopeAria": "تطبيق اسم المتحدث على",
-      "scopeAllTurns_zero": "جميع المداخلات ({{count}})",
-      "scopeAllTurns_one": "مداخلة واحدة ({{count}})",
-      "scopeAllTurns_two": "كلتا المداخلتين ({{count}})",
-      "scopeAllTurns_few": "جميع المداخلات ({{count}})",
-      "scopeAllTurns_many": "جميع المداخلات ({{count}})",
-      "scopeAllTurns_other": "جميع المداخلات ({{count}})",
-      "scopeThisTurn": "هذه المداخلة فقط",
-      "mergeWith": "دمج مع…",
-      "splitTurnAction": "تقسيم هذه المداخلة…",
-      "splitShort": "تقسيم",
-      "splitPointLabel": "التقسيم بعد «{{sentence}}»",
-      "splitSecondSpeaker": "المتحدث الثاني",
-      "splitAssignSecondTo": "تعيين الجزء الثاني إلى",
-      "splitOtherSpeaker": "آخر…",
-      "splitConfirm": "تقسيم",
-      "waitingForSpeakersBeforeSummary": "في انتظار تحديد المتحدثين قبل إنشاء الملخص…",
-      "generateNow": "إنشاء الآن",
-      "summaryOutOfSyncBanner": "تم تحديث أسماء المتحدثين",
-      "summaryUpdated": "تم تحديث الملخص بأسماء المتحدثين الجديدة",
-      "updateSummaryAction": "تحديث الملخص",
-      "regenerateSummaryAction": "إعادة الإنشاء"
+      "nameAssigned": "تم تعيين الاسم"
     },
     "overview": {
       "subtitle": {
         "team": "الملاحظات مرئية للجميع في هذه المساحة.",
         "private": "أنت فقط من يمكنه رؤية هذه الملاحظات."
       },
-      "meta": {
-        "folders_zero": "{{count}} مجلدات",
-        "folders_one": "{{count}} مجلد",
-        "folders_two": "{{count}} مجلدان",
-        "folders_few": "{{count}} مجلدات",
-        "folders_many": "{{count}} مجلدًا",
-        "folders_other": "{{count}} مجلد",
-        "members_zero": "{{count}} أعضاء",
-        "members_one": "{{count}} عضو",
-        "members_two": "{{count}} عضوان",
-        "members_few": "{{count}} أعضاء",
-        "members_many": "{{count}} عضوًا",
-        "members_other": "{{count}} عضو"
-      },
-      "subfolders": "المجلدات الفرعية",
       "banner": {
         "title": {
           "team": "مساحة فريقك",
@@ -4411,46 +3919,13 @@
         "body": {
           "team": "حوّل المحادثات إلى معرفة مشتركة. انشر المقابلات ومكالمات المبيعات واجتماعات الفريق الدورية حيث يمكن للجميع العثور عليها.",
           "private": "احتفظ بملاحظات الاجتماع والأفكار والمسودات في مكان واحد — واسأل عن أي شيء في هذه المساحة."
-        },
-        "dismiss": "تجاهل"
-      },
-      "ask": {
-        "placeholder": "اسأل عن أي شيء",
-        "chips": {
-          "catchUp": "أطلعني على المستجدات",
-          "keyDecisions": "اذكر القرارات الرئيسية",
-          "openActionItems": "اذكر بنود العمل المفتوحة"
         }
-      },
-      "invite": "دعوة",
-      "author": {
-        "you": "أنت"
-      },
-      "emptyShowcase": {
-        "heading": "ما يمكنك فعله مع كل ملاحظة",
-        "customize": "تخصيص",
-        "templatesDescription": "حدّد طريقة تلخيص الذكاء الاصطناعي لملاحظاتك — اختر قالبًا جاهزًا أو أنشئ أقسامك الخاصة.",
-        "browseTemplates": "تصفح القوالب",
-        "actionsDescription": "شغّل إجراءات بنقرة واحدة على أي ملاحظة لصياغة رسائل المتابعة أو استخراج المهام أو اختصار الملخص.",
-        "browseActions": "تصفح الإجراءات",
-        "newTemplate": "جديد",
-        "newAction": "جديد"
       }
     },
     "assistantUndo": {
       "applied": "حدّث المساعد «{{title}}»",
       "changed": "تغيّرت هذه الملاحظة بعد تعديل المساعد. لم يعد التراجع متاحًا.",
       "failed": "تعذّر التراجع عن التعديل. حاول مرة أخرى."
-    },
-    "folderMore": {
-      "more": "{{count}} أخرى",
-      "search": "البحث في {{count}} ملاحظات في {{folder}}",
-      "newest": "الأحدث أولاً",
-      "openFolder": "فتح المجلد",
-      "empty": "لا توجد ملاحظات مطابقة",
-      "loading": "جارٍ تحميل الملاحظات…",
-      "retry": "تعذر تحميل الملاحظات. حاول مجدداً",
-      "results": "{{count}} من {{total}} ملاحظات"
     }
   },
   "onboarding": {
@@ -7033,31 +6508,6 @@
     }
   },
   "settings": {
-    "granolaImport": {
-      "title": "استيراد من Granola",
-      "description": "استيراد ملاحظات اجتماعاتك من ملف CSV مُصدَّر من Granola",
-      "howTo": "في Granola، افتح Settings، ثم Profile، ثم Export historical data، ثم Generate CSV. يُرسَل ملف التصدير إلى بريدك الإلكتروني، عادةً خلال بضع ساعات.",
-      "chooseFile": "اختيار ملف CSV",
-      "preview": {
-        "title": "استيراد من Granola",
-        "summary": "الملاحظات: الإجمالي {{total}}، الجديدة {{newCount}}، المستوردة سابقًا {{duplicateCount}}",
-        "warnings": "عدد الصفوف التي بها مشكلات: {{warningCount}} (تم تخطيها أو استيرادها من دون تاريخ)",
-        "confirm": "استيراد الملاحظات الجديدة ({{newCount}})",
-        "nothingNew": "سبق استيراد جميع الملاحظات الموجودة في هذا الملف."
-      },
-      "done": {
-        "title": "اكتمل الاستيراد",
-        "summary": "تم الاستيراد إلى مجلد \"Imported\": عدد الملاحظات المستوردة {{imported}}، وعدد الملاحظات المكررة التي تم تخطيها {{skipped}}"
-      },
-      "error": {
-        "title": "فشل الاستيراد",
-        "EMPTY_FILE": "الملف فارغ.",
-        "HEADERS_UNRECOGNIZED": "لا يبدو أن هذا ملف CSV مُصدَّر من Granola.",
-        "NO_DATA_ROWS": "لم يتم العثور على أي ملاحظات في هذا الملف.",
-        "FILE_TOO_LARGE": "هذا الملف كبير جدًا بحيث يتعذر استيراده.",
-        "generic": "حدث خطأ أثناء قراءة الملف."
-      }
-    },
     "language": {
       "sectionTitle": "اللغة",
       "sectionDescription": "تعيين لغات الواجهة والتفريغ الصوتي بشكل مستقل",
@@ -7075,18 +6525,6 @@
       "chineseScriptAsTranscribed": "الإبقاء على النص كما تم تفريغه",
       "chineseScriptSimplified": "مبسطة (简体)",
       "chineseScriptTraditional": "تقليدية (繁體)"
-    },
-    "noteFiles": {
-      "title": "حفظ الملاحظات كملفات",
-      "description": "حفظ الملاحظات والنصوص المفرَّغة تلقائيًا كملفات على القرص، منظمة في مجلدات",
-      "path": "موقع الحفظ",
-      "changePath": "تغيير الموقع",
-      "rebuild": "إعادة بناء جميع الملفات",
-      "rebuildDescription": "إعادة مزامنة جميع الملاحظات والنصوص المفرَّغة على القرص",
-      "rebuildError": {
-        "title": "فشل إعادة البناء",
-        "description": "تعذر إعادة بناء ملفات الملاحظات. تأكد من تفعيل الميزة وأن المجلد قابل للكتابة."
-      }
     },
     "meeting": {
       "speakerDetection": {
@@ -7293,7 +6731,6 @@
     "managedConfigUnavailable": "الوصول المُدار للمؤسسة غير متاح. سجّل الدخول مرة أخرى أو اتصل بالمسؤول.",
     "managedConfigAmbiguous": "إعداد مؤسستك المُدار غير متسق. اتصل بالمسؤول.",
     "managedPolicyConflict": "الوصول المُدار محظور بموجب سياسة مساحة العمل الخاصة بك. اتصل بالمسؤول.",
-    "resizePanel": "تغيير حجم اللوحة",
     "managedDevice": "جهاز مُدار",
     "managedDeviceAndWorkspace": "جهاز ومساحة عمل مُداران",
     "deviceLocalOnly": "يستخدم هذا الجهاز المعالجة المحلية فقط. ميزات السحابة غير متاحة، حتى للحسابات التي سبق تسجيل الدخول إليها.",
@@ -7623,8 +7060,6 @@
   },
   "sidebar": {
     "home": "الرئيسية",
-    "notes": "الملاحظات",
-    "upload": "رفع",
     "referral": "احصل على شهر مجاني",
     "settings": "الإعدادات",
     "getHelp": "المساعدة",
@@ -8006,14 +7441,11 @@
     }
   },
   "commandSearch": {
-    "allSpaces": "جميع المساحات",
     "title": "البحث",
     "description": "البحث في جميع الملاحظات والنصوص المفرَّغة",
     "placeholder": "البحث في الملاحظات والنصوص المفرَّغة...",
     "sections": {
-      "notes": "الملاحظات",
-      "transcripts": "النصوص المفرَّغة",
-      "jumpTo": "الانتقال إلى"
+      "transcripts": "النصوص المفرَّغة"
     },
     "noResults": "لا توجد نتائج",
     "emptyState": "ابدأ الكتابة للبحث",
@@ -8044,13 +7476,6 @@
     "title": "الأذونات مطلوبة",
     "description": "يحتاج Prompt Engine إلى بعض الأذونات للعمل على هذا الكمبيوتر.",
     "continue": "متابعة"
-  },
-  "embeddedChat": {
-    "askPlaceholder": "اسأل أي شيء عن ملاحظتك",
-    "close": "إغلاق الدردشة",
-    "newChat": "محادثة جديدة",
-    "conversationSelector": "تبديل المحادثة",
-    "history": "السجل"
   },
   "transcriptionPreview": {
     "label": "معاينة",
@@ -8783,6 +8208,7 @@
       "modesGroup": "الأوضاع",
       "snippetsGroup": "المقاطع",
       "unavailable": "الكاميرا غير متاحة. تأكد من أن تطبيقًا آخر لا يستخدمها.",
+      "recording": "يجري تسجيل الآن. حاول مرة أخرى عند انتهائه.",
       "hint": {
         "frames": "أبقِ يدك كاملة في مجال الرؤية.",
         "still": "ثبّت يدك.",

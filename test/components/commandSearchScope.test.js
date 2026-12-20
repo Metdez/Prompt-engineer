@@ -13,15 +13,6 @@ function textOf(node) {
   return [...node.childNodes].map(textOf).join("");
 }
 
-const note = (id, title, spaceId) => ({
-  id,
-  title,
-  content: "",
-  space_id: spaceId,
-  folder_id: null,
-  updated_at: new Date().toISOString(),
-});
-
 const passThrough = `
   import React from "react";
   const Pass = React.forwardRef(({ children }, _ref) => React.createElement("div", null, children));
@@ -127,61 +118,6 @@ function findNode(node, nodeName) {
 }
 
 const reactProps = (node) => node[Object.keys(node).find((key) => key.startsWith("__reactProps$"))];
-
-test("command search lists only the active workspace's notes", async (t) => {
-  const { text, queriedSpaceIds } = await openSearch(t, {
-    spaces: [
-      { id: 1, kind: "private", workspace_id: "acme", name: "Personal" },
-      { id: 2, kind: "team", workspace_id: "acme", name: "Acme team" },
-      { id: 3, kind: "private", workspace_id: "other", name: "Personal" },
-      { id: 4, kind: "team", workspace_id: "other", name: "Other team" },
-    ],
-    notes: [
-      note(1, "Acme private", 1),
-      note(2, "Acme roadmap", 2),
-      note(3, "Other private", 3),
-      note(4, "Other plan", 4),
-    ],
-  });
-  assert.match(text, /Other private/);
-  assert.match(text, /Other plan/);
-  assert.doesNotMatch(text, /Acme private/, "another workspace's Private stays out of search");
-  assert.doesNotMatch(text, /Acme roadmap/);
-  assert.ok(queriedSpaceIds.length > 0);
-  for (const ids of queriedSpaceIds) assert.deepEqual(ids, [3, 4]);
-});
-
-test("command search never asks for notes unscoped, even with nothing to hide", async (t) => {
-  // Main holds a Private the list read on open doesn't (made since, or another workspace's).
-  const { text, queriedSpaceIds } = await openSearch(t, {
-    spaces: [{ id: 3, kind: "private", workspace_id: "other", name: "Personal" }],
-    notes: [note(3, "Other private", 3), note(9, "Unlisted private", 9)],
-  });
-  assert.match(text, /Other private/);
-  assert.doesNotMatch(text, /Unlisted private/);
-  for (const ids of queriedSpaceIds) assert.deepEqual(ids, [3]);
-});
-
-test("command search offers the Private once while the pending one shows beside the workspace's own", async (t) => {
-  // The default workspace isn't known yet, so the pending Private shows in this workspace too.
-  const { text, scopeChoices } = await openSearch(t, {
-    spaces: [
-      { id: 3, kind: "private", workspace_id: "other", name: "Personal" },
-      { id: 9, kind: "private", workspace_id: null, name: "Personal" },
-      { id: 4, kind: "team", workspace_id: "other", name: "Other team" },
-    ],
-    notes: [note(3, "Other private", 3), note(9, "Pending private", 9), note(4, "Other plan", 4)],
-    workspaceState: { activeWorkspaceId: "other", defaultWorkspaceId: null },
-  });
-  assert.deepEqual(scopeChoices, [
-    "commandSearch.allSpaces",
-    "notes.spaces.personal",
-    "Other team",
-  ]);
-  assert.match(text, /Other private/);
-  assert.match(text, /Pending private/);
-  assert.match(text, /Other plan/);
-});
 
 const chat = (id, title, noteSpaceId, noteId = noteSpaceId == null ? null : id + 100) => ({
   id,
