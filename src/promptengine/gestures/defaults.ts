@@ -49,7 +49,7 @@ export const GESTURE_DEFAULTS = {
     confusionMargin: 1.3, // new samples must sit further than tau * margin from other gestures
     confusionShare: 0.95,
   },
-  library: { maxBytes: 1_000_000, maxTemplates: 50, maxSamples: 200, maxTotalVectors: 2000, maxName: 40, maxTarget: 64 },
+  library: { maxBytes: 1_000_000, maxTemplates: 50, maxVectors: 200, maxTotalVectors: 2000, maxLabel: 40, maxTarget: 64 },
 };
 
 export type GestureConfig = typeof GESTURE_DEFAULTS;

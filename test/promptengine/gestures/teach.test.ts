@@ -16,7 +16,7 @@ function frames(pose: Pose, place: Place, seed = 1, n = 25) {
     hand: observe(makeHand(pose, { ...place, roll: (place.roll ?? 0) + (i / n - 0.5) * 10 }, rnd, 0.004), { left: place.left, aspect: place.aspect }) as HandObservation | null,
   }));
 }
-const meta = (id: string, name = id) => ({ id, name, target: 'plan_first', createdAt: 1 });
+const meta = (id: string, label = id) => ({ id: id as `gesture:${string}`, label, target: 'plan_first' });
 const ok = (r: ReturnType<typeof captureTemplate>) => {
   assert.ok(r.ok, r.ok ? '' : r.problems.join('; '));
   return r.template;
@@ -26,11 +26,10 @@ const none = ok(captureTemplate(frames(POSES.fist, OWNER, 7), meta(NONE_ID, 'res
 const three = ok(captureTemplate(frames(POSES.three, OWNER, 3), meta('gesture:three', 'three fingers'), [none]));
 
 describe('GEST-02: teach a gesture from webcam frames', () => {
-  it('returns a numbers-only template: samples x 42 values', () => {
-    assert.equal(three.samples, 25);
-    assert.equal(three.landmarks.length, 25 * 42);
-    assert.ok(three.landmarks.every((v) => typeof v === 'number' && v >= -1 && v <= 1));
-    assert.deepEqual(Object.keys(three).sort(), ['createdAt', 'id', 'landmarks', 'name', 'samples', 'target']);
+  it('returns a numbers-only template: 25 vectors of 42 values', () => {
+    assert.equal(three.vectors.length, 25);
+    assert.ok(three.vectors.every((v) => v.length === 42 && v.every((x) => typeof x === 'number' && x >= -1 && x <= 1)));
+    assert.deepEqual(Object.keys(three).sort(), ['id', 'label', 'target', 'vectors']);
   });
 
   it('the taught gesture is recognised rotated, on the other hand and in a wider frame, once held', () => {
@@ -106,7 +105,7 @@ describe('GEST-03: add a gesture from a photo', () => {
 
   it('one photo gives a one-sample template', () => {
     assert.ok(photo.ok);
-    assert.equal(photo.ok && photo.template.samples, 1);
+    assert.equal(photo.ok && photo.template.vectors.length, 1);
   });
 
   it('matches jittered, rotated, mirrored live frames and rejects negatives', () => {

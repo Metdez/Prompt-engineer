@@ -16,16 +16,12 @@ export interface PreparedVector {
   few: boolean;
 }
 
-// GestureTemplate.landmarks holds `samples` normalised 42-number vectors back to back.
 export function prepareLibrary(templates: GestureTemplate[], cfg: GestureConfig): PreparedVector[] {
-  return templates.flatMap((t) => {
-    const out: PreparedVector[] = [];
-    for (let i = 0; i + VECTOR_LENGTH <= t.landmarks.length; i += VECTOR_LENGTH) {
-      const vector = t.landmarks.slice(i, i + VECTOR_LENGTH);
-      out.push({ id: t.id, name: t.name, vector, sig: fingerStates(vectorPoints(vector), cfg), few: t.samples < cfg.knn.fewSamples });
-    }
-    return out;
-  });
+  return templates.flatMap((t) =>
+    t.vectors.map((vector) => ({
+      id: t.id, name: t.label, vector, sig: fingerStates(vectorPoints(vector), cfg), few: t.vectors.length < cfg.knn.fewSamples,
+    })),
+  );
 }
 
 const l2 = (a: number[], b: number[]) => Math.sqrt(a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0));

@@ -1,13 +1,12 @@
-import type { GestureTemplate } from '../contracts.ts';
+import type { GestureTarget, GestureTemplate } from '../contracts.ts';
 import { GESTURE_DEFAULTS, type GestureConfig } from './defaults.ts';
 import { centre, dist, handScale, points, toVector, type HandObservation } from './geometry.ts';
 import { mirrorDistance, prepareLibrary } from './knn.ts';
 
 export interface TemplateMeta {
-  id: string; // gesture:<slug>; gesture:_none for a negative sample (resting hand)
-  name: string;
-  target: string; // mode id or snippet key
-  createdAt: number;
+  id: `gesture:${string}`; // gesture:<slug>; gesture:_none for a negative sample (resting hand)
+  label: string;
+  target?: GestureTarget;
 }
 
 export type TeachResult = { ok: true; template: GestureTemplate } | { ok: false; problems: string[] };
@@ -92,6 +91,6 @@ function finish(
   if (problems.length) return { ok: false, problems };
   return {
     ok: true,
-    template: { id: meta.id, name: meta.name, target: meta.target, createdAt: meta.createdAt, samples: vectors.length, landmarks: vectors.flat() },
+    template: { id: meta.id, label: meta.label, vectors, ...(meta.target ? { target: meta.target } : {}) },
   };
 }

@@ -24,17 +24,20 @@ export function parseGestureLibrary(text: string, cfg: GestureConfig = GESTURE_D
   for (const [i, t] of (file.templates as Record<string, unknown>[]).entries()) {
     const bad = (why: string): ParseResult => ({ ok: false, error: `template ${i}: ${why}` });
     if (!t || typeof t !== 'object') return bad('not an object');
-    const { id, name, target, createdAt, samples, landmarks } = t;
+    const { id, label, vectors, target } = t;
     if (typeof id !== 'string' || !GESTURE_ID.test(id)) return bad('bad id');
-    if (typeof name !== 'string' || name.length === 0 || name.length > L.maxName) return bad('bad name');
-    if (typeof target !== 'string' || target.length > L.maxTarget) return bad('bad target');
-    if (typeof createdAt !== 'number' || !Number.isFinite(createdAt)) return bad('bad createdAt');
-    if (!Number.isInteger(samples) || (samples as number) < 1 || (samples as number) > L.maxSamples) return bad('bad samples');
-    if (!Array.isArray(landmarks) || landmarks.length !== (samples as number) * VECTOR_LENGTH) return bad('bad landmarks length');
-    if (!landmarks.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= -1 && v <= 1)) return bad('landmarks must be numbers in [-1, 1]');
-    total += samples as number;
-    if (total > L.maxTotalVectors) return { ok: false, error: 'too many samples in total' };
-    templates.push({ id, name, target, createdAt, samples: samples as number, landmarks: [...landmarks] });
+    if (typeof label !== 'string' || label.length === 0 || label.length > L.maxLabel) return bad('bad label');
+    if (target !== undefined && (typeof target !== 'string' || target.length === 0 || target.length > L.maxTarget)) return bad('bad target');
+    if (!Array.isArray(vectors) || vectors.length < 1 || vectors.length > L.maxVectors) return bad('bad vector count');
+    for (const v of vectors) {
+      if (!Array.isArray(v) || v.length !== VECTOR_LENGTH) return bad('each vector must be 42 numbers');
+      if (!v.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= -1 && x <= 1)) return bad('vector values must be numbers in [-1, 1]');
+    }
+    total += vectors.length;
+    if (total > L.maxTotalVectors) return { ok: false, error: 'too many vectors in total' };
+    templates.push({
+      id: id as `gesture:${string}`, label, vectors: vectors.map((v: number[]) => [...v]), ...(target !== undefined ? { target: target as string } : {}),
+    });
   }
   return { ok: true, library: { version: 1, templates } };
 }
