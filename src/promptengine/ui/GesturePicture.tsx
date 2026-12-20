@@ -9,12 +9,10 @@ import { useSettings } from "./useSettings";
 
 export function GesturePicture({
   id,
-  name,
   library,
   className = "size-7",
 }: {
   id: string;
-  name: string;
   library: GestureTemplate[];
   className?: string;
 }) {
@@ -28,7 +26,6 @@ export function GesturePicture({
       data-gesture={id}
       className={`shrink-0 rounded-md bg-surface-tertiary text-primary ${className}`}
     >
-      <title>{name}</title>
       <g fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round">
         {BONES.map(([a, b]) => (
           <line key={`${a}-${b}`} x1={p[a][0]} y1={p[a][1]} x2={p[b][0]} y2={p[b][1]} />
@@ -62,7 +59,7 @@ export function ModeHandSigns({ id }: { id: string }) {
     >
       {ids.map((g) => (
         <li key={g} className="flex flex-col items-center gap-1 text-[11px] text-secondary">
-          <GesturePicture id={g} name={name(g)} library={library} className="size-20" />
+          <GesturePicture id={g} library={library} className="size-20" />
           <span>{name(g)}</span>
         </li>
       ))}
