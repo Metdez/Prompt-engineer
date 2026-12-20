@@ -8,10 +8,7 @@ import {
   resetSnippet,
   stateTerms,
 } from "../../../src/promptengine/prompt/index.ts";
-import { SKILL_BLOCK } from "../../../src/promptengine/prompt/normalize.ts";
 
-// Presets that are one verified skill paste it whole, with no hold added (owner, 2026-12-20; see originals.test.ts).
-const PARAPHRASED = Object.entries(SNIPPET_DEFAULTS).filter(([, s]) => !SKILL_BLOCK.test(s.text));
 
 test("every shipped mode and the five library snippets have a default", () => {
   for (const m of MODES) assert.equal(SNIPPET_DEFAULTS[m.id]?.kind, "mode", m.id);
@@ -21,30 +18,29 @@ test("every shipped mode and the five library snippets have a default", () => {
   );
 });
 
-test("each paraphrased default records its sources, stays short, and ends with a hold or a confirmation", () => {
-  assert.deepEqual(Object.keys(SNIPPET_DEFAULTS).filter((id) => !PARAPHRASED.some(([p]) => p === id)), ["grill_me", "simplify"]);
-  for (const [id, s] of PARAPHRASED) {
-    assert.ok(s.sources.length > 0 && s.sources.every((u) => u.startsWith("https://")), id);
-    assert.ok(s.text.length <= 320, `${id} is ${s.text.length} chars`);
-    assert.match(
-      s.text,
-      /(asking me first|go-ahead\.|irreversible\.|change nothing\.|seen the list\.|overwriting anything\.|any commands\.|before changing anything\.)$/,
-      id
-    );
-    assert.doesNotMatch(s.text, /[\r\n]/, id);
+test("every default pastes pinned sources (originals.test.ts checks the bytes)", () => {
+  for (const [id, s] of Object.entries(SNIPPET_DEFAULTS)) {
+    assert.ok(s.sources.length > 0, id);
+    for (const u of s.sources) assert.match(u, /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\//, id);
   }
 });
 
-test("no paraphrased default names a state word (PRMT-03)", () => {
-  for (const [id, s] of PARAPHRASED) assert.deepEqual(stateTerms(s.text), [], id);
+test("no adaptation names a state word (PRMT-03)", () => {
+  for (const [id, s] of Object.entries(SNIPPET_DEFAULTS)) assert.deepEqual(stateTerms(s.adaptation ?? ""), [], id);
 });
 
-test("verbatim skills: the lexicon's only hits are grilling's \"stress-test\" and ponytail's \"dev mode\", not a state of the user", () => {
-  assert.deepEqual(stateTerms(SNIPPET_DEFAULTS.grill_me.text), ["stress"]);
-  assert.equal(SNIPPET_DEFAULTS.grill_me.text.match(/\bstress\b/g)?.length, 1);
+test("verbatim skills: every lexicon hit is a method word in the skill, not a state of the user", () => {
+  const hits = Object.fromEntries(Object.entries(SNIPPET_DEFAULTS).map(([id, s]) => [id, stateTerms(s.text)]));
+  assert.deepEqual(hits, {
+    swarm: [], research_first: [], keep_going: [], review_it: [], test_first: [],
+    plan_first: ["mode", "modes"], // "failure modes the spec implies"
+    grill_me: ["stress"], // "stress-test their thinking"
+    prove_it: ["expression"], // "ANY expression of satisfaction" before verifying (the agent's, not the user's)
+    simplify: ["mode"], // "Lazy senior dev mode", "normal mode"
+    diagnose_first: ["stress", "signal", "mode"], // "add stress", "pass/fail signal", "failure mode"
+    careful: ["mode"], // "Safety mode is active"
+  });
   assert.match(SNIPPET_DEFAULTS.grill_me.text, /stress-test their thinking/);
-  assert.deepEqual(stateTerms(SNIPPET_DEFAULTS.simplify.text), ["mode"]);
-  assert.deepEqual(SNIPPET_DEFAULTS.simplify.text.match(/\bmode\b/gi), ["mode", "mode"]);
   assert.match(SNIPPET_DEFAULTS.simplify.text, /Lazy senior dev mode/);
 });
 

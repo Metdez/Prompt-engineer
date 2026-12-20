@@ -8634,10 +8634,9 @@ class AudioManager {
     // onstop may run after the owner unmounts and releases its reservation.
     recorder?.stream?.getTracks().forEach((track) => track.stop());
     this._discardPersistentAudioContext();
-    if (this.workletBlobUrl) {
-      URL.revokeObjectURL(this.workletBlobUrl);
-      this.workletBlobUrl = null;
-    }
+    // Not revoked: the URL is the module-wide cache from getPcmStreamingWorkletUrl, and the next
+    // manager would get it back dead ("Unable to load a worklet's module.", no live transcript).
+    this.workletBlobUrl = null;
     try {
       const disconnect = streamingProvider?.abort ?? streamingProvider?.stop;
       disconnect?.()?.catch(() => {});

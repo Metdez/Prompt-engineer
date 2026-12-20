@@ -1,114 +1,61 @@
-// Default mode instructions and library snippets (PRMT-04, PRMT-08). Each text is both the
-// hidden instruction given to the rewrite model and the fixed fallback appended in code.
-// Wording is original, paraphrased from the cited practice (see 06-RESEARCH.md "Mode wording"),
-// except where a preset is one verified skill: then its text is that skill verbatim (originals.ts), with no hold added.
+// Default mode instructions and library snippets (PRMT-04, PRMT-08). Each preset pastes popular
+// open-source skills verbatim (originals.ts: pinned, hash-checked), plus at most one short
+// adaptation sentence that fits the skill to the mode; the adaptation is ordinary normalized text.
 import type { OwnModeId, SkillId, SnippetOverrides } from "../contracts.ts";
-import { ORIGINALS, permalink, skillBlock } from "./originals.ts";
+import { ORIGINALS as O, permalink, verbatim, type SkillOriginal } from "./originals.ts";
 
 export interface SnippetDefault {
   kind: "mode" | "library";
   label: string;
   text: string;
   sources: string[];
+  /** The verbatim files, in paste order. */
+  files: SkillOriginal[];
+  /** One short sentence fitting the skill to this preset, or none. */
+  adaptation?: string;
 }
 
-const CONFIRM = "Check with me before anything destructive or irreversible.";
+function preset(kind: SnippetDefault["kind"], label: string, files: SkillOriginal[], adaptation?: string): SnippetDefault {
+  return { kind, label, files, adaptation, text: verbatim(files, adaptation), sources: files.map(permalink) };
+}
 
 export const SNIPPET_DEFAULTS: Record<string, SnippetDefault> = {
-  swarm: {
-    kind: "mode",
-    label: "Swarm",
-    text: `Don't stop to ask me questions; make sensible assumptions and list them at the end. Split this into independent parts and run them in parallel with separate sub-agents, each with its own goal and what to report back, using web search where it helps. ${CONFIRM}`,
-    sources: [
-      "https://github.com/obra/superpowers/blob/main/skills/dispatching-parallel-agents/SKILL.md",
-      "https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md",
-      "https://www.anthropic.com/engineering/multi-agent-research-system",
-    ],
-  },
-  research_first: {
-    kind: "mode",
-    label: "Research first",
-    text: "Before building anything, search the web and GitHub for how well-known, well-maintained projects solve this, preferring primary sources. Compare two or three options with their trade-offs, recommend one, and wait for my go-ahead before changing anything.",
-    sources: [
-      "https://github.com/garrytan/gstack/blob/main/ETHOS.md",
-      "https://github.com/mattpocock/skills/blob/main/skills/engineering/research/SKILL.md",
-      "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/claude-4-best-practices",
-    ],
-  },
-  keep_going: {
-    kind: "mode",
-    label: "Keep going",
-    text: `Carry on in the current direction without re-explaining or summarising what's done, and don't pause to ask whether to continue. Make small judgement calls yourself and note them in a line. ${CONFIRM}`,
-    sources: [
-      "https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md",
-      "https://github.com/mattpocock/skills/blob/main/skills/productivity/handoff/SKILL.md",
-      "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/claude-4-best-practices",
-    ],
-  },
-  plan_first: {
-    kind: "mode",
-    label: "Plan first",
-    text: "Don't write or change any code yet. Read what's relevant, then give me a short numbered plan: the steps, the files each touches and the main risk. Stop there and wait for my go-ahead.",
-    sources: [
-      "https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md",
-      "https://github.com/mattpocock/skills/blob/main/skills/engineering/wayfinder/SKILL.md",
-      "https://www.anthropic.com/engineering/claude-code-best-practices",
-    ],
-  },
-  grill_me: {
-    kind: "mode",
-    label: "Grill me",
-    text: skillBlock(ORIGINALS.grilling),
-    sources: [permalink(ORIGINALS.grilling)],
-  },
-  review_it: {
-    kind: "mode",
-    label: "Review it",
-    text: "Review this critically as if someone else wrote it. List the bugs, risks, edge cases and missing tests, most serious first, with the file and line for each. Change nothing until I've seen the list.",
-    sources: [
-      "https://github.com/obra/superpowers/blob/main/skills/requesting-code-review/SKILL.md",
-      "https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md",
-    ],
-  },
-  prove_it: {
-    kind: "library",
-    label: "Prove it",
-    text: `Don't call it done until you've run the tests, build or app and read the output. Show me the command and what it printed. If something fails, find the root cause before changing anything, and if you can't run it, say so rather than claiming it works. ${CONFIRM}`,
-    sources: [
-      "https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md",
-      "https://github.com/obra/superpowers/blob/main/skills/systematic-debugging/SKILL.md",
-    ],
-  },
-  test_first: {
-    kind: "library",
-    label: "Test first",
-    text: `Work test-first: write one failing test for the behaviour I described and show it failing, then write only enough code to pass it, and repeat one small slice at a time. Test through the public interface. ${CONFIRM}`,
-    sources: [
-      "https://github.com/obra/superpowers/blob/main/skills/test-driven-development/SKILL.md",
-      "https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md",
-    ],
-  },
-  simplify: {
-    kind: "library",
-    label: "Simplify",
-    text: skillBlock(ORIGINALS.ponytail),
-    sources: [permalink(ORIGINALS.ponytail)],
-  },
-  diagnose_first: {
-    kind: "library",
-    label: "Diagnose first",
-    text: `Don't guess at causes yet. First build a quick, repeatable check that fails on exactly this problem, then find the cause, fix it and keep the check as a regression test. If you can't reproduce it, say what you need. ${CONFIRM}`,
-    sources: [
-      "https://github.com/mattpocock/skills/blob/main/skills/engineering/diagnosing-bugs/SKILL.md",
-      "https://github.com/obra/superpowers/blob/main/skills/systematic-debugging/SKILL.md",
-    ],
-  },
-  careful: {
-    kind: "library",
-    label: "Careful",
-    text: "Go carefully: touch only the files this needs, say what you're about to change before you change it, and don't delete, overwrite, force-push or migrate anything without asking me first. In a plain chat, list the risks before giving any commands.",
-    sources: ["https://github.com/garrytan/gstack/blob/main/careful/SKILL.md"],
-  },
+  swarm: preset(
+    "mode",
+    "Swarm",
+    [O.dispatchingParallelAgents],
+    "Don't stop to ask me questions; make sensible assumptions and list them at the end. Use web search where it helps."
+  ),
+  research_first: preset(
+    "mode",
+    "Research first",
+    [O.research],
+    "Include how well-known projects on the web and GitHub solve this, and compare two or three options with their trade-offs and a recommendation."
+  ),
+  keep_going: preset(
+    "mode",
+    "Keep going",
+    [O.plowAhead],
+    "Carry on in the current direction without re-explaining or summarising what's already done."
+  ),
+  plan_first: preset("mode", "Plan first", [O.writingPlans]),
+  grill_me: preset("mode", "Grill me", [O.grilling]),
+  review_it: preset(
+    "mode",
+    "Review it",
+    [O.codeReview],
+    "If I didn't name a fixed point, use the merge-base with the default branch plus any uncommitted changes."
+  ),
+  prove_it: preset("library", "Prove it", [O.verificationBeforeCompletion]),
+  test_first: preset("library", "Test first", [O.tdd, O.tddTests, O.tddMocking]),
+  simplify: preset("library", "Simplify", [O.ponytail]),
+  diagnose_first: preset("library", "Diagnose first", [O.diagnosingBugs, O.diagnosingBugsHitl]),
+  careful: preset(
+    "library",
+    "Careful",
+    [O.careful],
+    "No hook runs here, so do its check yourself: before any command matching the patterns above, stop and ask me, as the hook would."
+  ),
 };
 
 /** The text for a mode or library snippet id: the user's override, else the default; null if unknown. */

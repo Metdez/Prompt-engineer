@@ -8,13 +8,22 @@ the original copyright notice, which is retained.
 
 The upstream README and CLAUDE.md are kept unchanged in docs/upstream/.
 
-Two default prompt presets paste a third-party skill verbatim
-(src/promptengine/prompt/originals.ts), each under the MIT License:
+The default prompt presets paste third-party skills verbatim
+(src/promptengine/prompt/originals.ts, each pinned to a commit), each under the MIT License:
 
-- "grilling" from https://github.com/mattpocock/skills (commit 1fffdf0c54d934d4cde43044cdf7477ec5284dfd)
+- dispatching-parallel-agents, writing-plans, verification-before-completion from
+  https://github.com/obra/superpowers (v7.1.0, commit 522986dabe61efd8bee711a6ffe30df679cf6195)
+  Copyright (c) 2025 Jesse Vincent
+- grilling (commit 1fffdf0c54d934d4cde43044cdf7477ec5284dfd); research, code-review, tdd (with
+  tests.md and mocking.md), diagnosing-bugs (with scripts/hitl-loop.template.sh)
+  (commit 6634aff3416b6cd9cc6ac825ab68349096ff35eb) from https://github.com/mattpocock/skills
   Copyright (c) 2026 Matt Pocock
-- "ponytail" from https://github.com/DietrichGebert/ponytail (v5.3.2, commit df9e89941d50419fd5bcf1de41e28097f1db49b2)
+- ponytail from https://github.com/DietrichGebert/ponytail (v5.3.2, commit df9e89941d50419fd5bcf1de41e28097f1db49b2)
   Copyright (c) 2026 DietrichGebert
+- plow-ahead from https://github.com/BuilderIO/agent-native (commit 3ed3ef317706141dc27b38006514b320ea6f15b1)
+  Copyright (c) 2026 Builder.io, Inc.
+- careful from https://github.com/garrytan/gstack (v0.1.0, commit 9a0407d8e9b9564ac6c8821b827532f576372440)
+  Copyright (c) 2026 Garry Tan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -57,7 +57,7 @@ test("no model output: transcript plus snippet in the same paragraph", () => {
   assert.deepEqual(
     finalize({ rawTranscript: raw, llmText: null, decision: d("plan_first"), overrides: {} }),
     {
-      text: `um add a dark theme toggle to the settings page. ${PLAN}`,
+      text: normalize(`um add a dark theme toggle to the settings page. ${PLAN}`),
       via: "snippet",
     }
   );
@@ -72,7 +72,7 @@ test("rejected model output: transcript plus snippet, with the guard's reason", 
       overrides: {},
     }),
     {
-      text: `um add a dark theme toggle to the settings page. ${PLAN}`,
+      text: normalize(`um add a dark theme toggle to the settings page. ${PLAN}`),
       via: "snippet",
       rejected: "opener",
     }
@@ -87,7 +87,7 @@ test("valid model output is the cleaned text, with the snippet appended in code"
       decision: d("plan_first"),
       overrides: {},
     }),
-    { text: `Add a dark theme toggle to the settings page. ${PLAN}`, via: "llm" }
+    { text: normalize(`Add a dark theme toggle to the settings page. ${PLAN}`), via: "llm" }
   );
 });
 
