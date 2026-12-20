@@ -1,12 +1,12 @@
 # Builder brief (shared by every implementer agent)
 
-Repo: github.com/Metdez/Prompt-engineer (public), integration branch `integration` (NOT `main`; another contributor works on `main`). Main checkout: "/Users/zackhanna/Desktop/Prompt engineer " (the folder name ENDS WITH A SPACE; always quote it).
+Repo: github.com/Metdez/Prompt-engineer (public), integration branch `integration` (never `main`). Main checkout: "/Users/zackhanna/Desktop/Prompt engineer " (the folder name ENDS WITH A SPACE; always quote it).
 
 ## Setup
 1. `git -C "/Users/zackhanna/Desktop/Prompt engineer " fetch -q origin`
 2. `git -C "/Users/zackhanna/Desktop/Prompt engineer " worktree add ~/Desktop/pe-worktrees/<ticket> -b <ticket> origin/integration` and work ONLY in that worktree.
 3. `ln -s "/Users/zackhanna/Desktop/Prompt engineer /node_modules" ~/Desktop/pe-worktrees/<ticket>/node_modules`. Dependencies are being installed in the main checkout; they are ready when `node_modules/.pe-ready` exists there. Read and write code while you wait. Never run `npm install`/`npm ci` yourself and never add a dependency.
-4. Another contributor also pushes to `main`. Before you start, and again before opening your pull request, fetch and check that nobody has already built your ticket's files. If they have, build on their work or stop and report; never overwrite it.
+4. Work only from `integration`. Ignore `main` completely: never merge, cherry-pick, read or copy from `origin/main` (another person's separate work lives there and must not influence this branch).
 
 ## Read before coding
 - `CLAUDE.md` (product rules)
