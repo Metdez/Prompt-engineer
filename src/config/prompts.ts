@@ -30,7 +30,8 @@ export function getCleanupSystemPrompt(
   toneStyle?: DictationToneStyle | null,
   cleanupScript?: ChineseScriptTarget,
   promptTemplate?: string,
-  cleanupEnglishVariant?: EnglishVariantTarget
+  cleanupEnglishVariant?: EnglishVariantTarget,
+  modeInstruction?: string
 ): string {
   const overrideGlobalCustomPrompt = Boolean(toneStyle?.fromAppRule);
   const prompt = resolvePrompt("cleanup", {
@@ -52,10 +53,14 @@ export function getCleanupSystemPrompt(
     promptTemplate !== undefined
       ? Boolean(promptTemplate)
       : !overrideGlobalCustomPrompt && Boolean(useSettingsStore.getState().customPrompts.cleanup);
+  // Prompt Engine: the mode block goes last so the pre-warmed prefix stays cacheable.
+  const withMode = (p: string) => (modeInstruction ? `${p}\n\n${modeInstruction}` : p);
   if (usesCustomPrompt) {
-    return prompt;
+    return withMode(prompt);
   }
-  return appendDefaultCleanupLines(prompt, { language, cleanupEnglishVariant, toneStyle });
+  return withMode(
+    appendDefaultCleanupLines(prompt, { language, cleanupEnglishVariant, toneStyle })
+  );
 }
 
 /**
