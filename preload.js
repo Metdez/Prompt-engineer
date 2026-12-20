@@ -938,6 +938,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // System settings helpers for microphone/audio permissions
   requestMicrophoneAccess: () => ipcRenderer.invoke("request-microphone-access"),
   checkMicrophoneAccess: () => ipcRenderer.invoke("check-microphone-access"),
+  // PE-SEAM S11: camera permission for the onboarding step and the Settings switch
+  requestCameraAccess: () => ipcRenderer.invoke("request-camera-access"),
+  checkCameraAccess: () => ipcRenderer.invoke("check-camera-access"),
+  openCameraSettings: () => ipcRenderer.invoke("open-camera-settings"),
   getSystemDefaultMicrophone: (options) =>
     ipcRenderer.invoke("get-system-default-microphone", options),
   checkSystemAudioAccess: () => ipcRenderer.invoke("check-system-audio-access"),

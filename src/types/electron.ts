@@ -3562,6 +3562,9 @@ declare global {
       // System settings helpers
       requestMicrophoneAccess?: () => Promise<{ granted: boolean }>;
       checkMicrophoneAccess?: () => Promise<{ granted: boolean; status: string }>;
+      requestCameraAccess?: () => Promise<{ granted: boolean; status?: string }>; // PE-SEAM S11
+      checkCameraAccess?: () => Promise<{ granted: boolean; status: string }>; // PE-SEAM S11
+      openCameraSettings?: () => Promise<{ success: boolean; error?: string }>; // PE-SEAM S11
       getSystemDefaultMicrophone?: (options?: { refresh?: boolean; wait?: boolean }) => Promise<{
         name: string;
         nativeId?: string;

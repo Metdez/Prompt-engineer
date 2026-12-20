@@ -9382,6 +9382,7 @@ class IPCHandlers {
     const SYSTEM_SETTINGS_URLS = {
       darwin: {
         microphone: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+        camera: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera", // PE-SEAM S11
         sound: "x-apple.systempreferences:com.apple.preference.sound?input",
         accessibility:
           "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
@@ -9394,6 +9395,7 @@ class IPCHandlers {
       },
       win32: {
         microphone: "ms-settings:privacy-microphone",
+        camera: "ms-settings:privacy-webcam", // PE-SEAM S11
         sound: "ms-settings:sound",
         loginItems: "ms-settings:startupapps",
       },
@@ -9434,6 +9436,7 @@ class IPCHandlers {
     };
 
     ipcMain.handle("open-microphone-settings", () => openSystemSettings("microphone"));
+    ipcMain.handle("open-camera-settings", () => openSystemSettings("camera")); // PE-SEAM S11
     ipcMain.handle("open-sound-input-settings", () => openSystemSettings("sound"));
     ipcMain.handle("get-system-default-microphone", (_event, options = {}) =>
       resolveSystemDefaultMicrophone({
@@ -9615,6 +9618,20 @@ class IPCHandlers {
       }
       const granted = await systemPreferences.askForMediaAccess("microphone");
       return { granted };
+    });
+
+    // PE-SEAM S11: macOS asks once through askForMediaAccess; Windows has no prompt, only the privacy switch.
+    ipcMain.handle("request-camera-access", async () => {
+      if (process.platform === "darwin") {
+        return { granted: await systemPreferences.askForMediaAccess("camera") };
+      }
+      const status = systemPreferences.getMediaAccessStatus("camera");
+      return { granted: status === "granted", status };
+    });
+
+    ipcMain.handle("check-camera-access", () => {
+      const status = systemPreferences.getMediaAccessStatus("camera");
+      return { granted: status === "granted", status };
     });
 
     ipcMain.handle("check-microphone-access", () => {

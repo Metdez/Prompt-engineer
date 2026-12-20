@@ -1,9 +1,10 @@
 // Onboarding step content for camera permission (UI-05). The host passes the OS status
 // (systemPreferences.getMediaAccessStatus) and does the asking; skipping is an equal choice.
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/ui/button";
 import { Lock, Video } from "../../components/icons";
+import { useSettings } from "./useSettings";
 
 export type CameraPermission = "not-determined" | "granted" | "denied" | "restricted" | "unknown";
 
@@ -55,5 +56,37 @@ export function CameraStep({
         </Button>
       </div>
     </div>
+  );
+}
+
+/** The mounted onboarding step: asks the OS, records that it asked, or turns the camera off. */
+export function CameraOnboardingStep({ onDone }: { onDone: () => void }) {
+  const update = useSettings((s) => s.update);
+  const [status, setStatus] = useState<CameraPermission>("unknown");
+  useEffect(() => {
+    let live = true;
+    window.electronAPI
+      ?.checkCameraAccess?.()
+      .then((r) => live && setStatus((r?.status as CameraPermission) ?? "unknown"))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return (
+    <CameraStep
+      status={status}
+      onAllow={async () => {
+        const r = await window.electronAPI?.requestCameraAccess?.().catch(() => null);
+        update({ cameraEnabled: true, cameraAsked: true });
+        if (r && !r.granted) return setStatus("denied");
+        onDone();
+      }}
+      onSkip={() => {
+        update({ cameraEnabled: false });
+        onDone();
+      }}
+      onOpenSystemSettings={() => void window.electronAPI?.openCameraSettings?.()}
+    />
   );
 }

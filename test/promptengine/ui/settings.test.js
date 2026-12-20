@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const React = require("react");
-const { setup, mount, text, click, setValue, buttonByText } = require("./dom");
+const { setup, mount, text, click, setValue, buttonByText, flush } = require("./dom");
 
 async function page(t, storage, props = {}) {
   const env = await setup(t, "settings", ["/promptengine/ui/PromptEngineSettings.tsx"], storage);
@@ -26,16 +26,36 @@ test("lists the six modes in order, each with icon, colour chip, name and descri
 
 test("switches and the mode toggles are stored in pe.settings.v1", async (t) => {
   const p = await page(t);
-  await click(p.win, "Use camera");
-  assert.equal(p.stored().cameraEnabled, false);
+  await click(p.win, "Prompt Engine on");
+  assert.equal(p.stored().enabled, false);
+  await click(p.win, "Prompt Engine on");
   await click(p.win, "Rewrite with local model");
   assert.equal(p.stored().llmRewrite, false);
   await click(p.win, "Grill me on or off");
   assert.deepEqual(p.stored().disabled, ["grill_me"]);
   await click(p.win, "Grill me on or off");
   assert.deepEqual(p.stored().disabled, []);
-  await click(p.win, "Prompt Engine on");
-  assert.equal(p.stored().enabled, false);
+});
+
+test("the camera switch reads off until the OS permission was asked; turning it on asks first", async (t) => {
+  const p = await page(t);
+  const asked = [];
+  p.win.electronAPI = { requestCameraAccess: async () => (asked.push(1), { granted: true }) };
+  const sw = () => buttonByText(p.win, "Use camera");
+  assert.equal(sw().getAttribute("aria-checked"), "false", "on by default, but never asked");
+  assert.equal(buttonByText(p.win, "Teach a gesture").disabled, true);
+  await click(p.win, "Use camera");
+  await flush();
+  assert.equal(asked.length, 1, "the OS was asked");
+  assert.equal(p.stored().cameraEnabled, true);
+  assert.equal(p.stored().cameraAsked, true);
+  assert.equal(sw().getAttribute("aria-checked"), "true");
+  assert.equal(buttonByText(p.win, "Teach a gesture").disabled, false, "real teacher, camera on");
+  await click(p.win, "Use camera");
+  await flush();
+  assert.equal(p.stored().cameraEnabled, false);
+  assert.equal(asked.length, 1, "turning off asks nothing");
+  assert.equal(buttonByText(p.win, "Teach a gesture").disabled, true);
 });
 
 test("one native slider: plain-language value and a hint that changes with it", async (t) => {
@@ -90,6 +110,7 @@ test("stored settings from another version fall back to defaults", async (t) => 
 });
 
 test("Teach a gesture needs a teacher; without one the button is disabled", async (t) => {
-  const p = await page(t);
+  const asked = JSON.stringify({ version: 1, cameraEnabled: true, cameraAsked: true });
+  const p = await page(t, { "pe.settings.v1": asked }, { teacher: null });
   assert.equal(buttonByText(p.win, "Teach a gesture").disabled, true);
 });

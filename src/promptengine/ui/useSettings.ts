@@ -50,6 +50,7 @@ export function readSettings(raw: string | null): PESettings {
       typeof s === "number" && Number.isFinite(s) ? Math.min(1, Math.max(0, s)) : d.sensitivity,
     cameraEnabled: bool(v.cameraEnabled, d.cameraEnabled),
     ...(typeof v.camDeviceId === "string" ? { camDeviceId: v.camDeviceId } : {}),
+    ...(v.cameraAsked === true ? { cameraAsked: true } : {}),
     llmRewrite: bool(v.llmRewrite, d.llmRewrite),
     snippets: strings(v.snippets) ?? {},
     gestureMap: strings(v.gestureMap) ?? { ...d.gestureMap },
@@ -65,6 +66,10 @@ export function readLibrary(raw: string | null): GestureTemplate[] {
   return parsed.ok ? parsed.library.templates : [];
 }
 
+/** The camera may open only when it is switched on AND the OS permission has been asked (onboarding or the Settings switch). */
+export const cameraMayOpen = (s: Partial<PESettings> | null) =>
+  s?.cameraEnabled !== false && s?.cameraAsked === true;
+
 const read = (key: string) => {
   try {
     return globalThis.localStorage?.getItem(key) ?? null;
@@ -79,6 +84,9 @@ const write = (key: string, value: unknown) => {
     // storage full or blocked: the in-memory value still applies for this session
   }
 };
+
+/** Taught gestures (resting-hand samples included) for the recogniser a recording builds. Unreadable storage: []. */
+export const loadTaughtGestures = (): GestureTemplate[] => readLibrary(read(LIBRARY_KEY));
 
 interface SettingsState {
   settings: PESettings;

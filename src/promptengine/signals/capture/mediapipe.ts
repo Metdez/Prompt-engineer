@@ -8,6 +8,8 @@ export type Frame = TexImageSource;
 export interface VisionTasks {
   face(frame: Frame): FaceResultLike | null;
   hand(frame: Frame): GestureResultLike | null;
+  /** One still picture in IMAGE mode (no tracking carried over); the hand task returns to VIDEO mode after. */
+  handImage(frame: Frame): Promise<GestureResultLike | null>;
   close(): void;
 }
 
@@ -84,12 +86,38 @@ export async function loadVision(assets: VisionAssets, now: () => number = () =>
   }
   const f = guardTask((frame, ts) => face.detectForVideo(frame, ts), () => face.close(), now);
   const h = guardTask((frame, ts) => hand.recognizeForVideo(frame, ts), () => hand.close(), now);
+  let closed = false;
   return {
     face: f.run,
     hand: h.run,
+    async handImage(frame) {
+      if (closed) return null;
+      try {
+        await hand.setOptions({ runningMode: 'IMAGE' });
+        try {
+          return hand.recognize(frame);
+        } finally {
+          await hand.setOptions({ runningMode: 'VIDEO' });
+        }
+      } catch {
+        return null;
+      }
+    },
     close() {
+      closed = true;
       f.close();
       h.close();
     },
   };
+}
+
+/** The installed app's assets over the peasset:// scheme main.js serves from resources/mediapipe (03-RESEARCH). */
+export async function loadBundledVision(): Promise<VisionTasks> {
+  const bytes = async (name: string) => {
+    const r = await fetch(`peasset://mp/${name}`);
+    if (!r.ok) throw new Error(`MediaPipe asset ${name}: ${r.status}`);
+    return new Uint8Array(await r.arrayBuffer());
+  };
+  const [faceModel, handModel] = await Promise.all([bytes('face_landmarker.task'), bytes('gesture_recognizer.task')]);
+  return loadVision({ wasmBase: 'peasset://mp/wasm', faceModel, handModel });
 }

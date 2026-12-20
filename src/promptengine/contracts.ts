@@ -156,6 +156,8 @@ export interface PESettings {
   sensitivity: number;
   cameraEnabled: boolean;
   camDeviceId?: string;
+  /** true once the OS camera permission was asked (onboarding step or the Settings switch); the camera never opens before. */
+  cameraAsked?: boolean;
   llmRewrite: boolean;
   snippets: SnippetOverrides;
   gestureMap: Record<string, GestureTarget>;
@@ -178,6 +180,8 @@ export interface GestureLibraryFile {
 export interface TeacherFrame extends FrameFeatures {
   landmarks: number[] | null; // 42 numbers (21 x,y pairs, 0..1 in frame space) for drawing the hand
   recognized: string | null;
+  /** MediaPipe's label for the hand in `landmarks`; absent when it reported none. */
+  handedness?: "Left" | "Right";
 }
 
 export interface GestureTeacher {
@@ -186,8 +190,8 @@ export interface GestureTeacher {
   /** Shows the live picture in an element the UI owns. Mirroring is the UI's job. */
   attachPreview(video: HTMLVideoElement): void;
   onFrame(listener: (frame: TeacherFrame) => void): () => void;
-  /** Resolves with n normalised vectors. */
-  captureSamples(n: number, onProgress?: (captured: number, total: number) => void): Promise<number[][]>;
+  /** Resolves with the next n frames that show a hand (raw landmarks, as captureTemplate needs them). Rejects if stopped first. */
+  captureSamples(n: number, onProgress?: (captured: number, total: number) => void): Promise<TeacherFrame[]>;
   /** One still picture to one template vector; the picture is never stored. */
   fromImage(image: Blob): Promise<number[] | null>;
   /** Stops every camera track. */

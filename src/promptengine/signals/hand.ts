@@ -2,6 +2,7 @@
 export interface GestureResultLike {
   landmarks: { x: number; y: number }[][];
   gestures: { categoryName: string; score: number }[][];
+  handedness?: { categoryName: string }[][];
 }
 
 export interface HandFeatures {
@@ -10,6 +11,8 @@ export interface HandFeatures {
   /** The built-in MediaPipe label, unconfirmed (holding it steady is checked later). */
   gesture: { id: string; score: number } | null;
   wrist: { x: number; y: number };
+  /** MediaPipe's label for this hand, when it gave one. */
+  handedness?: 'Left' | 'Right';
 }
 
 /** The hand with the highest top-gesture score; null when no hand. "None" becomes a null gesture. */
@@ -22,7 +25,9 @@ export function handFeatures(r: GestureResultLike): HandFeatures | null {
   if (!marks || marks.length === 0) return null;
   const top = r.gestures[best]?.[0];
   const named = top && top.categoryName !== 'None' ? top : null;
+  const side = r.handedness?.[best]?.[0]?.categoryName;
   return {
+    ...(side === 'Left' || side === 'Right' ? { handedness: side } : {}),
     landmarks: marks.flatMap((p) => [p.x, p.y]),
     gesture: named ? { id: named.categoryName, score: named.score } : null,
     wrist: { x: marks[0].x, y: marks[0].y },
