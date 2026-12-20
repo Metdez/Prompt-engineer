@@ -78,7 +78,10 @@ const toHand = (f: TeacherFrame, aspect: number): { t: number; hand: HandObserva
 export const REST_CAP = GESTURE_DEFAULTS.library.maxVectors;
 
 /** Adds new resting samples to the saved ones instead of replacing them. */
-export function mergeRest(saved: GestureTemplate | undefined, fresh: GestureTemplate): GestureTemplate {
+export function mergeRest(
+  saved: GestureTemplate | undefined,
+  fresh: GestureTemplate
+): GestureTemplate {
   return { ...fresh, vectors: [...(saved?.vectors ?? []), ...fresh.vectors].slice(-REST_CAP) };
 }
 
@@ -246,7 +249,13 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
     const id = gestureId(name);
     const r = captureTemplate(pose, { id, label: name.trim(), target }, [...library, rest!]);
     if ("problems" in r) return setProblems(r.problems);
-    saveTemplates([mergeRest(library.find((g) => g.id === NONE_ID), rest!), r.template]);
+    saveTemplates([
+      mergeRest(
+        library.find((g) => g.id === NONE_ID),
+        rest!
+      ),
+      r.template,
+    ]);
     update({ gestureMap: { ...settings.gestureMap, [id]: target } });
     onDone();
   };

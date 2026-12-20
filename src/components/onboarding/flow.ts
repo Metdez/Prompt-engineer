@@ -21,7 +21,7 @@ export type OnboardingStepId =
   | "languages"
   | "use-cases"
   | "dictation-hotkey"
-  | "camera" // PE-SEAM UI4: camera permission, the last permission step; old sessions never name it
+  | "camera" // PE-SEAM UI5: camera permission, the last permission step; old sessions never name it
   /** No longer routed — tap/hold lives on dictation-hotkey. Kept so a session
       saved on it still parses and reconciles onto its neighbour. */
   | "activation-mode"
@@ -115,7 +115,7 @@ const ACCOUNT_ROUTE: OnboardingStepId[] = [
   "languages",
   "use-cases",
   "dictation-hotkey",
-  "camera", // PE-SEAM UI4
+  "camera", // PE-SEAM UI5
   "dictation-demo",
   "notes",
 ];
@@ -135,7 +135,7 @@ const STEP_ORDER: OnboardingStepId[] = [
   "use-cases",
   "dictation-hotkey",
   "activation-mode",
-  "camera", // PE-SEAM UI4 (after activation-mode so a session saved there still lands on dictation-hotkey)
+  "camera", // PE-SEAM UI5 (after activation-mode so a session saved there still lands on dictation-hotkey)
   "dictation-demo",
   "notes",
   "assistant-hotkey",
@@ -250,7 +250,13 @@ export function getOnboardingRoute(context: OnboardingRouteContext): OnboardingS
         // finalizeOnboarding registers dictationHotkey either way, and skipping
         // these steps shipped users who neither granted the mic nor knew their
         // trigger key.
-        (["auth", "permissions", "dictation-hotkey", "camera", "setup-choice"] as OnboardingStepId[]) // PE-SEAM UI4
+        ([
+          "auth",
+          "permissions",
+          "dictation-hotkey",
+          "camera",
+          "setup-choice",
+        ] as OnboardingStepId[]) // PE-SEAM UI5
       : [
           ...ACCOUNT_ROUTE,
           ...(context.agentAllowed

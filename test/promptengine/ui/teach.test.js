@@ -4,7 +4,11 @@ const React = require("react");
 const { setup, mount, text, click, setValue, buttonByText, flush } = require("./dom");
 // Synthetic hand model from the gesture tests: landmark numbers only, never camera data.
 const { makeHand, mulberry32, observe, POSES, OWNER } = require("../gestures/synth.ts");
-const { createGestureRecognizer } = require("../../../src/promptengine/gestures/index.ts");
+const { composeParts } = require("../../../src/promptengine/compose.ts");
+const { createHost } = require("../../../src/promptengine/host.ts");
+const { fakeWorld } = require("../signals/helpers/fakeMedia.ts");
+
+const ASKED = { version: 1, enabled: true, cameraEnabled: true, cameraAsked: true };
 
 // A fake K6 GestureTeacher: records calls; each capture plays the next pose as landmark frames.
 function fakeTeacher({
@@ -217,7 +221,10 @@ test("handedness is carried through: a capture that switches hands is refused", 
 
 test("new resting samples merge into the saved ones instead of replacing them", async (t) => {
   const old = Array.from({ length: 42 }, (_, i) => (i % 2 ? -0.5 : 0.25));
-  const seeded = { version: 1, templates: [{ id: "gesture:_none", label: "Resting hand", vectors: [old] }] };
+  const seeded = {
+    version: 1,
+    templates: [{ id: "gesture:_none", label: "Resting hand", vectors: [old] }],
+  };
   const d = await open(t, fakeTeacher(), { "pe.gestures.v1": JSON.stringify(seeded) });
   await teachThree(d);
   const none = JSON.parse(d.win.localStorage.getItem("pe.gestures.v1")).templates.find(
@@ -228,11 +235,21 @@ test("new resting samples merge into the saved ones instead of replacing them", 
 });
 
 test("mergeRest keeps at most 200 resting samples, newest last", async (t) => {
-  const { mergeRest, REST_CAP } = await setup(t, "teach-merge", ["/promptengine/ui/TeachGesture.tsx"]);
+  const { mergeRest, REST_CAP } = await setup(t, "teach-merge", [
+    "/promptengine/ui/TeachGesture.tsx",
+  ]);
   assert.equal(REST_CAP, 200);
   const v = (n) => Array.from({ length: 42 }, () => n / 1000);
-  const saved = { id: "gesture:_none", label: "Resting hand", vectors: Array.from({ length: 190 }, (_, i) => v(i)) };
-  const fresh = { id: "gesture:_none", label: "Resting hand", vectors: Array.from({ length: 24 }, (_, i) => v(500 + i)) };
+  const saved = {
+    id: "gesture:_none",
+    label: "Resting hand",
+    vectors: Array.from({ length: 190 }, (_, i) => v(i)),
+  };
+  const fresh = {
+    id: "gesture:_none",
+    label: "Resting hand",
+    vectors: Array.from({ length: 24 }, (_, i) => v(500 + i)),
+  };
   const merged = mergeRest(saved, fresh);
   assert.equal(merged.vectors.length, 200);
   assert.deepEqual(merged.vectors[0], v(14), "the oldest 14 drop");
@@ -240,27 +257,37 @@ test("mergeRest keeps at most 200 resting samples, newest last", async (t) => {
   assert.equal(mergeRest(undefined, fresh).vectors.length, 24);
 });
 
-test("a taught gesture round-trips storage to the recogniser and fires on a synthetic session", async (t) => {
-  const d = await open(t, fakeTeacher());
+test("a taught gesture round-trips storage to the recording's recogniser and fires on a synthetic session", async (t) => {
+  const d = await open(t, fakeTeacher(), { "pe.settings.v1": JSON.stringify(ASKED) });
   await teachThree(d);
-  const library = d.loadTaughtGestures();
-  assert.deepEqual(library.map((g) => g.id), ["gesture:_none", "gesture:three_fingers"]);
-  const run = (pose) => {
-    const step = createGestureRecognizer({ library });
-    const ids = new Set();
-    for (let ms = 0; ms <= 900; ms += 66) {
-      const out = step(ms, [observe(makeHand(pose, OWNER))]);
-      if (out) ids.add(out.id);
-    }
-    return [...ids];
+  // A recording through the composed host, reading the same storage the Teach flow wrote.
+  const session = async (pose) => {
+    const w = fakeWorld();
+    const vision = await w.deps.loadVision();
+    const hand = () => ({
+      landmarks: [makeHand(pose, OWNER)],
+      gestures: [[{ categoryName: "None", score: 0.9 }]],
+      handedness: [[{ categoryName: "Right" }]],
+    });
+    const parts = composeParts({
+      ...w.deps,
+      loadVision: async () => ({ ...vision, hand }),
+      storage: d.win.localStorage,
+    });
+    let timeline = null;
+    const stop = parts.capture.stop;
+    parts.capture.stop = () => (timeline = stop());
+    const host = createHost(parts);
+    host.begin({ source: "pushToTalk" });
+    await flush();
+    w.tick(60);
+    host.end();
+    const out = await host.finalize({ rawTranscript: "ship it", llmText: null });
+    return {
+      ids: [...new Set(timeline.frames.map((f) => f.gesture?.id).filter(Boolean))],
+      mode: out.decision.mode,
+    };
   };
-  assert.deepEqual(run(POSES.three), ["gesture:three_fingers"]);
-  assert.deepEqual(run(POSES.fist), [], "the resting hand fires nothing");
-});
-
-test("loadTaughtGestures returns [] for missing or unreadable storage", async (t) => {
-  const d = await open(t, fakeTeacher(), { "pe.gestures.v1": "{not json" });
-  assert.deepEqual(d.loadTaughtGestures(), []);
-  d.win.localStorage.removeItem("pe.gestures.v1");
-  assert.deepEqual(d.loadTaughtGestures(), []);
+  assert.deepEqual(await session(POSES.three), { ids: ["gesture:three_fingers"], mode: "swarm" });
+  assert.deepEqual((await session(POSES.fist)).ids, [], "the resting hand fires nothing");
 });

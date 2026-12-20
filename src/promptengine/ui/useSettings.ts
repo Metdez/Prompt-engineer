@@ -85,9 +85,6 @@ const write = (key: string, value: unknown) => {
   }
 };
 
-/** Taught gestures (resting-hand samples included) for the recogniser a recording builds. Unreadable storage: []. */
-export const loadTaughtGestures = (): GestureTemplate[] => readLibrary(read(LIBRARY_KEY));
-
 interface SettingsState {
   settings: PESettings;
   library: GestureTemplate[];

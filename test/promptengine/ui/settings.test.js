@@ -40,7 +40,7 @@ test("switches and the mode toggles are stored in pe.settings.v1", async (t) => 
 test("the camera switch reads off until the OS permission was asked; turning it on asks first", async (t) => {
   const p = await page(t);
   const asked = [];
-  p.win.electronAPI = { requestCameraAccess: async () => (asked.push(1), { granted: true }) };
+  p.win.electronAPI = { peRequestCameraAccess: async () => (asked.push(1), true) };
   const sw = () => buttonByText(p.win, "Use camera");
   assert.equal(sw().getAttribute("aria-checked"), "false", "on by default, but never asked");
   assert.equal(buttonByText(p.win, "Teach a gesture").disabled, true);

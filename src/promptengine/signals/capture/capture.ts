@@ -1,6 +1,6 @@
 import type { CameraState, FrameFeatures, SignalTimeline } from '../../contracts.ts';
 import { faceFeatures } from '../face.ts';
-import { handFeatures } from '../hand.ts';
+import { handFeatures, type GestureResultLike } from '../hand.ts';
 import { addSample, baselineStats, createVad, rmsToDb, zScore, type LoudnessBaseline } from '../loudness.ts';
 import { createMotionMeter, frameDiff } from '../motion.ts';
 import { createScheduler, TICK_MS } from '../scheduler.ts';
@@ -19,8 +19,14 @@ export interface CaptureDeps {
   onCameraState: (s: CameraState) => void;
   /** Called at most once per capture instance, the first time the camera cannot be used. */
   onCameraUnavailable: () => void;
-  /** Phase 4 seam: turns the raw per-tick label into a confirmed, held gesture. Default: pass through. */
-  confirmGesture?: (raw: { id: string; score: number } | null, t: number) => { id: string; score: number } | null;
+  /** Phase 4 seam: turns the raw per-tick label into a confirmed, held gesture. Default: pass through.
+   *  Also gets every hand MediaPipe returned (null when the task gave nothing) and the frame's width / height. */
+  confirmGesture?: (
+    raw: { id: string; score: number } | null,
+    t: number,
+    hands: GestureResultLike | null,
+    aspect: number,
+  ) => { id: string; score: number } | null;
   baselines: { load(micId: string): LoudnessBaseline; save(micId: string, b: LoudnessBaseline): void };
   // Injected for tests; the defaults are the browser ones.
   frames?: (stream: MediaStream) => FrameSource;
@@ -128,7 +134,8 @@ export function createCapture(deps: CaptureDeps): Capture {
             } else {
               const r = tasks.hand(frames.frame);
               input.hand = r ? handFeatures(r) : null;
-              input.gesture = confirm(input.hand?.gesture ?? null, t);
+              const v = frames.frame as HTMLVideoElement;
+              input.gesture = confirm(input.hand?.gesture ?? null, t, r, v.videoWidth / v.videoHeight || 4 / 3);
             }
             scheduler.report(task, now() - start);
           }

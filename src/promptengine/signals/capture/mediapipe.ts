@@ -111,13 +111,19 @@ export async function loadVision(assets: VisionAssets, now: () => number = () =>
   };
 }
 
-/** The installed app's assets over the peasset:// scheme main.js serves from resources/mediapipe (03-RESEARCH). */
+// Served from disk by the main process (src/promptengine/main/privacy.js); never a CDN.
+const ASSET_BASE = 'pe-asset://mediapipe';
+
+/** The installed app's MediaPipe: runtime and both models from ASSET_BASE. */
 export async function loadBundledVision(): Promise<VisionTasks> {
   const bytes = async (name: string) => {
-    const r = await fetch(`peasset://mp/${name}`);
-    if (!r.ok) throw new Error(`MediaPipe asset ${name}: ${r.status}`);
-    return new Uint8Array(await r.arrayBuffer());
+    const res = await fetch(`${ASSET_BASE}/${name}`);
+    if (!res.ok) throw new Error(`MediaPipe asset ${name}: ${res.status}`);
+    return new Uint8Array(await res.arrayBuffer());
   };
-  const [faceModel, handModel] = await Promise.all([bytes('face_landmarker.task'), bytes('gesture_recognizer.task')]);
-  return loadVision({ wasmBase: 'peasset://mp/wasm', faceModel, handModel });
+  return loadVision({
+    wasmBase: `${ASSET_BASE}/wasm`,
+    faceModel: await bytes('face_landmarker.task'),
+    handModel: await bytes('gesture_recognizer.task'),
+  });
 }

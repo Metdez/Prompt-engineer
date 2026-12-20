@@ -96,7 +96,7 @@ export function SnippetEditor({ id, onClose }: { id: string; onClose: () => void
 
 /** Turning the camera on asks the OS first (macOS shows its prompt once); the camera never opens before that. */
 export async function switchCamera(on: boolean, update: (patch: Partial<PESettings>) => void) {
-  if (on) await window.electronAPI?.requestCameraAccess?.().catch(() => null);
+  if (on) await window.electronAPI?.peRequestCameraAccess?.().catch(() => false);
   update(on ? { cameraEnabled: true, cameraAsked: true } : { cameraEnabled: false });
 }
 

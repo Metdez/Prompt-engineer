@@ -9620,15 +9620,7 @@ class IPCHandlers {
       return { granted };
     });
 
-    // PE-SEAM S11: macOS asks once through askForMediaAccess; Windows has no prompt, only the privacy switch.
-    ipcMain.handle("request-camera-access", async () => {
-      if (process.platform === "darwin") {
-        return { granted: await systemPreferences.askForMediaAccess("camera") };
-      }
-      const status = systemPreferences.getMediaAccessStatus("camera");
-      return { granted: status === "granted", status };
-    });
-
+    // PE-SEAM S11: the onboarding camera step shows the OS status; asking is pe-request-camera-access (main.js).
     ipcMain.handle("check-camera-access", () => {
       const status = systemPreferences.getMediaAccessStatus("camera");
       return { granted: status === "granted", status };

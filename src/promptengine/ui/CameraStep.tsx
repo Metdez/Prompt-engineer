@@ -77,9 +77,9 @@ export function CameraOnboardingStep({ onDone }: { onDone: () => void }) {
     <CameraStep
       status={status}
       onAllow={async () => {
-        const r = await window.electronAPI?.requestCameraAccess?.().catch(() => null);
+        const granted = await window.electronAPI?.peRequestCameraAccess?.().catch(() => false);
         update({ cameraEnabled: true, cameraAsked: true });
-        if (r && !r.granted) return setStatus("denied");
+        if (granted === false) return setStatus("denied");
         onDone();
       }}
       onSkip={() => {

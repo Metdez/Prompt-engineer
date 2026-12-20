@@ -1,4 +1,4 @@
-// The mounted camera onboarding step (PE-SEAM UI4) and the onboarding session it joins.
+// The mounted camera onboarding step (PE-SEAM UI5) and the onboarding session it joins.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const React = require("react");
@@ -12,7 +12,7 @@ async function step(t, { status = "not-determined", granted = true } = {}) {
   const asked = [];
   env.win.electronAPI = {
     checkCameraAccess: async () => ({ granted: status === "granted", status }),
-    requestCameraAccess: async () => (asked.push(1), { granted }),
+    peRequestCameraAccess: async () => (asked.push(1), granted),
     openCameraSettings: async () => ({ success: true }),
   };
   let done = 0;
@@ -72,8 +72,12 @@ test("the camera step follows the dictation hotkey on both routes", async () => 
 });
 
 test("sessions saved before the camera step resume where they were", async () => {
-  const { parseOnboardingSession, getOnboardingRoute, reconcileStepWithRoute, getNextOnboardingStep } =
-    await flow();
+  const {
+    parseOnboardingSession,
+    getOnboardingRoute,
+    reconcileStepWithRoute,
+    getNextOnboardingStep,
+  } = await flow();
   const route = getOnboardingRoute({ authPath: "guest", setupMode: null, agentAllowed: true });
   // Shape written by the build before this change: no camera step, no resume block.
   const old = (currentStepId, history) =>
@@ -103,6 +107,8 @@ test("sessions saved before the camera step resume where they were", async () =>
   const legacy = parseOnboardingSession(old("activation-mode", ["auth", "permissions"]));
   assert.equal(reconcileStepWithRoute(legacy.currentStepId, route), "dictation-hotkey");
 
-  const onCamera = parseOnboardingSession(old("camera", ["auth", "permissions", "dictation-hotkey"]));
+  const onCamera = parseOnboardingSession(
+    old("camera", ["auth", "permissions", "dictation-hotkey"])
+  );
   assert.equal(onCamera.currentStepId, "camera");
 });

@@ -26,3 +26,19 @@ export function HistoryModeRow({ result }: { result: PromptResult }) {
     </div>
   );
 }
+
+/** A saved history row as the row part; rows saved with Prompt Engine off have no mode and show nothing. */
+export function HistoryRowMode({
+  row,
+}: {
+  row: { text: string; raw_text: string | null; mode?: string | null; via?: PromptResult["via"] | null };
+}) {
+  if (!row.mode) return null;
+  const decision = { mode: row.mode, confidence: 0, evidence: [], sensitivity: 0 };
+  const result = { text: row.text, rawTranscript: row.raw_text ?? row.text, decision, via: row.via ?? "passthrough", at: 0 };
+  return (
+    <div className="mt-2">
+      <HistoryModeRow result={result} />
+    </div>
+  );
+}

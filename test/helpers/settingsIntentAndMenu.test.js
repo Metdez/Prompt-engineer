@@ -77,6 +77,8 @@ function loadWindowManager() {
     "./onboardingInputPolicy": {},
     "./hotkeyRepeatGate": {},
     "./transformSlots": require("../../src/helpers/transformSlots"),
+    // Recorded exception in FORK-DIFFS.md: the main process imports the hotkeys reducer.
+    "../promptengine/hotkeys/reducer": require("../../src/promptengine/hotkeys/reducer"),
     url: require("node:url"),
   };
   const module = { exports: {} };

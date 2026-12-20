@@ -101,3 +101,14 @@ test("Windows: Alt+Space is ignored during a Right Alt hold, even after an inter
     assert.equal(manager.winPushState, null);
   });
 });
+
+// A dictation key saved before Prompt Engine (e.g. a lone F8 used for push-to-talk)
+// still starts dictation on Windows: it now toggles instead of doing nothing.
+test("Windows: a saved lone regular key such as F8 toggles dictation", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 10000 });
+  await withPlatform("win32", async () => {
+    const { manager, sent } = makeManager();
+    await manager.createHotkeyCallback()("F8");
+    assert.deepEqual(sent, ["prepare-dictation", "toggle-dictation"]);
+  });
+});
