@@ -7660,6 +7660,7 @@
       "modesGroup": "Modes",
       "snippetsGroup": "Snippets",
       "unavailable": "The camera isn't available. Check that no other app is using it.",
+      "recording": "A recording is in progress. Try again when it ends.",
       "hint": {
         "frames": "Keep your whole hand in view.",
         "still": "Hold the hand still.",

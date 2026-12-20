@@ -326,6 +326,7 @@ const { createRegistryLoader } = require("./src/helpers/registryLoader");
 const { registerRegistryIpc } = require("./src/helpers/registryIpc");
 const { replaceRegistryData, bundledRegistryData } = require("./src/models/registryData.js");
 const { configureInstalledModels, withInstalledModels } = require("./src/helpers/installedModels");
+const { CATALOG_APP_VERSION } = require("./src/models/catalogAppVersion");
 const { withTrustedDownloads } = require("./src/helpers/registryDownloadTrust");
 const registryTrustedKeys = require("./src/models/registryTrustedKeys.json");
 let registryLoader = null;
@@ -1574,13 +1575,13 @@ async function startApp() {
     },
     clientContract: registryMetadata.clientContract,
     trustedKeys: registryTrustedKeys,
-    appVersion: app.getVersion(),
+    appVersion: CATALOG_APP_VERSION,
     applySnapshot: (snapshot) =>
       replaceRegistryData({
         ...snapshot,
         // Installed records pass the same download checks as the catalog.
         data: withTrustedDownloads(
-          withInstalledModels(snapshot.data, app.getVersion()),
+          withInstalledModels(snapshot.data, CATALOG_APP_VERSION),
           bundledRegistryData,
           (id) => debugLogger.warn("Refused a catalog download from an untrusted source", { id })
         ),
@@ -2002,6 +2003,9 @@ async function startApp() {
     });
   }
 
+  void require("./src/helpers/updateNotice")
+    .startUpdateNotice({ userDataPath: app.getPath("userData"), currentVersion: app.getVersion() })
+    .catch((error) => debugLogger.warn("Update notice failed", { error: error.message }));
 
   trayManager.setWindows(windowManager.mainWindow, windowManager.controlPanelWindow);
   trayManager.setWindowManager(windowManager);

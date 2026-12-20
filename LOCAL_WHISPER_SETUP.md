@@ -39,7 +39,7 @@ GPU runtimes are downloaded on demand with SHA-256-verified checksums. If one fa
 OpenWhispr uses whisper.cpp, a high-performance C++ implementation of OpenAI's Whisper model:
 
 1. whisper.cpp binary is bundled with the app (or uses system installation as fallback)
-2. GGML models are downloaded on first use to `~/.cache/openwhispr/whisper-models/`
+2. GGML models are downloaded on first use to `~/.cache/prompt-engine/whisper-models/`
 3. Audio is processed locally using FFmpeg (bundled with the app)
 
 ## Requirements
@@ -66,7 +66,7 @@ npm run download:whisper-cpp:all
 
 | Data   | macOS                                 | Windows                                           | Linux                                 |
 | ------ | ------------------------------------- | ------------------------------------------------- | ------------------------------------- |
-| Models | `~/.cache/openwhispr/whisper-models/` | `%USERPROFILE%\.cache\openwhispr\whisper-models\` | `~/.cache/openwhispr/whisper-models/` |
+| Models | `~/.cache/prompt-engine/whisper-models/` | `%USERPROFILE%\.cache\prompt-engine\whisper-models\` | `~/.cache/prompt-engine/whisper-models/` |
 
 ## Troubleshooting
 

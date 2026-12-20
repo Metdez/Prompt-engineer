@@ -7684,6 +7684,7 @@
       "modesGroup": "Modos",
       "snippetsGroup": "Fragmentos",
       "unavailable": "La cámara no está disponible. Comprueba que ninguna otra app la esté usando.",
+      "recording": "Hay una grabación en curso. Vuelve a intentarlo cuando termine.",
       "hint": {
         "frames": "Mantén toda la mano a la vista.",
         "still": "Mantén la mano quieta.",

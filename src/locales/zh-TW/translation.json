@@ -7660,6 +7660,7 @@
       "modesGroup": "模式",
       "snippetsGroup": "片段",
       "unavailable": "相機無法使用。請確認沒有其他應用程式正在使用它。",
+      "recording": "正在錄音。錄音結束後請再試一次。",
       "hint": {
         "frames": "讓整隻手保持在畫面中。",
         "still": "保持手不動。",

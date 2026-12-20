@@ -7684,6 +7684,7 @@
       "modesGroup": "Modalità",
       "snippetsGroup": "Snippet",
       "unavailable": "La fotocamera non è disponibile. Controlla che nessun'altra app la stia usando.",
+      "recording": "È in corso una registrazione. Riprova quando è terminata.",
       "hint": {
         "frames": "Tieni tutta la mano nell'inquadratura.",
         "still": "Tieni ferma la mano.",

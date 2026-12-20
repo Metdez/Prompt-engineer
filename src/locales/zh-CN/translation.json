@@ -7660,6 +7660,7 @@
       "modesGroup": "模式",
       "snippetsGroup": "片段",
       "unavailable": "摄像头不可用。请确认没有其他应用正在使用它。",
+      "recording": "正在录音。录音结束后请重试。",
       "hint": {
         "frames": "让整只手保持在画面中。",
         "still": "保持手不动。",

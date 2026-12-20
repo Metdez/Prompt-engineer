@@ -38,6 +38,12 @@
     !insertmacro DeleteAutoStartEntry "io.github.metdez.promptengine.staging"
     !insertmacro DeleteAutoStartEntry "io.github.metdez.promptengine.development"
     nsExec::ExecToLog 'netsh advfirewall firewall delete rule name="${SHERPA_FIREWALL_RULE}"'
-    ; Never delete $PROFILE\.cache\openwhispr: a real OpenWhispr install shares it.
+    ; Our own cache folder (never $PROFILE\.cache\openwhispr, which a real OpenWhispr install owns).
+    StrCpy $0 "$PROFILE\.cache\prompt-engine\models"
+    IfFileExists "$0\*.*" 0 +3
+      RMDir /r "$0"
+      DetailPrint "Removed Prompt Engine cached models"
+    StrCpy $1 "$PROFILE\.cache\prompt-engine"
+    RMDir "$1"
   ${endIf}
 !macroend

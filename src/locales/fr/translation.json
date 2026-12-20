@@ -7690,6 +7690,7 @@
       "modesGroup": "Modes",
       "snippetsGroup": "Extraits",
       "unavailable": "La caméra n'est pas disponible. Vérifiez qu'aucune autre app ne l'utilise.",
+      "recording": "Un enregistrement est en cours. Réessayez quand il sera terminé.",
       "hint": {
         "frames": "Gardez toute la main dans le cadre.",
         "still": "Gardez la main immobile.",
