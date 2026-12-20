@@ -25,10 +25,12 @@ Upstream code reaches Prompt Engine only through `src/promptengine/host.ts` (the
 | S6 | `src/helpers/database.js`, `src/types/electron.ts` | `ALTER TABLE` block; `saveTranscription` | Nullable `mode` and `via` columns (additive try/catch pattern); `via` accepts only `llm`/`snippet`/`passthrough`. `raw_text` already keeps the original. | 9 |
 | S7 | `main.js` | after `require("./src/helpers/environment")`; `installManagedNetworkGuard` call in `startApp` | `registerAssetScheme` before ready; the guard's `isAllowed` also refuses MediaPipe telemetry (upstream's guard owns the session's one `onBeforeRequest` listener); `restrictMediaPermission(defaultSession, dev URL)`; `pe-asset://mediapipe/*` served from `resources/mediapipe` (dev) or `<resources>/mediapipe` (packaged) with `application/wasm`; IPC `pe-request-camera-access`. Helpers in `src/promptengine/main/privacy.js`. | 9 |
 | S8 | `electron-builder.json`, `resources/mac/entitlements.mac.plist`, `package.json` | `extraResources`, `mac.extendInfo`; plist (both `entitlements` keys point at it); `pre*` scripts | `resources/mediapipe/` → `mediapipe/`; `NSCameraUsageDescription`; `com.apple.security.device.camera`; `npm run download:mediapipe` in `prestart`, `predev:main`, `prebuild`, `prebuild:mac`, `prebuild:win`, `prepack`, `predist`. | 9 |
-| S11 | `preload.js` | `electronAPI` | `peRequestCameraAccess()` for the settings camera switch (macOS prompt; true elsewhere). | 9 |
+| S11 | `preload.js` | `electronAPI` | `peRequestCameraAccess()` for the Settings camera switch and the onboarding camera step (macOS prompt; true elsewhere). | 9 |
 | UI2 | `src/App.jsx`; `src/hooks/useAudioRecording.js` | dictation window root; S4 | `<PEOverlay/>` mount (it subscribes to the host for the chip); `setResult(promptEngine.lastResult())` after finalize for the toast. | 7 / 9 |
 | UI3 | `src/components/SettingsPage.tsx` | settings sections | `<PromptEngineSettings/>` mount. | 7 |
 | UI4 | `src/components/ui/TranscriptionItem.tsx` | under the transcript text | `<HistoryRowMode row={item}/>`: mode tag and "Copy original"; nothing for rows saved with Prompt Engine off. | 9 |
+| UI5 | `src/components/onboarding/flow.ts`, `src/components/OnboardingFlow.tsx` | `OnboardingStepId` union, both routes, `STEP_ORDER`; `renderStep` switch, `choiceStep` | `"camera"` step after `dictation-hotkey` (in `STEP_ORDER` after `activation-mode`, so a session saved there reconciles as before). Old sessions never name it and still parse. The step owns its buttons: Allow asks the OS and sets `cameraAsked`; "Continue without camera" sets `cameraEnabled: false`. | teacher |
+| S11 | `src/helpers/ipcHandlers.js`, `preload.js`, `src/types/electron.ts` | next to `check-microphone-access`; `SYSTEM_SETTINGS_URLS` | `checkCameraAccess()` (OS status for the onboarding step) and `openCameraSettings()` (`Privacy_Camera`, `ms-settings:privacy-webcam`; deep links unverified). | teacher |
 
 The real parts are composed in `src/promptengine/compose.ts` (capture with the gesture recogniser in its `confirmGesture` hook, `decide`, the prompt layer, settings parsed by `ui/useSettings.ts` from `pe.settings.v1`; nothing stored = off). `host.ts` builds the app instance from it.
 
@@ -39,13 +41,13 @@ UI mounts:
 - `src/App.jsx` and `src/hooks/useAudioRecording.js` import `promptengine/ui/overlay` (UI2). Owner: 7 / 9.
 - `src/components/SettingsPage.tsx` imports `../promptengine/ui/PromptEngineSettings` (UI3). Owner: 7.
 - `src/components/ui/TranscriptionItem.tsx` imports `../../promptengine/ui/HistoryMode` (UI4). Owner: 9.
+- `src/components/OnboardingFlow.tsx` imports `../promptengine/ui/CameraStep` (UI5). Owner: teacher.
 
 Main-process exceptions, since the renderer facade cannot serve the main process:
 
 - `src/helpers/windowManager.js` requires `../promptengine/hotkeys/reducer` (hotkeys PR #7). Owner: 8.
 - `main.js` requires `./src/promptengine/main/privacy.js` (S7). Owner: 9.
 
-Not wired yet: S10 onboarding mount (ticket `teacher`).
 
 ## Upstream files we have edited
 
@@ -79,6 +81,7 @@ As of this commit (seam rows in bold; everything else is listed for the area tha
 | `test/components/localSetupSettings.test.js`, `test/components/localSetupStep.test.js`, `test/components/openwhisprLocalModels.test.js`, `test/config/localSetup.test.js` | Upstream tests updated for the catalogue change | 6 |
 | `package.json`, `package-lock.json`, `electron-builder.json`, `main.js`, `cleanup.js`, `src/index.html`, `src/helpers/autoStartPolicy.js`, `src/helpers/secretCrypto.js`, `src/helpers/menuManager.js`, `resources/nsis/installer.nsh`, `src/locales/*/translation.json` (12 files) | Rebrand: name `Prompt Engine`, package `prompt-engine`, app id `io.github.metdez.promptengine`, scheme `promptengine`, keychain service, ad-hoc mac identity; installer no longer deletes `~/.cache/openwhispr`. Strings naming upstream-run services (OpenWhispr Cloud, its GitHub App, its model list, its models, its invoices) keep "OpenWhispr". | 1 |
 | `test/components/localOffInstalledModels.test.js`, `test/components/meetingRecordingMountSaver.test.js`, `test/helpers/autoStartPolicy.test.js`, `test/helpers/cleanupFailureToast.test.js`, `test/helpers/connectors/salesforceConnector.test.js`, `test/helpers/hotkeyActivationMode.test.js`, `test/helpers/hotkeyModeInfoIpc.test.js`, `test/helpers/hotkeyModifierOnlyNative.test.js`, `test/helpers/menuManager.test.js`, `test/helpers/singleInstanceStartup.test.js`, `test/helpers/useAudioRecordingInterruptedRecovery.test.js` | Upstream tests updated for the rebrand | 1 |
+| **`src/components/onboarding/flow.ts`**, **`src/components/OnboardingFlow.tsx`**, **`src/helpers/ipcHandlers.js`**, **`preload.js`**, **`src/types/electron.ts`**, `test/components/onboardingFlow.test.js` | **UI5** camera onboarding step; **S11** camera status IPC and System Settings link; route and progress counts in the upstream test | teacher |
 | `test/components/directionalContentPolicy.test.js`, `test/components/meetingHotkeyClear.test.js`, `test/components/settingsSpeechOwnership.test.js`, `test/helpers/controlPanelReopen.test.js`, `test/helpers/hotkeyActivationMode.test.js`, `test/helpers/hotkeyEventLog.test.js`, `test/helpers/hotkeyStartup.test.js`, `test/helpers/windowManagerDictationWindow.test.js`, `test/native/windowsKeyListenerHotkey.c` (new) | Upstream tests updated or added for the hotkey change | 8 |
 
 ## Strip freeze list

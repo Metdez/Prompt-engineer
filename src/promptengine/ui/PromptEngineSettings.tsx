@@ -20,13 +20,14 @@ import {
   SectionHeader,
 } from "../../components/ui/SettingsSection";
 import { Lock, RotateCcw } from "../../components/icons";
-import { MODES, type GestureTeacher } from "../contracts.ts";
+import { MODES, type GestureTeacher, type PESettings } from "../contracts.ts";
 import { SNIPPET_DEFAULTS, setSnippet, snippetFor, resetSnippet } from "../prompt/snippets.ts";
 import { PASTE_TARGET_CHARS } from "../prompt/normalize.ts";
 import { isNegative } from "../gestures/knn.ts";
 import { ModeChip, modeStyle, ModeIcon, useModeLabel } from "./modes";
-import { useSettings } from "./useSettings";
+import { cameraMayOpen, useSettings } from "./useSettings";
 import { TeachGestureDialog } from "./TeachGesture";
+import { gestureTeacher } from "../signals/capture/teacher.ts";
 
 export const sensitivityZone = (v: number) => (v < 0.34 ? "fewer" : v < 0.67 ? "balanced" : "more");
 
@@ -93,7 +94,17 @@ export function SnippetEditor({ id, onClose }: { id: string; onClose: () => void
   );
 }
 
-export function PromptEngineSettings({ teacher }: { teacher?: GestureTeacher }) {
+/** Turning the camera on asks the OS first (macOS shows its prompt once); the camera never opens before that. */
+export async function switchCamera(on: boolean, update: (patch: Partial<PESettings>) => void) {
+  if (on) await window.electronAPI?.peRequestCameraAccess?.().catch(() => false);
+  update(on ? { cameraEnabled: true, cameraAsked: true } : { cameraEnabled: false });
+}
+
+export function PromptEngineSettings({
+  teacher = gestureTeacher,
+}: {
+  teacher?: GestureTeacher | null;
+}) {
   const { t } = useTranslation();
   const label = useModeLabel();
   const settings = useSettings((s) => s.settings);
@@ -103,6 +114,7 @@ export function PromptEngineSettings({ teacher }: { teacher?: GestureTeacher }) 
   const [teaching, setTeaching] = useState(false);
   const zone = sensitivityZone(settings.sensitivity);
   const taught = library.filter((g) => !isNegative(g.id));
+  const camera = cameraMayOpen(settings);
 
   return (
     <div className="pe-root space-y-6">
@@ -127,8 +139,8 @@ export function PromptEngineSettings({ teacher }: { teacher?: GestureTeacher }) 
               description={t("promptEngine.settings.cameraDescription")}
             >
               <Toggle
-                checked={settings.cameraEnabled}
-                onChange={(cameraEnabled) => update({ cameraEnabled })}
+                checked={camera}
+                onChange={(on) => void switchCamera(on, update)}
                 ariaLabel={t("promptEngine.settings.camera")}
               />
             </SettingsRow>
@@ -260,7 +272,7 @@ export function PromptEngineSettings({ teacher }: { teacher?: GestureTeacher }) 
             <Button
               variant="outline"
               size="sm"
-              disabled={!teacher}
+              disabled={!teacher || !camera}
               onClick={() => setTeaching(true)}
             >
               {t("promptEngine.teach.open")}

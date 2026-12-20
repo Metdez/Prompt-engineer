@@ -24,6 +24,7 @@ import {
 import { captureTemplate } from "../gestures/teach.ts";
 import type { HandObservation } from "../gestures/geometry.ts";
 import { NONE_ID } from "../gestures/knn.ts";
+import { GESTURE_DEFAULTS } from "../gestures/defaults.ts";
 import { SNIPPET_DEFAULTS } from "../prompt/snippets.ts";
 import { useModeLabel } from "./modes";
 import { useSettings } from "./useSettings";
@@ -57,8 +58,7 @@ export function gestureId(name: string, now = Date.now()): `gesture:${string}` {
   return `gesture:${slug || `g${now.toString(36)}`}`;
 }
 
-// K6 landmarks are 21 x,y pairs in frame space. The capture side does not report handedness,
-// so every frame is labelled the same and captureTemplate's same-hand check is moot here.
+// K6 landmarks are 21 x,y pairs in frame space. A frame without a handedness label counts as a right hand.
 const toHand = (f: TeacherFrame, aspect: number): { t: number; hand: HandObservation | null } => ({
   t: f.t,
   hand: f.landmarks
@@ -67,12 +67,23 @@ const toHand = (f: TeacherFrame, aspect: number): { t: number; hand: HandObserva
           x: f.landmarks![2 * i],
           y: f.landmarks![2 * i + 1],
         })),
-        handedness: "Right",
+        handedness: f.handedness ?? "Right",
         canned: f.recognized ? { label: f.recognized, score: 1 } : null,
         aspect,
       }
     : null,
 });
+
+/** Resting-hand samples kept across teaches; the newest win. Matches the library parser's per-template limit. */
+export const REST_CAP = GESTURE_DEFAULTS.library.maxVectors;
+
+/** Adds new resting samples to the saved ones instead of replacing them. */
+export function mergeRest(
+  saved: GestureTemplate | undefined,
+  fresh: GestureTemplate
+): GestureTemplate {
+  return { ...fresh, vectors: [...(saved?.vectors ?? []), ...fresh.vectors].slice(-REST_CAP) };
+}
 
 const BONES = [
   [0, 1],
@@ -166,7 +177,6 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
   const [target, setTarget] = useState<GestureTarget>(MODES[0].id);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const frames = useRef<TeacherFrame[] | null>(null);
 
   // Every exit path releases the camera: unmount covers dialog close and save.
   useEffect(() => {
@@ -181,10 +191,7 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
   useEffect(() => {
     if (!cameraOn) return;
     if (videoRef.current) teacher.attachPreview(videoRef.current);
-    return teacher.onFrame((f) => {
-      drawHand(canvasRef.current, f.landmarks);
-      frames.current?.push(f);
-    });
+    return teacher.onFrame((f) => drawHand(canvasRef.current, f.landmarks));
   }, [cameraOn, teacher]);
 
   const stopCamera = () => {
@@ -207,14 +214,13 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
   };
 
   const capture = async () => {
-    frames.current = [];
     setBusy(true);
     setDone(0);
     setProblems([]);
+    let got: TeacherFrame[];
     try {
-      await teacher.captureSamples(SAMPLES, (n) => setDone(n));
+      got = await teacher.captureSamples(SAMPLES, (n) => setDone(n));
     } catch {
-      frames.current = null;
       setBusy(false);
       stopCamera();
       setUnavailable(true);
@@ -222,8 +228,7 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
     }
     const v = videoRef.current;
     const aspect = v?.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 4 / 3;
-    const hands = (frames.current ?? []).map((f) => toHand(f, aspect));
-    frames.current = null;
+    const hands = got.map((f) => toHand(f, aspect));
     setBusy(false);
     if (step === "rest") {
       const r = captureTemplate(hands, { id: NONE_ID, label: "Resting hand" }, []);
@@ -244,7 +249,13 @@ function TeachFlow({ teacher, onDone }: { teacher: GestureTeacher; onDone: () =>
     const id = gestureId(name);
     const r = captureTemplate(pose, { id, label: name.trim(), target }, [...library, rest!]);
     if ("problems" in r) return setProblems(r.problems);
-    saveTemplates([rest!, r.template]);
+    saveTemplates([
+      mergeRest(
+        library.find((g) => g.id === NONE_ID),
+        rest!
+      ),
+      r.template,
+    ]);
     update({ gestureMap: { ...settings.gestureMap, [id]: target } });
     onDone();
   };

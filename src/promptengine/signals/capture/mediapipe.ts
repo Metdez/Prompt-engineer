@@ -8,6 +8,8 @@ export type Frame = TexImageSource;
 export interface VisionTasks {
   face(frame: Frame): FaceResultLike | null;
   hand(frame: Frame): GestureResultLike | null;
+  /** One still picture in IMAGE mode (no tracking carried over); the hand task returns to VIDEO mode after. */
+  handImage(frame: Frame): Promise<GestureResultLike | null>;
   close(): void;
 }
 
@@ -84,12 +86,44 @@ export async function loadVision(assets: VisionAssets, now: () => number = () =>
   }
   const f = guardTask((frame, ts) => face.detectForVideo(frame, ts), () => face.close(), now);
   const h = guardTask((frame, ts) => hand.recognizeForVideo(frame, ts), () => hand.close(), now);
+  let closed = false;
   return {
     face: f.run,
     hand: h.run,
+    async handImage(frame) {
+      if (closed) return null;
+      try {
+        await hand.setOptions({ runningMode: 'IMAGE' });
+        try {
+          return hand.recognize(frame);
+        } finally {
+          await hand.setOptions({ runningMode: 'VIDEO' });
+        }
+      } catch {
+        return null;
+      }
+    },
     close() {
+      closed = true;
       f.close();
       h.close();
     },
   };
+}
+
+// Served from disk by the main process (src/promptengine/main/privacy.js); never a CDN.
+const ASSET_BASE = 'pe-asset://mediapipe';
+
+/** The installed app's MediaPipe: runtime and both models from ASSET_BASE. */
+export async function loadBundledVision(): Promise<VisionTasks> {
+  const bytes = async (name: string) => {
+    const res = await fetch(`${ASSET_BASE}/${name}`);
+    if (!res.ok) throw new Error(`MediaPipe asset ${name}: ${res.status}`);
+    return new Uint8Array(await res.arrayBuffer());
+  };
+  return loadVision({
+    wasmBase: `${ASSET_BASE}/wasm`,
+    faceModel: await bytes('face_landmarker.task'),
+    handModel: await bytes('gesture_recognizer.task'),
+  });
 }
