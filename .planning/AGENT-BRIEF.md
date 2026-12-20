@@ -30,3 +30,6 @@ Repo: github.com/Metdez/Prompt-engineer (public), branch `main`. Main checkout: 
 
 ## Report (your final message)
 What merged (PR number), what you ran and the exact pass/fail counts, what you did not check, anything that needs the owner, any contract change. Plain statements; no claims beyond what you ran.
+
+## Node
+The project needs Node 24. It is installed at `~/.local/node24/bin`; start every shell command with `export PATH="$HOME/.local/node24/bin:$PATH"`.
