@@ -2107,6 +2107,10 @@ async function startApp() {
   trayManager.setCreateControlPanelCallback(() => windowManager.createControlPanelWindow());
   await trayManager.createTray();
 
+  if (process.env.NODE_ENV === "development") {
+    setTimeout(() => windowManager.openSettings(), 1500);
+  }
+
   updateManager.checkForUpdatesOnStartup();
 
   if (process.platform === "darwin") {

@@ -218,8 +218,16 @@ class WindowManager {
     dictationContents.on("render-process-gone", releaseDictation);
     dictationContents.on("destroyed", releaseDictation);
     this.mainWindow.webContents.on("did-finish-load", () => {
-      // A reload has not resolved its route yet. AppRouter releases this gate
-      // after it renders the normal app; fresh onboarding keeps it active.
+      if (process.env.NODE_ENV === "development") {
+        this.mainWindow.webContents.executeJavaScript(`
+          if (!localStorage.getItem("onboardingCompleted")) {
+            localStorage.setItem("onboardingCompleted", "true");
+            localStorage.setItem("skipAuth", "true");
+            localStorage.setItem("authenticationSkipped", "true");
+            location.reload();
+          }
+        `);
+      }
       this.setOnboardingActive(true);
       this.endOnboardingDemo();
       this.mainWindow.setTitle(i18nMain.t("window.voiceRecorderTitle"));
