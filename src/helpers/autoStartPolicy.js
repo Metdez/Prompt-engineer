@@ -6,7 +6,7 @@
 // autostart entry's Exec line; macOS reports it through wasOpenedAtLogin.
 
 const HIDDEN_LAUNCH_FLAG = "--hidden";
-const BASE_WINDOWS_APP_ID = "com.gizmolabs.openwhispr";
+const BASE_WINDOWS_APP_ID = "io.github.metdez.promptengine";
 
 function isCanonicalWindowsLaunchItemName(name, canonicalName) {
   if (!name) return false;

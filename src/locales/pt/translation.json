@@ -4,7 +4,7 @@
       "sectionTitle": "Idioma",
       "sectionDescription": "Defina separadamente os idiomas da interface e da transcrição",
       "uiLabel": "Idioma da interface",
-      "uiDescription": "Escolha o idioma usado na interface do OpenWhispr",
+      "uiDescription": "Escolha o idioma usado na interface do Prompt Engine",
       "transcriptionLabel": "Idioma de transcrição",
       "transcriptionDescription": "Escolha o idioma que você fala para maior precisão",
       "englishVariantLabel": "Ortografia em inglês (ditado)",
@@ -75,12 +75,12 @@
     },
     "openControlPanel": "Abrir painel de controle",
     "hideControlPanel": "Ocultar painel de controle",
-    "quit": "Sair do OpenWhispr",
-    "tooltip": "OpenWhispr - Ditado por voz"
+    "quit": "Sair do Prompt Engine",
+    "tooltip": "Prompt Engine - Ditado por voz"
   },
   "menu": {
-    "appLabel": "OpenWhispr",
-    "quit": "Sair do OpenWhispr",
+    "appLabel": "Prompt Engine",
+    "quit": "Sair do Prompt Engine",
     "speech": "Fala",
     "settings": "Configurações...",
     "help": "Ajuda",
@@ -103,8 +103,8 @@
       "message": "Falha ao abrir o link no navegador:\n{{url}}\n\nErro: {{error}}"
     },
     "loadFailure": {
-      "title": "OpenWhispr falhou ao carregar",
-      "message": "OpenWhispr não conseguiu carregar a interface.",
+      "title": "Prompt Engine falhou ao carregar",
+      "message": "Prompt Engine não conseguiu carregar a interface.",
       "detail": {
         "window": "Janela: {{windowName}}",
         "error": "Erro {{errorCode}}: {{errorDescription}}",
@@ -115,22 +115,22 @@
   },
   "startup": {
     "error": {
-      "title": "Erro de inicialização do OpenWhispr",
+      "title": "Erro de inicialização do Prompt Engine",
       "message": "Falha ao iniciar o aplicativo:\n\n{{error}}\n\nPor favor, reporte este problema."
     },
     "globeHotkey": {
       "title": "Atalho Globe indisponível",
-      "message": "OpenWhispr não conseguiu ativar o atalho da tecla Globe.",
+      "message": "Prompt Engine não conseguiu ativar o atalho da tecla Globe.",
       "details": {
         "unknown": "Erro desconhecido ao iniciar o listener da tecla Globe.",
         "fallback": "O atalho Globe permanecerá desativado; os atalhos existentes continuarão funcionando.",
         "devHint": "Execute `npm run compile:globe` e reconstrua o app para regenerar o binário.",
-        "reinstallHint": "Reinstale o OpenWhispr ou contate o suporte se o problema persistir."
+        "reinstallHint": "Reinstale o Prompt Engine ou contate o suporte se o problema persistir."
       }
     },
     "localDataWipe": {
-      "title": "O OpenWhispr não conseguiu remover todos os dados",
-      "message": "Sua organização pediu ao OpenWhispr que removesse os dados dele deste dispositivo, e uma parte não pôde ser apagada, então o OpenWhispr não vai abrir. Reinicie o computador e abra o OpenWhispr de novo para tentar outra vez. Se isso continuar acontecendo, fale com a equipe de TI."
+      "title": "O Prompt Engine não conseguiu remover todos os dados",
+      "message": "Sua organização pediu ao Prompt Engine que removesse os dados dele deste dispositivo, e uma parte não pôde ser apagada, então o Prompt Engine não vai abrir. Reinicie o computador e abra o Prompt Engine de novo para tentar outra vez. Se isso continuar acontecendo, fale com a equipe de TI."
     }
   },
   "hotkey": {
@@ -147,13 +147,13 @@
       "holdNeedsReleaseKey": "Segurar para falar precisa de uma tecla cuja soltura o macOS detecte: Globo, uma tecla direita como Option direita ou um atalho com modificador. Tocar funciona com qualquer tecla.",
       "holdNeedsRegularKey": "Para usar Segurar, adicione uma tecla normal ao atalho, como Control+Alt+Space. O ambiente de desktop não consegue detectar quando você segura apenas teclas modificadoras.",
       "holdNeedsGnomePortal": "Para usar Segurar, o GNOME precisa do portal de atalhos globais, incluído a partir do GNOME 48. Toque funciona sem ele.",
-      "holdKeyNotRecognized": "Para usar Segurar, escolha outro atalho: o listener de teclas do OpenWhispr não reconhece uma tecla de \"{{hotkey}}\". Toque funciona com ele.",
+      "holdKeyNotRecognized": "Para usar Segurar, escolha outro atalho: o listener de teclas do Prompt Engine não reconhece uma tecla de \"{{hotkey}}\". Toque funciona com ele.",
       "registrationFailed": "Não foi possível registrar \"{{hotkey}}\". Pode estar em uso por outro aplicativo.",
       "windowsKeyListenerMissing": "\"{{hotkey}}\" precisa do listener de teclas do Windows, que está faltando nesta instalação. Escolha um atalho com uma tecla comum.",
       "updateFailedCheckFormat": "Não foi possível atualizar o atalho para \"{{hotkey}}\". Verifique se o formato é válido.",
       "trySuggestions": "Tente: {{suggestions}}",
       "slotConflict": "Este atalho já está sendo usado para {{slot}}.",
-      "cosmicConfigReadOnly": "O OpenWhispr não conseguiu salvar seu atalho na configuração do COSMIC. Verifique se ~/.config/cosmic tem permissão de gravação.",
+      "cosmicConfigReadOnly": "O Prompt Engine não conseguiu salvar seu atalho na configuração do COSMIC. Verifique se ~/.config/cosmic tem permissão de gravação.",
       "updateFailed": "Não foi possível atualizar o atalho: {{error}}",
       "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
       "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
@@ -170,8 +170,8 @@
     "loginItems": "As configurações de itens de início não estão disponíveis nesta plataforma."
   },
   "windows": {
-    "pttUnavailable": "O listener de teclas do OpenWhispr não está disponível.",
-    "listenerBlocked": "O Windows bloqueou o listener de teclas do OpenWhispr, algo que um antivírus pode fazer. Até você reiniciar o OpenWhispr, o ditado usa \"{{hotkey}}\" no modo Toque, e Segurar e os atalhos só com teclas modificadoras ficam desativados."
+    "pttUnavailable": "O listener de teclas do Prompt Engine não está disponível.",
+    "listenerBlocked": "O Windows bloqueou o listener de teclas do Prompt Engine, algo que um antivírus pode fazer. Até você reiniciar o Prompt Engine, o ditado usa \"{{hotkey}}\" no modo Toque, e Segurar e os atalhos só com teclas modificadoras ficam desativados."
   },
   "common": {
     "continue": "Continuar",
@@ -229,13 +229,13 @@
     "managedDeviceAndWorkspace": "Dispositivo e espaço de trabalho gerenciados",
     "deviceLocalOnly": "Este dispositivo usa apenas processamento local. Os recursos na nuvem estão indisponíveis, inclusive para contas que já estavam conectadas.",
     "deviceSignInRequired": "Sua organização exige login neste dispositivo.",
-    "devicePolicyInvalid": "Não foi possível ler a política do dispositivo ou ela é inválida. Contate seu administrador. O OpenWhispr não pode ser usado até a correção da política.",
+    "devicePolicyInvalid": "Não foi possível ler a política do dispositivo ou ela é inválida. Contate seu administrador. O Prompt Engine não pode ser usado até a correção da política.",
     "deviceWorkspaceUnavailable": "Este dispositivo exige processamento local, mas a política do espaço de trabalho da conta salva está indisponível. Saia para continuar sem essa conta ou contate seu administrador."
   },
   "onboarding": {
     "rehaul": {
       "permissions": {
-        "title": "Configure o OpenWhispr em 3 minutos",
+        "title": "Configure o Prompt Engine em 3 minutos",
         "microphoneDescription": "Só ouve enquanto você grava.",
         "accessibilityDescription": "Cola o texto em qualquer app.",
         "systemAudioTitle": "Áudio do Sistema",
@@ -248,7 +248,7 @@
         "title": "Quais idiomas você fala?",
         "titleLineOne": "Quais idiomas",
         "titleLineTwo": "você fala?",
-        "description": "Selecione todas as opções aplicáveis. Isso ajuda o OpenWhispr a reconhecer trocas de idioma com mais precisão."
+        "description": "Selecione todas as opções aplicáveis. Isso ajuda o Prompt Engine a reconhecer trocas de idioma com mais precisão."
       },
       "dictationHotkey": {
         "title": "Escolha seu atalho de ditado",
@@ -258,9 +258,9 @@
         "activation": "Tocar ou segurar?"
       },
       "assistantHotkey": {
-        "title": "Configure o OpenWhispr Assistant",
+        "title": "Configure o Prompt Engine Assistant",
         "titleLineOne": "Configure o",
-        "titleLineTwo": "OpenWhispr Assistant",
+        "titleLineTwo": "Prompt Engine Assistant",
         "description": "Seu atalho para uma IA que lê sua tela, pensa mais fundo, edita texto e entra em ação.",
         "highlights": {
           "models": {
@@ -292,15 +292,15 @@
         "title": "Experimente seu primeiro ditado",
         "titleLineOne": "Experimente seu",
         "titleLineTwo": "primeiro ditado",
-        "description": "Pressione {{hotkey}} e comece a falar. O OpenWhispr vai transformar sua voz em texto.",
-        "founder": "Oi, eu sou o Gabe, o fundador. Obrigado por experimentar o OpenWhispr!",
-        "prompt": "Clique na caixa abaixo, pressione seu atalho e me conte: o que você adoraria que o OpenWhispr fizesse por você?",
-        "placeholder": "Clique aqui e depois pressione seu atalho. O OpenWhispr digita em qualquer caixa de texto."
+        "description": "Pressione {{hotkey}} e comece a falar. O Prompt Engine vai transformar sua voz em texto.",
+        "founder": "Oi, eu sou o Gabe, o fundador. Obrigado por experimentar o Prompt Engine!",
+        "prompt": "Clique na caixa abaixo, pressione seu atalho e me conte: o que você adoraria que o Prompt Engine fizesse por você?",
+        "placeholder": "Clique aqui e depois pressione seu atalho. O Prompt Engine digita em qualquer caixa de texto."
       },
       "assistantDemo": {
-        "title": "Conheça o OpenWhispr Assistant",
+        "title": "Conheça o Prompt Engine Assistant",
         "titleLineOne": "Conheça o",
-        "titleLineTwo": "OpenWhispr Assistant",
+        "titleLineTwo": "Prompt Engine Assistant",
         "email": {
           "subject": "Café na semana que vem?",
           "senderName": "Maria Alvarez",
@@ -321,19 +321,19 @@
         },
         "scenarios": {
           "calendarScreen": {
-            "description": "Pressione {{hotkey}} e diga o que quer responder. O OpenWhispr lê sua tela, consulta seu calendário e transforma uma ideia rápida em uma resposta com seus horários livres.",
+            "description": "Pressione {{hotkey}} e diga o que quer responder. O Prompt Engine lê sua tela, consulta seu calendário e transforma uma ideia rápida em uma resposta com seus horários livres.",
             "prompt": "Tente dizer: “Responda que eu adoraria e compartilhe alguns horários livres na semana que vem.”"
           },
           "screen": {
-            "description": "Pressione {{hotkey}} e diga o que quer responder, mesmo sem saber exatamente como redigir. O OpenWhispr lê o e-mail na tela e escreve para você.",
+            "description": "Pressione {{hotkey}} e diga o que quer responder, mesmo sem saber exatamente como redigir. O Prompt Engine lê o e-mail na tela e escreve para você.",
             "prompt": "Tente dizer: “Responda para enviarmos só os destaques por enquanto e sim, pode incluir a Sarah.”"
           },
           "calendar": {
-            "description": "Pressione {{hotkey}} e diga o que quer responder. O OpenWhispr verifica horários livres no calendário e transforma sua ideia em um e-mail pronto para enviar.",
+            "description": "Pressione {{hotkey}} e diga o que quer responder. O Prompt Engine verifica horários livres no calendário e transforma sua ideia em um e-mail pronto para enviar.",
             "prompt": "Tente dizer: “Responda para a Maria que eu adoraria falar sobre o lançamento e compartilhe alguns horários livres na semana que vem.”"
           },
           "general": {
-            "description": "Pressione {{hotkey}} e diga o que quer responder, mesmo sem saber exatamente como redigir. O OpenWhispr transforma uma ideia rápida em um e-mail pronto para enviar.",
+            "description": "Pressione {{hotkey}} e diga o que quer responder, mesmo sem saber exatamente como redigir. O Prompt Engine transforma uma ideia rápida em um e-mail pronto para enviar.",
             "prompt": "Tente dizer: “Responda para o Alex que devemos enviar só os destaques por enquanto e sim, pode incluir a Sarah.”"
           }
         }
@@ -345,13 +345,13 @@
         "typing": "Digitando…"
       },
       "notes": {
-        "title": "Grave reuniões sem bot com o OpenWhispr Notes",
+        "title": "Grave reuniões sem bot com o Prompt Engine Notes",
         "titleLineOne": "Grave reuniões sem um bot",
-        "titleLineTwoPrefix": "com o OpenWhispr",
+        "titleLineTwoPrefix": "com o Prompt Engine",
         "titleLineTwoBrand": "Notes",
-        "description": "O OpenWhispr transforma sua conversa em notas claras. Nenhum bot de reunião entra na sua chamada.",
+        "description": "O Prompt Engine transforma sua conversa em notas claras. Nenhum bot de reunião entra na sua chamada.",
         "hero": {
-          "description": "Grave sua reunião e deixe o OpenWhispr transformar a conversa em notas claras e organizadas.",
+          "description": "Grave sua reunião e deixe o Prompt Engine transformar a conversa em notas claras e organizadas.",
           "chat": "Converse com as notas da reunião",
           "transcript": "Revise a transcrição completa",
           "speakers": "Veja quem disse o quê"
@@ -367,9 +367,9 @@
         }
       },
       "setupChoice": {
-        "title": "Escolha sua configuração do OpenWhispr",
+        "title": "Escolha sua configuração do Prompt Engine",
         "titleLineOne": "Escolha sua configuração",
-        "titleLineTwo": "do OpenWhispr",
+        "titleLineTwo": "do Prompt Engine",
         "description": "Escolha a opção que combina com o seu jeito de trabalhar.",
         "unavailable": {
           "title": "Nenhuma opção de configuração disponível",
@@ -589,14 +589,14 @@
       "accessibilityTitle": "Acessibilidade",
       "accessibilityDescription": "Digita o texto final diretamente no aplicativo em que você estiver — documentos, e-mail, chat.",
       "testAndGrant": "Testar e conceder",
-      "requiredForApp": "Necessário para o OpenWhispr funcionar",
+      "requiredForApp": "Necessário para o Prompt Engine funcionar",
       "microphoneRequired": "Acesso ao microfone necessário",
       "openSystemSettings": "Abrir Configurações do Sistema",
       "systemAudioTitle": "Áudio do Sistema",
       "systemAudioDescription": "Permite que o gravador de reuniões ouça o outro lado das suas chamadas — reuniões, aulas, podcasts. Você pode ativar depois nas Configurações.",
       "optional": "Opcional",
       "recommended": "Recomendado",
-      "accessibilityTroubleshooting": "Em Configurações do Sistema → Acessibilidade, desative o interruptor do OpenWhispr e ative-o novamente. Se o OpenWhispr não aparecer na lista, clique em + e adicione-o a partir da pasta Aplicativos. Ainda com problemas? Envie um e-mail para support@openwhispr.com."
+      "accessibilityTroubleshooting": "Em Configurações do Sistema → Acessibilidade, desative o interruptor do Prompt Engine e ative-o novamente. Se o Prompt Engine não aparecer na lista, clique em + e adicione-o a partir da pasta Aplicativos. Ainda com problemas? Envie um e-mail para support@openwhispr.com."
     },
     "transcription": {
       "title": "Configuração de transcrição",
@@ -622,12 +622,12 @@
       "continue": "Continuar mesmo assim"
     },
     "useCase": {
-      "title": "Como você vai usar o OpenWhispr?",
+      "title": "Como você vai usar o Prompt Engine?",
       "titleLineOne": "Como você usará",
-      "titleLineTwo": "o OpenWhispr?",
+      "titleLineTwo": "o Prompt Engine?",
       "description": "Escolha todas as opções que se aplicam. Vamos adaptar sua configuração.",
       "noteLabel": "Algo mais que gostaria de nos contar?",
-      "notePlaceholder": "Conte como você pretende usar o OpenWhispr (opcional)",
+      "notePlaceholder": "Conte como você pretende usar o Prompt Engine (opcional)",
       "proceedToSetup": "Continuar a configuração",
       "options": {
         "dictation": {
@@ -660,7 +660,7 @@
     "meeting": {
       "title": "Notas de reunião",
       "description": "Capture e resuma suas reuniões",
-      "autoDetect": "O OpenWhispr detecta automaticamente quando você está em uma reunião e oferece iniciar notas — nada é gravado sem você.",
+      "autoDetect": "O Prompt Engine detecta automaticamente quando você está em uma reunião e oferece iniciar notas — nada é gravado sem você.",
       "hotkeyLabel": "Atalho de reunião",
       "hotkeyHint": "Opcional — pressione-o em qualquer reunião para iniciar uma nota na hora."
     },
@@ -702,15 +702,15 @@
       "return": "Voltar à configuração",
       "missingApp": "Ou selecione o app com +",
       "failed": "Não foi possível verificar o acesso.",
-      "microphone": "Ative o OpenWhispr em Microfone.",
-      "accessibility": "Arraste o OpenWhispr para Acessibilidade e ative-o.",
-      "selectApp": "Em Privacidade e Segurança, abra System & App Protection Override e selecione o OpenWhispr.",
-      "systemAudio": "Ative o OpenWhispr em Apenas gravação de áudio do sistema.",
-      "screenContext": "Arraste o OpenWhispr para Gravação de tela e áudio do sistema e ative-o.",
+      "microphone": "Ative o Prompt Engine em Microfone.",
+      "accessibility": "Arraste o Prompt Engine para Acessibilidade e ative-o.",
+      "selectApp": "Em Privacidade e Segurança, abra System & App Protection Override e selecione o Prompt Engine.",
+      "systemAudio": "Ative o Prompt Engine em Apenas gravação de áudio do sistema.",
+      "screenContext": "Arraste o Prompt Engine para Gravação de tela e áudio do sistema e ative-o.",
       "settings": "Abrir Ajustes",
       "check": "Verificar novamente",
       "restart": "Reiniciar app",
-      "restartRequired": "Reinicie o OpenWhispr para aplicar o acesso à tela."
+      "restartRequired": "Reinicie o Prompt Engine para aplicar o acesso à tela."
     }
   },
   "streaming": {
@@ -729,14 +729,14 @@
   "controlPanel": {
     "updateRequiredByOrg": {
       "title": "Atualização obrigatória",
-      "description": "Sua organização exige o OpenWhispr {{version}} ou mais recente. Atualize o aplicativo.",
-      "contactIT": "A sua organização requer OpenWhispr {{version}} ou posterior. Contacte a equipa de TI para instalar uma versão aprovada."
+      "description": "Sua organização exige o Prompt Engine {{version}} ou mais recente. Atualize o aplicativo.",
+      "contactIT": "A sua organização requer Prompt Engine {{version}} ou posterior. Contacte a equipa de TI para instalar uma versão aprovada."
     },
     "update": {
       "readyTitle": "Atualização pronta para instalar",
       "readyDescription": "Clique em 'Instalar atualização' para reiniciar com a versão mais recente.",
       "installTitle": "Instalar atualização",
-      "installDescription": "O OpenWhispr será reiniciado para aplicar a atualização. O trabalho em andamento será salvo.",
+      "installDescription": "O Prompt Engine será reiniciado para aplicar a atualização. O trabalho em andamento será salvo.",
       "couldNotInstallTitle": "Não foi possível instalar a atualização",
       "couldNotInstallDescription": "Algo deu errado. Tente novamente.",
       "couldNotDownloadTitle": "Não foi possível baixar a atualização",
@@ -751,7 +751,7 @@
     },
     "accessibilityMissing": {
       "title": "Permissões de acessibilidade necessárias",
-      "description": "Detectamos que o OpenWhispr precisa de permissões de acessibilidade para funcionar corretamente. Ative-as abaixo."
+      "description": "Detectamos que o Prompt Engine precisa de permissões de acessibilidade para funcionar corretamente. Ative-as abaixo."
     },
     "billing": {
       "pastDueTitle": "Não foi possível processar seu pagamento",
@@ -959,7 +959,7 @@
           "modelNotFound": "O AWS Bedrock não encontrou o modelo selecionado na região {{region}}. Verifique o ID do modelo e se ele está disponível nessa região.",
           "configurationRejected": "O AWS Bedrock rejeitou a configuração do modelo para a região {{region}}. Verifique o ID do modelo, o perfil de inferência e a região.",
           "notConfigured": "O AWS Bedrock não está configurado corretamente. Verifique a região e as credenciais da AWS.",
-          "serviceUnavailable": "O AWS Bedrock está temporariamente indisponível devido à alta demanda. Este é um problema do serviço da AWS, não uma indisponibilidade do OpenWhispr. Tente novamente em alguns minutos.",
+          "serviceUnavailable": "O AWS Bedrock está temporariamente indisponível devido à alta demanda. Este é um problema do serviço da AWS, não uma indisponibilidade do Prompt Engine. Tente novamente em alguns minutos.",
           "throttled": "O AWS Bedrock está limitando temporariamente as solicitações porque está recebendo muitas. Aguarde um momento e tente novamente. Se continuar, peça ao administrador da AWS para verificar o uso e as cotas do Bedrock.",
           "timeout": "O AWS Bedrock não respondeu a tempo. Tente novamente. Se continuar, verifique sua conexão com a internet e o status do serviço AWS Bedrock.",
           "network": "Não foi possível acessar o AWS Bedrock. Verifique sua conexão com a internet e tente novamente.",
@@ -1064,7 +1064,7 @@
       "translit": "Transliterar para o alfabeto latino"
     },
     "elevenlabs": {
-      "keytermsNote": "O OpenWhispr envia à ElevenLabs os termos compatíveis do seu dicionário. A ElevenLabs cobra 20% a mais quando esses termos são incluídos."
+      "keytermsNote": "O Prompt Engine envia à ElevenLabs os termos compatíveis do seu dicionário. A ElevenLabs cobra 20% a mais quando esses termos são incluídos."
     },
     "zoom": {
       "premiumNote": "English Pro requer acesso aos modelos premium do Zoom Scribe."
@@ -1151,7 +1151,7 @@
         "managedRouteInvalid": "A transcrição gerenciada não pôde ser iniciada devido a uma incompatibilidade de configuração. Tente novamente ou entre em contato com o administrador.",
         "managedAuthRejected": "As credenciais de transcrição gerenciada da sua organização foram rejeitadas. Entre em contato com o administrador.",
         "managedRequestRejected": "O serviço de transcrição da sua organização recusou este áudio (HTTP {{status}}). Tente novamente ou entre em contato com o administrador.",
-        "managedResponseMalformed": "O serviço de transcrição da sua organização enviou uma resposta que o OpenWhispr não conseguiu ler. Tente novamente ou entre em contato com o administrador.",
+        "managedResponseMalformed": "O serviço de transcrição da sua organização enviou uma resposta que o Prompt Engine não conseguiu ler. Tente novamente ou entre em contato com o administrador.",
         "managedChunkTooLarge": "Não foi possível dividir este áudio em partes pequenas o suficiente para o serviço de transcrição da sua organização. Entre em contato com o administrador.",
         "streamingOnlyProvider": "Este provedor só suporta transcrição ao vivo. Escolha outro provedor para uploads de arquivos e novas tentativas.",
         "providerKeyMissing": "Nenhuma chave de API definida para seu provedor de transcrição. Adicione-a em Configurações → Voz para texto.",
@@ -1184,22 +1184,22 @@
         "notAppliedTitle": "Edição da seleção não aplicada",
         "changed": "O texto selecionado ou o aplicativo de destino mudou durante o processamento. Nada foi substituído.",
         "expired": "A edição expirou. Selecione o texto novamente e tente de novo.",
-        "pasteFailed": "O OpenWhispr gerou a edição, mas não conseguiu substituir o texto selecionado.",
-        "modifiersHeld": "O OpenWhispr gerou a edição, mas uma tecla modificadora (como Ctrl ou Shift) ainda estava pressionada, por isso ela não foi aplicada. A edição está na área de transferência.",
-        "modifiersHeldClipboardFailed": "O OpenWhispr gerou a edição, mas uma tecla modificadora (como Ctrl ou Shift) ainda estava pressionada, por isso ela não foi aplicada e também não foi possível copiá-la para a área de transferência.",
-        "unavailable": "O OpenWhispr não conseguiu ler o texto selecionado com segurança. Verifique as permissões de acessibilidade ou automação.",
+        "pasteFailed": "O Prompt Engine gerou a edição, mas não conseguiu substituir o texto selecionado.",
+        "modifiersHeld": "O Prompt Engine gerou a edição, mas uma tecla modificadora (como Ctrl ou Shift) ainda estava pressionada, por isso ela não foi aplicada. A edição está na área de transferência.",
+        "modifiersHeldClipboardFailed": "O Prompt Engine gerou a edição, mas uma tecla modificadora (como Ctrl ou Shift) ainda estava pressionada, por isso ela não foi aplicada e também não foi possível copiá-la para a área de transferência.",
+        "unavailable": "O Prompt Engine não conseguiu ler o texto selecionado com segurança. Verifique as permissões de acessibilidade ou automação.",
         "tooLarge": "A seleção é muito grande. Selecione no máximo 6.000 caracteres.",
         "reasoningFailed": "A IA não conseguiu concluir a edição. O texto original não foi alterado.",
         "invalidResponse": "A IA retornou uma resposta de edição inválida. Nada foi substituído. Selecione o texto e tente novamente.",
         "emptyResponse": "A IA retornou uma edição vazia. Nada foi substituído. Tente uma instrução mais específica.",
         "truncatedResponse": "A IA parou antes de concluir a edição. Nada foi substituído. Tente selecionar menos texto.",
-        "wlCopyMissing": "O OpenWhispr gerou a edição, mas nesta área de trabalho os apps Wayland só conseguem ler o texto colado através do wl-copy. Instale o wl-clipboard para aplicar edições.",
-        "wlCopyFailed": "O OpenWhispr gerou a edição, mas o wl-copy não conseguiu copiá-la para os apps Wayland, por isso ela não foi aplicada."
+        "wlCopyMissing": "O Prompt Engine gerou a edição, mas nesta área de trabalho os apps Wayland só conseguem ler o texto colado através do wl-copy. Instale o wl-clipboard para aplicar edições.",
+        "wlCopyFailed": "O Prompt Engine gerou a edição, mas o wl-copy não conseguiu copiá-la para os apps Wayland, por isso ela não foi aplicada."
       },
       "pastePermission": {
         "title": "Permitir colagem automática",
-        "description": "Ative o OpenWhispr em Ajustes do Sistema → Privacidade e Segurança → Acessibilidade.",
-        "settingsFailed": "Não foi possível abrir os ajustes. Abra Ajustes do Sistema → Privacidade e Segurança → Acessibilidade e ative o OpenWhispr.",
+        "description": "Ative o Prompt Engine em Ajustes do Sistema → Privacidade e Segurança → Acessibilidade.",
+        "settingsFailed": "Não foi possível abrir os ajustes. Abra Ajustes do Sistema → Privacidade e Segurança → Acessibilidade e ative o Prompt Engine.",
         "manualPaste": "Copie o texto abaixo e pressione {{shortcut}} para colá-lo.",
         "openSettings": "Abrir ajustes",
         "copyToClipboard": "Copiar texto",
@@ -1211,7 +1211,7 @@
       "pasteFailed": {
         "title": "Não foi possível colar automaticamente"
       },
-      "interruptedRecordingRecovered": "Recuperado após o OpenWhispr fechar antes de terminar este ditado.",
+      "interruptedRecordingRecovered": "Recuperado após o Prompt Engine fechar antes de terminar este ditado.",
       "waylandClipboard": {
         "title": "Transcrição não colada",
         "wlCopyMissing": "Nesta área de trabalho, os apps Wayland só conseguem ler o texto colado através do wl-copy. Instale o wl-clipboard para colar seus ditados.",
@@ -1289,7 +1289,7 @@
       "micErrors": {
         "accessFailed": "Falha no acesso ao microfone. Tente novamente.",
         "noMicrophones": "Nenhum microfone detectado. Conecte ou selecione um microfone em {{settingsPath}}.",
-        "permissionDenied": "Permissão negada. Abra {{privacyPath}} e permita o OpenWhispr.",
+        "permissionDenied": "Permissão negada. Abra {{privacyPath}} e permita o Prompt Engine.",
         "couldNotStart": "Não foi possível iniciar o microfone selecionado. Escolha um dispositivo em {{settingsPath}} e teste novamente.",
         "noActiveInput": "Nenhuma entrada de áudio ativa encontrada. Escolha um microfone em {{settingsPath}}.",
         "unknown": "Falha no acesso ao microfone: {{error}}. Selecione outro dispositivo e tente novamente.",
@@ -1318,8 +1318,8 @@
         "accessibilityNeeded": "Conceda permissões de acessibilidade nas configurações do sistema para habilitar colagem automática.",
         "windowsReady": "O Windows não exige permissões especiais para colagem automática. Tudo pronto!",
         "linuxReadyWithMethod": "A colagem automática está disponível usando {{method}}. Tudo pronto!",
-        "waylandClipboardMode": "A colagem automática não está disponível nesta sessão Wayland. O OpenWhispr copiará o texto para a área de transferência e você poderá colar com Ctrl+V.",
-        "optionalPasteTool": "Para colagem automática, instale {{tool}}:\n\n{{installCmd}}{{waylandNote}}\n\nSem isso, você ainda pode usar o OpenWhispr — o texto será copiado para a área de transferência e você poderá colar com Ctrl+V."
+        "waylandClipboardMode": "A colagem automática não está disponível nesta sessão Wayland. O Prompt Engine copiará o texto para a área de transferência e você poderá colar com Ctrl+V.",
+        "optionalPasteTool": "Para colagem automática, instale {{tool}}:\n\n{{installCmd}}{{waylandNote}}\n\nSem isso, você ainda pode usar o Prompt Engine — o texto será copiado para a área de transferência e você poderá colar com Ctrl+V."
       },
       "alerts": {
         "accessibilityNeeded": "Permissões de acessibilidade necessárias! Conceda nas configurações do sistema."
@@ -1332,7 +1332,7 @@
         "defaultPasteTool": "xdotool",
         "xdotoolXwayland": "xdotool (apps XWayland)"
       },
-      "accessibilityTestText": "teste de acessibilidade do OpenWhispr",
+      "accessibilityTestText": "teste de acessibilidade do Prompt Engine",
       "warning": {
         "messages": {
           "macos": "Verifique as configurações de Som para selecionar o dispositivo de entrada",
@@ -1346,7 +1346,7 @@
   },
   "auth": {
     "sessionExpired": "Sessão expirada",
-    "unconfirmedSession": "Não foi possível confirmar seu login, então nada foi alterado. Tente novamente quando o OpenWhispr conseguir acessar seus servidores.",
+    "unconfirmedSession": "Não foi possível confirmar seu login, então nada foi alterado. Tente novamente quando o Prompt Engine conseguir acessar seus servidores.",
     "cloudNotConfigured": "Nuvem não configurada",
     "common": {
       "back": "Voltar",
@@ -1412,7 +1412,7 @@
       "emailRequired": "Insira seu e-mail corporativo para usar o SSO.",
       "failed": "Falha no logon único. Tente novamente.",
       "companySignInTitle": "Usar o login da sua empresa",
-      "requiredDescription": "{{domain}} exige SSO para o OpenWhispr.",
+      "requiredDescription": "{{domain}} exige SSO para o Prompt Engine.",
       "availableDescription": "A sua conta {{domain}} está pronta para o SSO da empresa.",
       "useEmailInstead": "Usar e-mail e senha em vez disso"
     },
@@ -1424,7 +1424,7 @@
       "protocolUnavailable": "Login pelo navegador indisponível — registre novamente o protocolo openwhispr:// nas configurações de Aplicativos Padrão do sistema."
     },
     "welcomeSubtitle": "O poder da sua voz. Nos seus termos.",
-    "welcomeTitle": "Boas-vindas ao OpenWhispr"
+    "welcomeTitle": "Boas-vindas ao Prompt Engine"
   },
   "cleanupPrompt": "Limpeza",
   "developerSection": {
@@ -1646,14 +1646,14 @@
     "recheckChecking": "Verificando...",
     "title": "Colagem automática",
     "usingMethodPrefix": "Usando",
-    "waylandClipboardDescription": "A colagem automática não está disponível nesta sessão Wayland. O OpenWhispr copiará o texto para a área de transferência para que você cole manualmente com Ctrl+V.",
+    "waylandClipboardDescription": "A colagem automática não está disponível nesta sessão Wayland. O Prompt Engine copiará o texto para a área de transferência para que você cole manualmente com Ctrl+V.",
     "waylandClipboardTitle": "Modo área de transferência no Wayland",
     "windowsReady": "O Windows suporta colagem automática nativamente. Nenhuma configuração necessária!",
-    "withoutToolPrefix": "Sem essa ferramenta, o OpenWhispr copiará o texto para a área de transferência. Você poderá colar manualmente com Ctrl+V.",
+    "withoutToolPrefix": "Sem essa ferramenta, o Prompt Engine copiará o texto para a área de transferência. Você poderá colar manualmente com Ctrl+V.",
     "wtypeFallbackDescription": "O wtype é o método de colagem automática preferido para este compositor wlroots. Há uma alternativa disponível, mas ela pode ser menos confiável.",
     "xwaylandAppsOnly": "a colagem automática funciona apenas para apps XWayland",
     "wlClipboardTitle": "Instale o wl-clipboard para colar em apps Wayland",
-    "wlClipboardDescription": "Nesta área de trabalho, os apps Wayland só conseguem ler o texto que o OpenWhispr copia através do wl-copy. Para colar o ditado neles, instale o wl-clipboard:"
+    "wlClipboardDescription": "Nesta área de trabalho, os apps Wayland só conseguem ler o texto que o Prompt Engine copia através do wl-copy. Para colar o ditado neles, instale o wl-clipboard:"
   },
   "promptStudio": {
     "common": {
@@ -1782,6 +1782,10 @@
       "help": {
         "label": "Obter ajuda",
         "description": "Relate um problema, sugira uma ideia ou encontre uma resposta."
+      },
+      "promptEngine": {
+        "description": "Modos, sensibilidade e gestos",
+        "label": "Prompt Engine"
       }
     },
     "title": "Configurações"
@@ -1814,7 +1818,7 @@
       "offline": "Offline",
       "offlineAccount": {
         "title": "Mostrando seu último login",
-        "description": "A sincronização e as alterações da conta ficam pausadas até que o OpenWhispr consiga acessar seus servidores."
+        "description": "A sincronização e as alterações da conta ficam pausadas até que o Prompt Engine consiga acessar seus servidores."
       },
       "planLabels": {
         "free": "Gratuito",
@@ -1897,7 +1901,7 @@
         "button": "Excluir minha conta",
         "deleting": "Excluindo...",
         "title": "Excluir sua conta?",
-        "description": "Isso exclui permanentemente sua conta OpenWhispr e seus dados pessoais. Conteúdos dos espaços de trabalho e dados de outros usuários locais permanecem neste dispositivo.",
+        "description": "Isso exclui permanentemente sua conta Prompt Engine e seus dados pessoais. Conteúdos dos espaços de trabalho e dados de outros usuários locais permanecem neste dispositivo.",
         "confirmText": "Excluir conta",
         "eraseDeviceLabel": "Também apagar todos os dados deste dispositivo",
         "eraseDeviceDescription": "Exclui notas e caches de espaços de todos os usuários locais, modelos baixados, configurações, calendários, credenciais e gravações.",
@@ -1949,13 +1953,13 @@
       "description": "Limpe transcrições, processe comandos e corrija erros preservando seu tom de voz.",
       "assemblyAiCleanup": {
         "pickerOn": "A revisão padrão está incluída no AssemblyAI Dictation.",
-        "pickerOff": "A revisão está desativada. O OpenWhispr colará suas palavras originais.",
+        "pickerOff": "A revisão está desativada. O Prompt Engine colará suas palavras originais.",
         "description": "O AssemblyAI devolve tanto o texto revisado quanto as palavras originais. Mantenha a revisão ativada para colar o texto revisado ou desative-a para colar as palavras originais.",
         "standard": "Revisão padrão do ditado",
         "included": "Incluída no modelo de ditado. Não é necessário um modelo de revisão separado.",
         "advanced": "Revisão avançada",
         "summary": "Provedor salvo para instruções personalizadas, tom e estilo e reescritas",
-        "advancedHelp": "O AssemblyAI faz a revisão padrão. Escolha o provedor que o OpenWhispr usa quando suas instruções, seu tom e estilo ou as reescritas exigem um modelo separado.",
+        "advancedHelp": "O AssemblyAI faz a revisão padrão. Escolha o provedor que o Prompt Engine usa quando suas instruções, seu tom e estilo ou as reescritas exigem um modelo separado.",
         "saved": "Salvo",
         "modelNeeded": "É necessário um modelo de revisão local",
         "modelHelp": "Escolha e baixe um modelo local para aplicar seu tom, suas instruções ou as reescritas. O AssemblyAI faz a revisão padrão."
@@ -1979,7 +1983,7 @@
       "title": "Melhoria de texto com IA",
       "toasts": {
         "switchedCloud": {
-          "description": "A melhoria de texto usará o serviço de nuvem do OpenWhispr.",
+          "description": "A melhoria de texto usará o serviço de nuvem do Prompt Engine.",
           "title": "Mudou para OpenWhispr Cloud"
         },
         "switchedCustom": {
@@ -2075,7 +2079,7 @@
       "appearance": {
         "auto": "Auto",
         "dark": "Escuro",
-        "description": "Controle a aparência do OpenWhispr",
+        "description": "Controle a aparência do Prompt Engine",
         "light": "Claro",
         "theme": "Tema",
         "themeDescription": "Escolha claro, escuro ou acompanhe o sistema",
@@ -2106,11 +2110,11 @@
         "linuxPttSetupDescription": "O seu utilizador precisa de acesso aos dispositivos de entrada do teclado.",
         "linuxPttSetupNote": "Depois de executar o comando, termine a sessão da sua conta de utilizador Linux e volte a iniciá-la.",
         "hyprlandConfigWriteWarningTitle": "Os atalhos do Hyprland não serão mantidos",
-        "hyprlandConfigWriteWarningDescription": "O OpenWhispr não consegue escrever em {{path}}, por isso os atalhos não serão mantidos após recarregar a configuração do Hyprland. Verifique se o ficheiro existe e permite escrita.",
-        "hyprlandUnbindDescription": "No Hyprland, o OpenWhispr reserva o atalho selecionado. Qualquer atalho existente do Hyprland que use a mesma combinação de teclas será desvinculado quando o OpenWhispr registar o atalho.",
+        "hyprlandConfigWriteWarningDescription": "O Prompt Engine não consegue escrever em {{path}}, por isso os atalhos não serão mantidos após recarregar a configuração do Hyprland. Verifique se o ficheiro existe e permite escrita.",
+        "hyprlandUnbindDescription": "No Hyprland, o Prompt Engine reserva o atalho selecionado. Qualquer atalho existente do Hyprland que use a mesma combinação de teclas será desvinculado quando o Prompt Engine registar o atalho.",
         "waylandXWaylandOnlyTitle": "Aplicativos Wayland precisam de um atalho no compositor ou acesso de entrada",
-        "waylandXWaylandOnlyDescription": "Neste ambiente Wayland, o OpenWhispr só detecta atalhos enquanto uma janela XWayland está em foco. Associe este comando na configuração do seu compositor para ditar em qualquer aplicativo:",
-        "waylandInputGroupOption": "Ou conceda acesso aos dispositivos de entrada do teclado para que os atalhos de Toque e Segurar do OpenWhispr funcionem diretamente (encerre a sessão e entre novamente depois):"
+        "waylandXWaylandOnlyDescription": "Neste ambiente Wayland, o Prompt Engine só detecta atalhos enquanto uma janela XWayland está em foco. Associe este comando na configuração do seu compositor para ditar em qualquer aplicativo:",
+        "waylandInputGroupOption": "Ou conceda acesso aos dispositivos de entrada do teclado para que os atalhos de Toque e Segurar do Prompt Engine funcionem diretamente (encerre a sessão e entre novamente depois):"
       },
       "meetingHotkey": {
         "title": "Atalho modo reunião",
@@ -2136,7 +2140,7 @@
       },
       "notifications": {
         "title": "Notificações",
-        "description": "Controle quais notificações o OpenWhispr pode mostrar",
+        "description": "Controle quais notificações o Prompt Engine pode mostrar",
         "disableAll": "Desativar todas as notificações",
         "disableAllDescription": "Silenciar tudo exceto mensagens de erro",
         "meetingDetection": "Detecção de reuniões",
@@ -2156,14 +2160,14 @@
       },
       "startup": {
         "launchAtLogin": "Iniciar ao fazer login",
-        "launchAtLoginDescription": "Iniciar o OpenWhispr em segundo plano ao fazer login",
+        "launchAtLoginDescription": "Iniciar o Prompt Engine em segundo plano ao fazer login",
         "title": "Inicialização",
-        "description": "Controle o comportamento do OpenWhispr ao iniciar",
+        "description": "Controle o comportamento do Prompt Engine ao iniciar",
         "startMinimized": "Iniciar minimizado",
         "startMinimizedDescription": "Iniciar sem mostrar a janela do painel de controle",
         "needsApproval": {
           "title": "Aprovação necessária nas Configurações do Sistema",
-          "description": "O macOS registrou o OpenWhispr como item de início, mas está aguardando que você o permita em Itens de Início.",
+          "description": "O macOS registrou o Prompt Engine como item de início, mas está aguardando que você o permita em Itens de Início.",
           "action": "Abrir Itens de Início"
         }
       },
@@ -2215,7 +2219,7 @@
           "group": {
             "step1Title": "Adicionar o seu utilizador ao grupo input",
             "step2Title": "Terminar sessão e voltar a entrar",
-            "step2Desc": "As alterações de grupo só têm efeito após uma nova sessão. Termine sessão no ambiente de trabalho, inicie sessão novamente e reabra o OpenWhispr."
+            "step2Desc": "As alterações de grupo só têm efeito após uma nova sessão. Termine sessão no ambiente de trabalho, inicie sessão novamente e reabra o Prompt Engine."
           },
           "service": {
             "step1Title": "Criar o diretório do serviço",
@@ -2239,7 +2243,7 @@
           "manualTitle": "Adicione isto à sua configuração",
           "manualDesc": "Configure manualmente e depois reconstrua.",
           "flakeTitle": "A instalar pelo nosso flake?",
-          "flakeDesc": "Se instalar o OpenWhispr pelo flake, programs.openwhispr.enable ativa o ydotool, o módulo uinput e as associações de grupo por si.",
+          "flakeDesc": "Se instalar o Prompt Engine pelo flake, programs.openwhispr.enable ativa o ydotool, o módulo uinput e as associações de grupo por si.",
           "rebuildNote": "Execute sudo nixos-rebuild switch, depois termine a sessão e volte a entrar para que a alteração de grupo e a regra /dev/uinput entrem em vigor. Substitua <you> pelo seu nome de utilizador."
         },
         "wlCopyDesc": "Ferramenta de área de transferência da qual os apps Wayland leem o texto colado nesta área de trabalho"
@@ -2275,7 +2279,7 @@
           },
           "installUpdate": {
             "confirmText": "Instalar e reiniciar",
-            "description": "O OpenWhispr será reiniciado para aplicar a atualização.",
+            "description": "O Prompt Engine será reiniciado para aplicar a atualização.",
             "title": "Instalar atualização"
           },
           "noUpdates": {
@@ -2319,13 +2323,13 @@
     "permissions": {
       "accessibilityDescription": "Necessário para colagem automática após a transcrição",
       "accessibilityTitle": "Acessibilidade",
-      "description": "Teste e gerencie as permissões do sistema necessárias para o OpenWhispr funcionar corretamente",
+      "description": "Teste e gerencie as permissões do sistema necessárias para o Prompt Engine funcionar corretamente",
       "microphoneDescription": "Captura a sua voz para ditado e transcrição",
       "microphoneTitle": "Microfone",
       "resetAccessibility": {
-        "description": "Isso removerá o OpenWhispr das permissões de acessibilidade. Você precisará conceder novamente em Configurações do Sistema > Privacidade e Segurança > Acessibilidade.",
+        "description": "Isso removerá o Prompt Engine das permissões de acessibilidade. Você precisará conceder novamente em Configurações do Sistema > Privacidade e Segurança > Acessibilidade.",
         "label": "Redefinir permissões de acessibilidade",
-        "rowDescription": "Corrija problemas após reinstalar ou recompilar o app removendo e readicionando o OpenWhispr nas Configurações do Sistema",
+        "rowDescription": "Corrija problemas após reinstalar ou recompilar o app removendo e readicionando o Prompt Engine nas Configurações do Sistema",
         "title": "Redefinir permissões de acessibilidade"
       },
       "optional": "Opcional",
@@ -2353,7 +2357,7 @@
       "leaderboardRequiresAccount": "Entre na sua conta para gerenciar sua participação nas classificações.",
       "leaderboardRequiresHistory": "Ative a retenção de dados antes de participar das classificações.",
       "usageAnalytics": "Análise de uso",
-      "usageAnalyticsDescription": "Ajude-nos a melhorar o OpenWhispr compartilhando métricas anônimas de desempenho. Nunca enviamos conteúdo de transcrição — apenas dados de tempo e erros.",
+      "usageAnalyticsDescription": "Ajude-nos a melhorar o Prompt Engine compartilhando métricas anônimas de desempenho. Nunca enviamos conteúdo de transcrição — apenas dados de tempo e erros.",
       "modelListUpdates": "Atualizações da lista de modelos",
       "modelListUpdatesDescription": "Verifica a cada 15 minutos a lista pública de modelos do OpenWhispr no GitHub para encontrar modelos novos e descontinuados. As alterações entram totalmente em vigor após reiniciar.",
       "dataRetention": "Retenção de dados",
@@ -2411,7 +2415,7 @@
     "transcription": {
       "customSetup": "Configuração personalizada",
       "customSetupDescription": "Use seu próprio provedor e chave API.",
-      "description": "Escolha como o OpenWhispr transcreve sua voz",
+      "description": "Escolha como o Prompt Engine transcreve sua voz",
       "modes": {
         "openwhispr": "OpenWhispr Cloud",
         "providers": "Provedores na nuvem",
@@ -2429,7 +2433,7 @@
       "title": "Fala para texto",
       "toasts": {
         "switchedCloud": {
-          "description": "A transcrição usará o serviço de nuvem do OpenWhispr.",
+          "description": "A transcrição usará o serviço de nuvem do Prompt Engine.",
           "title": "Mudou para OpenWhispr Cloud"
         },
         "switchedCustom": {
@@ -2539,7 +2543,7 @@
       "headerErrors": {
         "missingName": "Digite um nome de cabeçalho.",
         "invalidName": "Nomes de cabeçalho não podem conter espaços, dois-pontos nem outros separadores.",
-        "reserved": "O OpenWhispr define este cabeçalho por conta própria.",
+        "reserved": "O Prompt Engine define este cabeçalho por conta própria.",
         "invalidValue": "Este valor tem um caractere que um cabeçalho não aceita, como uma aspa curva."
       }
     },
@@ -2554,7 +2558,7 @@
         "description": "Verifique sua conexão e tente novamente.",
         "retry": "Tentar novamente"
       },
-      "staleList": "Não foi possível acessar o OpenWhispr. Mostrando seus espaços de trabalho da última vez que você se conectou.",
+      "staleList": "Não foi possível acessar o Prompt Engine. Mostrando seus espaços de trabalho da última vez que você se conectou.",
       "tab": {
         "general": "Geral",
         "members": "Membros",
@@ -3646,7 +3650,7 @@
         },
         "ask": {
           "subject": "Upgrade de {{workspace}}?",
-          "body": "Olá, {{owner}},\n\nvocê poderia fazer upgrade de {{workspace}} no OpenWhispr? Todos teriam ditado na nuvem ilimitado. Isso fica em Configurações, em Plano e cobrança.",
+          "body": "Olá, {{owner}},\n\nvocê poderia fazer upgrade de {{workspace}} no Prompt Engine? Todos teriam ditado na nuvem ilimitado. Isso fica em Configurações, em Plano e cobrança.",
           "failed": "Não foi possível abrir seu app de e-mail. Escreva para {{email}} para pedir."
         },
         "errors": {
@@ -3686,7 +3690,7 @@
         "nemotron_3_5_asr_streaming_0_6b": "ASR multilíngue por streaming da NVIDIA Nemotron com detecção automática de idioma (15 idiomas)",
         "orukeet": "Parakeet ajustado para reconhecimento de fala multilíngue",
         "parakeet_tdt_110m_en": "ASR leve em inglês com pontuação para computadores mais simples",
-        "ribbon_1": "O rápido modelo de voz do OpenWhispr para 25 idiomas, treinado para ditado e código falado"
+        "ribbon_1": "O rápido modelo de voz do Prompt Engine para 25 idiomas, treinado para ditado e código falado"
       },
       "whisper": {
         "tiny": "Mais rápido, qualidade inferior",
@@ -3878,9 +3882,9 @@
         "mistral_ministral_3_8b_instruct_2512_q4_k_m": "Modelo rápido sem etapa de raciocínio para limpeza e ferramentas",
         "mistral_ministral_3_3b_instruct_2512_q4_k_m": "Pequeno e rápido para limpeza de ditado",
         "gemma_gemma_4_12b_it_qat_q4_0": "Build QAT oficial do Google, ideal para computadores de 16 GB",
-        "openwhispr_text_edit_0_8b_v1_q8_0": "O modelo de limpeza mais rápido do OpenWhispr, treinado para ditado",
-        "openwhispr_text_edit_2b_v1_q4_k_m": "O modelo de limpeza equilibrado do OpenWhispr, treinado para ditado",
-        "openwhispr_text_edit_4b_v1_q4_k_m": "O modelo de limpeza mais preciso do OpenWhispr, treinado para ditado"
+        "openwhispr_text_edit_0_8b_v1_q8_0": "O modelo de limpeza mais rápido do Prompt Engine, treinado para ditado",
+        "openwhispr_text_edit_2b_v1_q4_k_m": "O modelo de limpeza equilibrado do Prompt Engine, treinado para ditado",
+        "openwhispr_text_edit_4b_v1_q4_k_m": "O modelo de limpeza mais preciso do Prompt Engine, treinado para ditado"
       },
       "diarization": {
         "segmentation": "Detecção de limites de fala para identificação de falantes",
@@ -3896,12 +3900,12 @@
     "policy": {
       "guidance": "Sua organização aprovou estes modelos. Escolha o que for mais adequado ao seu computador.",
       "notApproved": "Não aprovado pela sua organização",
-      "noneSupported": "Sua organização não aprovou nenhum modelo local compatível com esta versão do aplicativo. Atualize o OpenWhispr ou entre em contato com o administrador.",
+      "noneSupported": "Sua organização não aprovou nenhum modelo local compatível com esta versão do aplicativo. Atualize o Prompt Engine ou entre em contato com o administrador.",
       "emptyIntersection": "Seus espaços de trabalho não têm nenhum modelo local aprovado em comum. Entre em contato com o administrador.",
       "modelBlocked": "Escolha um modelo local aprovado pela sua organização.",
       "modeBlocked": "Sua organização desativou o processamento local.",
       "unresolved": "Não foi possível obter a política do espaço de trabalho. Conecte-se e tente novamente.",
-      "versionBlocked": "Atualize o OpenWhispr para usar os modelos aprovados pela sua organização.",
+      "versionBlocked": "Atualize o Prompt Engine para usar os modelos aprovados pela sua organização.",
       "updateRequired": "Atualização necessária",
       "unavailable": "Indisponível no momento",
       "installedTitle": "Modelos locais instalados",
@@ -4005,7 +4009,7 @@
     },
     "tryAgain": "Tentar novamente",
     "card": {
-      "brand": "OpenWhispr",
+      "brand": "Prompt Engine",
       "signalId": "Signal ID",
       "audioSignature": "Sua assinatura de áudio",
       "stop": "Parar",
@@ -4142,7 +4146,7 @@
     },
     "structureIntro": {
       "title": "Onde ficam suas notas",
-      "description": "O OpenWhispr separa pensamentos privados do trabalho compartilhado para que as pessoas certas vejam as notas certas.",
+      "description": "O Prompt Engine separa pensamentos privados do trabalho compartilhado para que as pessoas certas vejam as notas certas.",
       "personal": {
         "title": "Privado",
         "description": "Somente você pode ver as pastas e notas deste espaço."
@@ -4534,18 +4538,18 @@
       },
       "systemAudioStopped": {
         "title": "O áudio da reunião parou",
-        "description": "O OpenWhispr não está mais captando os outros participantes. Pare a gravação e inicie novamente, ou verifique seu dispositivo de saída de som."
+        "description": "O Prompt Engine não está mais captando os outros participantes. Pare a gravação e inicie novamente, ou verifique seu dispositivo de saída de som."
       },
       "systemAudioQuiet": {
         "title": "O áudio da reunião ficou silencioso",
         "description": "Ninguém foi ouvido nos últimos minutos. Se a chamada ainda estiver acontecendo, verifique seu dispositivo de saída de som."
       },
       "externalAttendeesBlocked": "Esta reunião inclui pessoas de fora da sua organização. Sua organização não permite transcrever esta reunião.",
-      "externalAttendeesUnverifiable": "O OpenWhispr não conseguiu verificar todas as pessoas convidadas. Sua organização só permite transcrever reuniões internas.",
+      "externalAttendeesUnverifiable": "O Prompt Engine não conseguiu verificar todas as pessoas convidadas. Sua organização só permite transcrever reuniões internas.",
       "externalAttendeesStopped": "A gravação foi interrompida porque a lista de convidados inclui alguém de fora da sua organização. Você pode continuar fazendo anotações.",
       "participantNoticeRequired": "Avise a todos antes de gravar",
       "participantNoticeRefused": "Sua organização exige avisar a todos antes de gravar. Inicie a gravação novamente para confirmar.",
-      "participantNotice": "Estou usando o OpenWhispr para transcrever esta reunião.",
+      "participantNotice": "Estou usando o Prompt Engine para transcrever esta reunião.",
       "participantNoticeInstructions": "Leia o aviso em voz alta ou envie-o no chat da reunião. A gravação começa assim que você avisar a todos.",
       "copyParticipantNotice": "Copiar aviso",
       "confirmParticipantNotice": "Já avisei a todos",
@@ -4557,17 +4561,17 @@
       "participantNoticePosted": "Aviso aos participantes publicado no chat da reunião",
       "participantNoticePostedInClient": "Aviso aos participantes publicado no chat do {{client}}",
       "participantNoticeReasons": {
-        "permissionDenied": "O OpenWhispr não conseguiu publicar automaticamente porque o acesso de Acessibilidade não foi concedido. Conceda acesso nas Configurações do Sistema ou avise a todos manualmente.",
+        "permissionDenied": "O Prompt Engine não conseguiu publicar automaticamente porque o acesso de Acessibilidade não foi concedido. Conceda acesso nas Configurações do Sistema ou avise a todos manualmente.",
         "unsupportedPlatform": "Os avisos automáticos no chat ainda não estão disponíveis neste dispositivo. Avise a todos antes de gravar.",
         "unsupportedClient": "Os avisos automáticos no chat ainda não estão disponíveis para este app de reunião. Avise a todos antes de gravar.",
         "noActiveMeeting": "Nenhuma reunião ativa do Zoom ou Microsoft Teams foi encontrada. Se estiver reunido presencialmente ou em outro app, avise a todos antes de gravar.",
         "lobbyWaiting": "Você ainda parece estar na sala de espera. Entre na reunião primeiro ou avise a todos quando entrar.",
-        "ambiguousMeeting": "Há mais de uma janela de reunião ativa aberta, então o OpenWhispr não publicou automaticamente.",
-        "chatDisabled": "O chat da reunião parece estar desativado, então o OpenWhispr não pôde publicar o aviso.",
-        "privateChatOnly": "O chat da reunião não está definido para Todos, então o OpenWhispr não pôde publicar o aviso.",
-        "draftPresent": "Você tem uma mensagem não enviada no chat da reunião, então o OpenWhispr não a sobrescreveu.",
-        "deliveryUncertain": "O OpenWhispr não pôde confirmar se o aviso foi enviado no chat. Verifique o chat antes de enviar novamente.",
-        "chatUnavailable": "O OpenWhispr não conseguiu publicar o aviso automaticamente no chat da reunião."
+        "ambiguousMeeting": "Há mais de uma janela de reunião ativa aberta, então o Prompt Engine não publicou automaticamente.",
+        "chatDisabled": "O chat da reunião parece estar desativado, então o Prompt Engine não pôde publicar o aviso.",
+        "privateChatOnly": "O chat da reunião não está definido para Todos, então o Prompt Engine não pôde publicar o aviso.",
+        "draftPresent": "Você tem uma mensagem não enviada no chat da reunião, então o Prompt Engine não a sobrescreveu.",
+        "deliveryUncertain": "O Prompt Engine não pôde confirmar se o aviso foi enviado no chat. Verifique o chat antes de enviar novamente.",
+        "chatUnavailable": "O Prompt Engine não conseguiu publicar o aviso automaticamente no chat da reunião."
       },
       "internalAttendeesQuestion": "Todas as pessoas nesta reunião fazem parte da sua organização?",
       "internalAttendeesConfirm": "Sim, iniciar",
@@ -4931,7 +4935,7 @@
       "duplicate": "Já existe um snippet com esse gatilho",
       "emptyTitle": "O que você não deveria ter que dizer",
       "emptyTitleAccent": "duas vezes",
-      "emptyDescription": "Fale um gatilho e o OpenWhispr o substitui pelo que você salvou: URLs, introduções, assinaturas, prompts.",
+      "emptyDescription": "Fale um gatilho e o Prompt Engine o substitui pelo que você salvou: URLs, introduções, assinaturas, prompts.",
       "new": "Novo snippet",
       "examples": {
         "linkedinTrigger": "Meu LinkedIn",
@@ -4977,8 +4981,8 @@
         "signoffTrigger": "Assinatura",
         "signoffGreeting": "Abraços,",
         "referralLabel": "Link de indicação",
-        "referralTrigger": "Compartilhar OpenWhispr",
-        "referralReplacement": "Experimente o OpenWhispr — você ganha um mês grátis com meu link: {{link}}",
+        "referralTrigger": "Compartilhar Prompt Engine",
+        "referralReplacement": "Experimente o Prompt Engine — você ganha um mês grátis com meu link: {{link}}",
         "quickLinkLabel": "Link rápido",
         "quickLinkTrigger": "Compartilhar link",
         "quickLinkPrefix": "Dá uma olhada nisso:"
@@ -5268,7 +5272,7 @@
       "emptyStrip_one": "{{count}} colega ainda não participa da classificação. A classificação começa quando entrar.",
       "emptyStrip_other": "{{count}} colegas ainda não participam da classificação. A classificação começa quando entrarem.",
       "copyNudge": "Copiar lembrete",
-      "nudgeText": "Participe da classificação em OpenWhispr → Insights para podermos ver a classificação da equipa.",
+      "nudgeText": "Participe da classificação em Prompt Engine → Insights para podermos ver a classificação da equipa.",
       "nudgeCopied": "Lembrete copiado",
       "nudgeCopyError": "Não foi possível copiar o lembrete",
       "joinTitle": "Veja sua posição em {{scope}}",
@@ -5312,7 +5316,7 @@
         "desktop_words": "Palavras no computador",
         "mobile_words": "Palavras no celular"
       },
-      "shareText": "Veja minha posição no OpenWhispr.",
+      "shareText": "Veja minha posição no Prompt Engine.",
       "shareTitle": "Compartilhar classificação",
       "shareDescription": "Copie ou baixe este cartão, ou copie-o antes de abrir o editor de uma rede social.",
       "copyImage": "Copiar imagem",
@@ -5343,10 +5347,10 @@
     "upgradeEnterpriseSecurity": "Segurança empresarial SOC 2 Type II, HIPAA, ISO27001",
     "learnMore": "Saiba mais",
     "githubStar": {
-      "title": "O OpenWhispr é de código aberto",
+      "title": "O Prompt Engine é de código aberto",
       "body": "Se ele economiza seu tempo, uma estrela no GitHub ajuda mais gente a encontrá-lo.",
       "localTitle": "Sua voz fica neste dispositivo",
-      "localBody": "O OpenWhispr é de código aberto. Uma estrela no GitHub ajuda mais gente a encontrá-lo.",
+      "localBody": "O Prompt Engine é de código aberto. Uma estrela no GitHub ajuda mais gente a encontrá-lo.",
       "action": "Dar estrela no GitHub"
     },
     "integrations": "Integrações",
@@ -5424,8 +5428,8 @@
       "idea": {
         "tab": "Ideia",
         "title": "Sugerir uma ideia",
-        "description": "O que deixaria o OpenWhispr mais útil? Conte para que você o usaria.",
-        "placeholder": "O que você gostaria que o OpenWhispr fizesse e como isso ajudaria você",
+        "description": "O que deixaria o Prompt Engine mais útil? Conte para que você o usaria.",
+        "placeholder": "O que você gostaria que o Prompt Engine fizesse e como isso ajudaria você",
         "send": "Enviar ideia",
         "sentTitle": "Obrigado, sua ideia chegou até nós."
       },
@@ -5472,13 +5476,13 @@
       },
       "discord": {
         "title": "Comunidade no Discord",
-        "description": "Tire dúvidas e veja como outras pessoas usam o OpenWhispr.",
+        "description": "Tire dúvidas e veja como outras pessoas usam o Prompt Engine.",
         "action": "Entrar no Discord"
       }
     }
   },
   "postMigration": {
-    "title": "Bem-vindo de volta ao OpenWhispr",
+    "title": "Bem-vindo de volta ao Prompt Engine",
     "description": "Suas notas e configurações foram mantidas da versão anterior. No entanto, o macOS trata isto como um novo app, então algumas permissões precisam ser concedidas novamente.",
     "done": "Concluído",
     "remindLater": "Lembrar-me mais tarde"
@@ -5507,14 +5511,14 @@
     "cudaDescription": "Aceleração CUDA para GPUs NVIDIA compatíveis. Requer um driver NVIDIA atual e compatível.",
     "vulkanDescription": "Aceleração Vulkan para GPUs AMD, Intel e NVIDIA compatíveis.",
     "activationFailed": "Aceleração GPU indisponível",
-    "activationFailedDescription": "OpenWhispr mudou para a transcrição por CPU.",
-    "reasoningActivationFailedDescription": "OpenWhispr mudou para o processamento por CPU.",
+    "activationFailedDescription": "Prompt Engine mudou para a transcrição por CPU.",
+    "reasoningActivationFailedDescription": "Prompt Engine mudou para o processamento por CPU.",
     "retryActivation": "Tentar aceleração por GPU novamente",
     "redownloadNeeded": "O pacote GPU precisa ser baixado novamente",
-    "redownloadNeededDescription": "Esta versão do OpenWhispr não consegue usar o pacote GPU instalado. Baixe-o novamente para reativar a aceleração GPU.",
+    "redownloadNeededDescription": "Esta versão do Prompt Engine não consegue usar o pacote GPU instalado. Baixe-o novamente para reativar a aceleração GPU.",
     "redownloadButton": "Baixar o pacote GPU novamente",
     "downloadFailed": "Não foi possível baixar o pacote GPU.",
-    "removeFailed": "Não foi possível remover todos os arquivos do {{backend}}, então a aceleração {{backend}} foi desativada. Para liberar espaço, feche o OpenWhispr e exclua esta pasta:",
+    "removeFailed": "Não foi possível remover todos os arquivos do {{backend}}, então a aceleração {{backend}} foi desativada. Para liberar espaço, feche o Prompt Engine e exclua esta pasta:",
     "blockedByWindows": "O Windows bloqueou este arquivo. O Controle Inteligente de Aplicativos, uma política de controle de aplicativos ou um antivírus podem bloquear pacotes GPU baixados.",
     "remove": "Remover",
     "dismiss": "Agora não",
@@ -5537,11 +5541,11 @@
       "undo": "Desfazer",
       "accessibilityMissing": {
         "title": "Permissões de acessibilidade necessárias",
-        "description": "O OpenWhispr precisa de permissões de acessibilidade para detectar seu atalho e colar texto. Ative-as no Painel de Controle."
+        "description": "O Prompt Engine precisa de permissões de acessibilidade para detectar seu atalho e colar texto. Ative-as no Painel de Controle."
       },
       "gpuFallback": {
         "title": "Aceleração GPU indisponível",
-        "description": "OpenWhispr mudou para a transcrição por CPU.",
+        "description": "Prompt Engine mudou para a transcrição por CPU.",
         "retry": "Tentar GPU novamente"
       },
       "gpuPackMigration": {
@@ -5553,8 +5557,8 @@
         "description": "Seu ditado foi colado sem limpeza por IA."
       },
       "localDataWiped": {
-        "title": "Sua organização removeu os dados do OpenWhispr deste dispositivo",
-        "description": "Você foi removido do espaço de trabalho da sua organização, então o OpenWhispr apagou o que guardava neste dispositivo e recomeçou do zero."
+        "title": "Sua organização removeu os dados do Prompt Engine deste dispositivo",
+        "description": "Você foi removido do espaço de trabalho da sua organização, então o Prompt Engine apagou o que guardava neste dispositivo e recomeçou do zero."
       }
     },
     "mic": {
@@ -5588,7 +5592,7 @@
       "visionModelDescription": "Encaminha comandos que incluem captura de tela para outro modelo com visão.",
       "permissionTitle": "Gravação de tela",
       "permissionDescription": "O macOS exige permissão de gravação de tela para capturar sua tela.",
-      "relaunchHint": "A permissão de gravação de tela foi concedida enquanto o OpenWhispr estava em execução. Feche e reabra o OpenWhispr para começar a capturar a tela."
+      "relaunchHint": "A permissão de gravação de tela foi concedida enquanto o Prompt Engine estava em execução. Feche e reabra o Prompt Engine para começar a capturar a tela."
     },
     "prompt": {
       "title": "Prompt do assistente",
@@ -5666,15 +5670,15 @@
       "openNote": "Abrir nota",
       "unknownTool": "Ferramenta desconhecida: {{name}}",
       "invalidArgs": "Argumentos de ferramenta inválidos para {{name}}",
-      "search_openwhispr_helpName": "Buscar ajuda do OpenWhispr",
-      "read_openwhispr_helpName": "Ler ajuda do OpenWhispr",
-      "get_openwhispr_contextName": "Ler configurações do OpenWhispr",
+      "search_openwhispr_helpName": "Buscar ajuda do Prompt Engine",
+      "read_openwhispr_helpName": "Ler ajuda do Prompt Engine",
+      "get_openwhispr_contextName": "Ler configurações do Prompt Engine",
       "load_skillName": "Carregar habilidade",
       "propose_skillName": "Propor habilidade",
       "update_skillName": "Atualizar habilidade",
-      "search_openwhispr_helpStatus": "Pesquisando na ajuda do OpenWhispr...",
-      "read_openwhispr_helpStatus": "Lendo a ajuda do OpenWhispr...",
-      "get_openwhispr_contextStatus": "Lendo as configurações do OpenWhispr...",
+      "search_openwhispr_helpStatus": "Pesquisando na ajuda do Prompt Engine...",
+      "read_openwhispr_helpStatus": "Lendo a ajuda do Prompt Engine...",
+      "get_openwhispr_contextStatus": "Lendo as configurações do Prompt Engine...",
       "ask_userName": "Pergunta",
       "ask_userStatus": "Perguntando a você...",
       "request_connectionName": "Conexão",
@@ -5958,7 +5962,7 @@
       "disconnectConfirm": "Desconectar {{email}}?",
       "disconnectDescription": "As notas de reunião não serão mais gravadas deste calendário.",
       "systemAudioRequired": "Permissão de Áudio do Sistema Necessária",
-      "systemAudioDescription": "Para transcrever reuniões, o OpenWhispr precisa da permissão de Áudio do Sistema para capturar o áudio dos outros participantes. Nunca gravamos a sua tela. Você será levado às Configurações do Sistema para ativá-la.",
+      "systemAudioDescription": "Para transcrever reuniões, o Prompt Engine precisa da permissão de Áudio do Sistema para capturar o áudio dos outros participantes. Nunca gravamos a sua tela. Você será levado às Configurações do Sistema para ativá-la.",
       "openSettings": "Abrir Configurações do Sistema",
       "connectFailed": "Falha na conexão",
       "connectFailedDescription": "Ocorreu um erro ao conectar ao Google Calendar. Tente novamente."
@@ -5975,7 +5979,7 @@
       "disconnectConfirm": "Desconectar {{email}}?",
       "disconnectDescription": "As notas de reunião não serão mais gravadas deste calendário.",
       "connectFailed": "Falha na conexão",
-      "identityConflict": "Este endereço já está conectado neste dispositivo. Escolha a conta Microsoft original ou desconecte primeiro o calendário dela no OpenWhispr.",
+      "identityConflict": "Este endereço já está conectado neste dispositivo. Escolha a conta Microsoft original ou desconecte primeiro o calendário dela no Prompt Engine.",
       "connectFailedDescription": "Ocorreu um erro ao conectar ao Microsoft Calendar. Tente novamente."
     },
     "appleCalendar": {
@@ -5987,10 +5991,10 @@
       "disconnectConfirm": "Desconectar o Calendário da Apple?",
       "disconnectDescription": "As notas de reunião não serão mais gravadas do seu Calendário da Apple.",
       "permissionDenied": "Acesso ao calendário necessário",
-      "permissionDeniedDescription": "O OpenWhispr precisa de acesso ao calendário para detectar reuniões. Ative o OpenWhispr em Configurações do Sistema, em Privacidade e Segurança → Calendários.",
+      "permissionDeniedDescription": "O Prompt Engine precisa de acesso ao calendário para detectar reuniões. Ative o Prompt Engine em Configurações do Sistema, em Privacidade e Segurança → Calendários.",
       "openSettings": "Abrir Configurações do Sistema",
       "connectFailed": "Falha na conexão",
-      "connectFailedDescription": "Ocorreu um erro ao conectar ao Calendar.app. Reinicie o OpenWhispr e tente novamente."
+      "connectFailedDescription": "Ocorreu um erro ao conectar ao Calendar.app. Reinicie o Prompt Engine e tente novamente."
     },
     "api": {
       "description": "Gerencie chaves de API para acesso programático",
@@ -6000,13 +6004,13 @@
     },
     "mcp": {
       "description": "Converse, pesquise e trabalhe com suas notas no Claude, ChatGPT e Cursor.",
-      "step1": "Na sua ferramenta de IA, adicione OpenWhispr MCP usando a URL pública",
-      "proRequired": "Atualize para um plano pago para conectar o OpenWhispr ao Claude, ChatGPT e Cursor.",
+      "step1": "Na sua ferramenta de IA, adicione Prompt Engine MCP usando a URL pública",
+      "proRequired": "Atualize para um plano pago para conectar o Prompt Engine ao Claude, ChatGPT e Cursor.",
       "worksWith": "Funciona com",
       "copyUrl": "Copiar URL do MCP",
       "copied": "Copiado",
       "oauthTitle": "Entrar com OAuth",
-      "oauthDescription": "Em um cliente compatível com OAuth, adicione a URL do servidor, entre no OpenWhispr e autorize o acesso. Não é necessária uma chave de API.",
+      "oauthDescription": "Em um cliente compatível com OAuth, adicione a URL do servidor, entre no Prompt Engine e autorize o acesso. Não é necessária uma chave de API.",
       "apiKeyTitle": "Usar uma chave de API",
       "apiKeyDescription": "Para clientes que aceitam cabeçalhos de solicitação, crie uma chave de API pessoal com as permissões necessárias e use o cabeçalho abaixo."
     },
@@ -6017,7 +6021,7 @@
       "local": {
         "label": "Local",
         "freeBadge": "Grátis",
-        "description": "Leia suas notas locais diretamente. Sem login ou chave de API — funciona enquanto o OpenWhispr estiver aberto."
+        "description": "Leia suas notas locais diretamente. Sem login ou chave de API — funciona enquanto o Prompt Engine estiver aberto."
       },
       "cloud": {
         "label": "Nuvem",
@@ -6037,8 +6041,8 @@
           "cli": "Skill CLI",
           "api": "Skill API"
         },
-        "cliDescription": "Instale a skill da CLI do OpenWhispr para que seu agente de código saiba ler e gerenciar suas notas localmente ou na nuvem.",
-        "apiDescription": "Instale a skill da API do OpenWhispr para agentes que chamam diretamente a API REST HTTP ou o servidor MCP remoto.",
+        "cliDescription": "Instale a skill da CLI do Prompt Engine para que seu agente de código saiba ler e gerenciar suas notas localmente ou na nuvem.",
+        "apiDescription": "Instale a skill da API do Prompt Engine para agentes que chamam diretamente a API REST HTTP ou o servidor MCP remoto.",
         "status": {
           "installed": "Instalada",
           "updateAvailable": "Atualização disponível",
@@ -6082,7 +6086,7 @@
       "upgrade": "Atualizar"
     },
     "notABot": {
-      "description": "O OpenWhispr captura áudio diretamente do seu sistema — ele nunca entra nas suas reuniões como participante. Basta conectar seu calendário e fazer anotações normalmente."
+      "description": "O Prompt Engine captura áudio diretamente do seu sistema — ele nunca entra nas suas reuniões como participante. Basta conectar seu calendário e fazer anotações normalmente."
     },
     "nav": {
       "label": "Seções de integrações",
@@ -6137,7 +6141,7 @@
         "reconnect_needed": "O Slack precisa ser reconectado nas Configurações.",
         "connection_changed": "A conexão do Slack mudou antes do envio, então nada foi enviado.",
         "rate_limited": "O Slack está ocupado. Tente novamente em breve.",
-        "missing_scope": "O OpenWhispr não tem permissão para publicar ali. Reconecte o Slack nas Configurações.",
+        "missing_scope": "O Prompt Engine não tem permissão para publicar ali. Reconecte o Slack nas Configurações.",
         "msg_too_long": "A mensagem é longa demais para o Slack (no máximo 12.000 caracteres, já formatada).",
         "no_text": "A mensagem está vazia.",
         "network": "Não foi possível acessar o Slack. Nada foi enviado.",
@@ -6203,7 +6207,7 @@
           "wrong_workspace": "Essa issue está em outro workspace do Linear. Nada foi enviado.",
           "invalid_reference": "Isso não é uma issue do Linear. Nada foi enviado.",
           "refused": "O Linear recusou a solicitação. Nada foi enviado.",
-          "unknown_action": "O OpenWhispr não pode fazer isso no Linear. Nada foi enviado.",
+          "unknown_action": "O Prompt Engine não pode fazer isso no Linear. Nada foi enviado.",
           "generic": "Algo deu errado. Nada foi enviado ao Linear."
         },
         "salesforce": {
@@ -6216,7 +6220,7 @@
           "invalid_input": "O Salesforce não pôde aceitar isso como está. Nada foi enviado.",
           "too_long": "Longo demais para o Salesforce. Nada foi enviado.",
           "refused": "O Salesforce recusou a solicitação. Nada foi enviado.",
-          "unknown_action": "O OpenWhispr não pode fazer isso no Salesforce. Nada foi enviado.",
+          "unknown_action": "O Prompt Engine não pode fazer isso no Salesforce. Nada foi enviado.",
           "generic": "Algo deu errado. Nada foi enviado ao Salesforce.",
           "stale_record": "O Salesforce mudou desde esta revisão. Atualize e revise novamente.",
           "source_unavailable": "A nota de origem está ausente ou inacessível.",
@@ -6365,19 +6369,19 @@
         "oauth_denied": "O Slack não foi conectado porque o acesso não foi permitido.",
         "oauth_timeout": "A conexão demorou demais. Tente novamente.",
         "oauth_state_mismatch": "Esse link de login estava desatualizado. Tente novamente.",
-        "ports_busy": "Outro aplicativo está usando as portas que o OpenWhispr precisa para conectar. Feche-o e tente novamente.",
+        "ports_busy": "Outro aplicativo está usando as portas que o Prompt Engine precisa para conectar. Feche-o e tente novamente.",
         "token_exchange_failed": "O Slack não concluiu a conexão. Tente novamente.",
         "not_configured": "O Slack não está disponível nesta versão.",
         "connection_changed": "Sua conta ou a conexão do Slack mudou durante a conexão. Tente novamente.",
-        "signed_out": "Entre no OpenWhispr para conectar o Slack.",
+        "signed_out": "Entre no Prompt Engine para conectar o Slack.",
         "policy_blocked": "Sua organização desativou os conectores.",
         "policy_unavailable": "Não foi possível verificar as configurações da sua organização. Tente novamente."
       },
       "browser": {
         "connectedTitle": "O Slack está conectado",
-        "connectedBody": "Você pode fechar esta aba e voltar para o OpenWhispr.",
+        "connectedBody": "Você pode fechar esta aba e voltar para o Prompt Engine.",
         "failedTitle": "O Slack não foi conectado",
-        "failedBody": "Volte para o OpenWhispr para tentar novamente."
+        "failedBody": "Volte para o Prompt Engine para tentar novamente."
       },
       "pickDestination": "Qual “{{destination}}” você quis dizer?"
     },
@@ -6393,7 +6397,7 @@
       "connectedAs_unknown": "Conectado como {{account}}",
       "needsReconnect": "O GitHub precisa ser reconectado.",
       "reviewOnGithub": "Revisar no GitHub",
-      "disconnectedHint": "Desconectado deste computador. O GitHub mantém a autorização do OpenWhispr até você removê-la lá.",
+      "disconnectedHint": "Desconectado deste computador. O GitHub mantém a autorização do Prompt Engine até você removê-la lá.",
       "errors": {
         "connect_failed": "Não foi possível conectar o GitHub. Tente novamente.",
         "disconnect_failed": "Não foi possível desconectar o GitHub. Tente novamente.",
@@ -6401,7 +6405,7 @@
         "token_exchange_failed": "O GitHub não concluiu a conexão. Tente novamente.",
         "not_configured": "O GitHub não está disponível nesta versão.",
         "connection_changed": "Sua conta ou a conexão do GitHub mudou durante a conexão. Tente novamente.",
-        "signed_out": "Entre no OpenWhispr para conectar o GitHub.",
+        "signed_out": "Entre no Prompt Engine para conectar o GitHub.",
         "policy_blocked": "Sua organização desativou os conectores.",
         "policy_unavailable": "Não foi possível verificar as configurações da sua organização. Tente novamente.",
         "code_expired": "O código expirou. Tente novamente.",
@@ -6427,32 +6431,32 @@
       "connect": "Conectar",
       "reconnect": "Reconectar",
       "disconnect": "Desconectar",
-      "connecting": "Termine de conectar no seu navegador… Se o Google informar que o acesso está bloqueado, o administrador do Google da sua organização precisa permitir o OpenWhispr.",
+      "connecting": "Termine de conectar no seu navegador… Se o Google informar que o acesso está bloqueado, o administrador do Google da sua organização precisa permitir o Prompt Engine.",
       "connectedAs": "Conectado como {{account}}",
       "needsReconnect": "O Gmail precisa ser reconectado.",
-      "grantKept": "Desconectado. O Google Agenda usa a mesma permissão do Google, então o OpenWhispr continua listado na sua Conta do Google até você desconectar o Google Agenda também.",
+      "grantKept": "Desconectado. O Google Agenda usa a mesma permissão do Google, então o Prompt Engine continua listado na sua Conta do Google até você desconectar o Google Agenda também.",
       "errors": {
         "connect_failed": "Não foi possível conectar o Gmail. Tente novamente.",
         "disconnect_failed": "Não foi possível desconectar o Gmail. Tente novamente.",
         "oauth_denied": "O Gmail não foi conectado porque o acesso não foi permitido.",
-        "oauth_timeout": "A conexão demorou demais. Se o Google informou que o acesso está bloqueado, peça ao administrador do Google da sua organização para permitir o OpenWhispr. Caso contrário, tente novamente.",
+        "oauth_timeout": "A conexão demorou demais. Se o Google informou que o acesso está bloqueado, peça ao administrador do Google da sua organização para permitir o Prompt Engine. Caso contrário, tente novamente.",
         "oauth_state_mismatch": "Esse link de login estava desatualizado. Tente novamente.",
-        "ports_busy": "Outro aplicativo está usando as portas que o OpenWhispr precisa para conectar. Feche-o e tente novamente.",
+        "ports_busy": "Outro aplicativo está usando as portas que o Prompt Engine precisa para conectar. Feche-o e tente novamente.",
         "token_exchange_failed": "O Google não concluiu a conexão. Tente novamente.",
         "not_configured": "O Gmail não está disponível nesta versão.",
         "connection_changed": "Sua conta ou a conexão do Gmail mudou durante a conexão. Tente novamente.",
-        "signed_out": "Entre no OpenWhispr para conectar o Gmail.",
+        "signed_out": "Entre no Prompt Engine para conectar o Gmail.",
         "policy_blocked": "Sua organização desativou os conectores.",
         "policy_unavailable": "Não foi possível verificar as configurações da sua organização. Tente novamente.",
         "permission_not_granted": "O Gmail não foi conectado porque a permissão para enviar e-mails não foi concedida. Conecte novamente e deixe essa permissão marcada.",
         "email_not_verified": "O Google não verificou o endereço de e-mail desta conta, então o Gmail não foi conectado.",
-        "domain_policy": "O administrador do Google da sua organização bloqueou este app. Peça a ele para permitir o OpenWhispr."
+        "domain_policy": "O administrador do Google da sua organização bloqueou este app. Peça a ele para permitir o Prompt Engine."
       },
       "browser": {
         "connectedTitle": "O Gmail está conectado",
-        "connectedBody": "Você pode fechar esta aba e voltar para o OpenWhispr.",
+        "connectedBody": "Você pode fechar esta aba e voltar para o Prompt Engine.",
         "failedTitle": "O Gmail não foi conectado",
-        "failedBody": "Volte para o OpenWhispr para tentar novamente."
+        "failedBody": "Volte para o Prompt Engine para tentar novamente."
       }
     },
     "linear": {
@@ -6470,20 +6474,20 @@
         "oauth_denied": "O Linear não foi conectado porque o acesso não foi permitido.",
         "oauth_timeout": "A conexão demorou demais. Tente novamente.",
         "oauth_state_mismatch": "Esse link de login estava desatualizado. Tente novamente.",
-        "ports_busy": "Outro aplicativo está usando as portas que o OpenWhispr precisa para conectar. Feche-o e tente novamente.",
+        "ports_busy": "Outro aplicativo está usando as portas que o Prompt Engine precisa para conectar. Feche-o e tente novamente.",
         "token_exchange_failed": "O Linear não concluiu a conexão. Tente novamente.",
         "not_configured": "O Linear não está disponível nesta versão.",
         "connection_changed": "Sua conta ou a conexão do Linear mudou durante a conexão. Tente novamente.",
-        "signed_out": "Entre no OpenWhispr para conectar o Linear.",
+        "signed_out": "Entre no Prompt Engine para conectar o Linear.",
         "policy_blocked": "Sua organização desativou os conectores.",
         "policy_unavailable": "Não foi possível verificar as configurações da sua organização. Tente novamente.",
         "permission_not_granted": "O Linear não foi conectado porque nem todas as permissões foram concedidas. Conecte novamente e permita todas."
       },
       "browser": {
         "connectedTitle": "O Linear está conectado",
-        "connectedBody": "Você pode fechar esta aba e voltar para o OpenWhispr.",
+        "connectedBody": "Você pode fechar esta aba e voltar para o Prompt Engine.",
         "failedTitle": "O Linear não foi conectado",
-        "failedBody": "Volte para o OpenWhispr para tentar novamente."
+        "failedBody": "Volte para o Prompt Engine para tentar novamente."
       },
       "notes": {
         "priority": {
@@ -6673,11 +6677,11 @@
         "oauth_denied": "O Salesforce não foi conectado porque o acesso não foi permitido.",
         "oauth_timeout": "A conexão demorou demais. Tente novamente.",
         "oauth_state_mismatch": "Esse link de login estava desatualizado. Tente novamente.",
-        "ports_busy": "Outro aplicativo está usando as portas que o OpenWhispr precisa para conectar. Feche-o e tente novamente.",
+        "ports_busy": "Outro aplicativo está usando as portas que o Prompt Engine precisa para conectar. Feche-o e tente novamente.",
         "token_exchange_failed": "O Salesforce não concluiu a conexão. Tente novamente.",
         "not_configured": "O Salesforce não está disponível nesta versão.",
         "connection_changed": "Sua conta ou a conexão do Salesforce mudou durante a conexão. Tente novamente.",
-        "signed_out": "Entre no OpenWhispr para conectar o Salesforce.",
+        "signed_out": "Entre no Prompt Engine para conectar o Salesforce.",
         "policy_blocked": "Sua organização desativou os conectores.",
         "policy_unavailable": "Não foi possível verificar as configurações da sua organização. Tente novamente.",
         "permission_not_granted": "O Salesforce não foi conectado porque nem todas as permissões foram concedidas. Conecte novamente e permita todas.",
@@ -6685,19 +6689,19 @@
       },
       "browser": {
         "connectedTitle": "O Salesforce está conectado",
-        "connectedBody": "Você pode fechar esta aba e voltar para o OpenWhispr.",
+        "connectedBody": "Você pode fechar esta aba e voltar para o Prompt Engine.",
         "failedTitle": "O Salesforce não foi conectado",
-        "failedBody": "Volte para o OpenWhispr para tentar novamente."
+        "failedBody": "Volte para o Prompt Engine para tentar novamente."
       },
       "notes": {
         "updateExisting": "Atualizar a atividade salva anteriormente; nenhuma outra tarefa será criada.",
         "earlierAttemptUncertain": "Uma tentativa anterior pode já ter salvado isso no Salesforce. Verifique o registro lá antes de enviar novamente.",
         "replacesMissing": "A atividade salva anteriormente não está mais neste registro do Salesforce, ou você não pode mais vê-la, então uma nova será criada.",
-        "editedInSalesforce": "Esta atividade foi editada no Salesforce depois que o OpenWhispr a salvou. Ao enviar, essas edições serão substituídas.",
+        "editedInSalesforce": "Esta atividade foi editada no Salesforce depois que o Prompt Engine a salvou. Ao enviar, essas edições serão substituídas.",
         "sourceNote": "Da nota “{{title}}”.",
         "sourceNoteUntitled": "De uma nota sem título."
       },
-      "provenance": "Fonte: OpenWhispr — {{title}}{{date}}",
+      "provenance": "Fonte: Prompt Engine — {{title}}{{date}}",
       "briefing": {
         "untitledRecord": "Registro do Salesforce selecionado",
         "retrieved": "Obtido: {{time}}",
@@ -6813,7 +6817,7 @@
       "more": "Mais opções para {{name}}",
       "files": "Arquivos",
       "copyFile": "Copiar {{path}}",
-      "neverRun": "O OpenWhispr nunca executa scripts",
+      "neverRun": "O Prompt Engine nunca executa scripts",
       "uninstall": "Desinstalar",
       "uninstallConfirm": "Desinstalar {{name}}? Ela será removida deste computador.",
       "uninstallConfirmSynced": "Desinstalar {{name}}? Ela será removida deste computador e dos seus outros dispositivos.",
@@ -6836,7 +6840,7 @@
       "revealFailed": "Não foi possível encontrar a pasta da habilidade",
       "writeFailed": "Não foi possível salvar a habilidade",
       "writeFailedNoSpace": "Seu disco está cheio.",
-      "writeFailedPermission": "O OpenWhispr não consegue gravar na pasta de habilidades.",
+      "writeFailedPermission": "O Prompt Engine não consegue gravar na pasta de habilidades.",
       "loadFailed": "Não foi possível ler suas habilidades"
     },
     "manage": {
@@ -6923,7 +6927,7 @@
       "reservedWord": "Nomes com \"claude\" ou \"anthropic\" não podem ser enviados ao Claude",
       "longBody": "As instruções têm mais de 500 linhas, o que pode deixar o assistente mais lento",
       "longDescription": "A descrição tem mais de 300 caracteres; as mais curtas são escolhidas com mais confiabilidade",
-      "unknownKeys": "Há detalhes extras no topo que o OpenWhispr mantém, mas não usa"
+      "unknownKeys": "Há detalhes extras no topo que o Prompt Engine mantém, mas não usa"
     },
     "recommended": {
       "action-items-to-linear": {
@@ -7037,7 +7041,7 @@
     "systemAudioRequired": "A permissão de Áudio do Sistema é necessária para capturar o áudio dos outros participantes.",
     "openSettings": "Abrir Configurações do Sistema",
     "connectCalendar": "Conecte seu calendário",
-    "connectCalendarDescription": "Veja suas reuniões e entre nelas sem sair do OpenWhispr.",
+    "connectCalendarDescription": "Veja suas reuniões e entre nelas sem sair do Prompt Engine.",
     "finishInBrowser": "Conclua a conexão no navegador…"
   },
   "notesView": {
@@ -7092,7 +7096,7 @@
         "invitationActions": "Ações do convite",
         "resendSent": "Convite enviado",
         "resendThrottled": "Convite enviado há pouco. Tente novamente em um minuto.",
-        "syncPrompt": "O compartilhamento mantém uma cópia desta nota na sua nuvem OpenWhispr. Só você pode vê-la até escolher com quem compartilhá-la.",
+        "syncPrompt": "O compartilhamento mantém uma cópia desta nota na sua nuvem Prompt Engine. Só você pode vê-la até escolher com quem compartilhá-la.",
         "syncAndShare": "Sincronizar nota",
         "visibility": {
           "label": "Visibilidade",
@@ -7154,12 +7158,12 @@
   },
   "permissionsGate": {
     "title": "Permissões necessárias",
-    "description": "O OpenWhispr precisa de algumas permissões para funcionar neste computador.",
+    "description": "O Prompt Engine precisa de algumas permissões para funcionar neste computador.",
     "continue": "Continuar"
   },
   "apiKeysSection": {
     "title": "Chaves API",
-    "description": "Crie chaves para acessar a API do OpenWhispr programaticamente.",
+    "description": "Crie chaves para acessar a API do Prompt Engine programaticamente.",
     "empty": "Nenhuma chave API ainda",
     "createButton": "Criar chave API",
     "create": {
@@ -7453,8 +7457,8 @@
       "failedTitle_other": "Não foi possível remover {{count}} membros",
       "transferDone_one": "Conteúdo e acesso de admin de teamspace reatribuídos a {{name}}. {{count}} membro removido.",
       "transferDone_other": "Conteúdo e acesso de admin de teamspace reatribuídos a {{name}}. {{count}} membros removidos.",
-      "wipeDevices": "Apagar os dados do OpenWhispr dos dispositivos afetados",
-      "wipeDevicesHint": "Na próxima vez que o OpenWhispr se conectar em um desses dispositivos gerenciados por este espaço de trabalho, ele vai apagar ali todas as notas, gravações e configurações, inclusive os dados de outras contas."
+      "wipeDevices": "Apagar os dados do Prompt Engine dos dispositivos afetados",
+      "wipeDevicesHint": "Na próxima vez que o Prompt Engine se conectar em um desses dispositivos gerenciados por este espaço de trabalho, ele vai apagar ali todas as notas, gravações e configurações, inclusive os dados de outras contas."
     },
     "cancelInvitation": {
       "title": "Cancelar o convite para {{email}}?",
@@ -7686,20 +7690,20 @@
       }
     },
     "setup": {
-      "introTitle": "Faça o OpenWhispr\nescrever como você fala",
+      "introTitle": "Faça o Prompt Engine\nescrever como você fala",
       "introDescription": "Defina seu tom e estilo em diferentes apps.",
       "personalize": "Personalizar",
-      "cleanupOffTitle": "Ensine ao OpenWhispr\no seu estilo",
+      "cleanupOffTitle": "Ensine ao Prompt Engine\no seu estilo",
       "cleanupOffDescription": "Ative a limpeza de texto e defina seu tom e estilo em diferentes apps.",
       "stepDescription": "Escolha o exemplo que mais se parece com você.",
       "progress": "Etapa {{current}} de {{total}}",
       "finish": "Concluir"
     },
     "banner": {
-      "title": "Ensine ao OpenWhispr como você escreve",
+      "title": "Ensine ao Prompt Engine como você escreve",
       "description": "Defina seu tom preferido para o trabalho, os amigos e tudo o que fica no meio.",
       "start": "Começar",
-      "cleanupOffTitle": "Ensine ao OpenWhispr o seu estilo",
+      "cleanupOffTitle": "Ensine ao Prompt Engine o seu estilo",
       "cleanupOffDescription": "Ative a limpeza de texto e escolha um tom para mensagens, e-mails e mais.",
       "notNow": "Agora não",
       "decoration": "Suas palavras devem soar como você. Não importa o que você escreva, nem para quem."
@@ -7888,7 +7892,7 @@
         "timeout": "O provedor de áudio não respondeu a tempo. Verifique sua rede ou VPN.",
         "credentialMissing": "Uma credencial necessária para esta conexão não está provisionada neste dispositivo.",
         "configChanged": "Sua organização alterou esta configuração de áudio. Abra a configuração novamente e tente outra vez.",
-        "protocolFailed": "O provedor de áudio respondeu em um formato que o OpenWhispr não suporta. Verifique a implantação e o protocolo.",
+        "protocolFailed": "O provedor de áudio respondeu em um formato que o Prompt Engine não suporta. Verifique a implantação e o protocolo.",
         "networkFailed": "Não foi possível acessar o provedor de áudio. Verifique sua rede, VPN e DNS.",
         "secureStorageUnavailable": "Este dispositivo não tem armazenamento seguro de credenciais. No Linux, instale e desbloqueie um chaveiro (como GNOME Keyring ou KWallet) e tente novamente."
       },
@@ -7900,7 +7904,7 @@
         "rateLimited": "Muitas solicitações de teste. Aguarde alguns minutos e tente novamente."
       },
       "bootstrapNotProtected": "O arquivo de inicialização deve pertencer a você e só você deve poder lê-lo. Peça à TI para enviá-lo novamente.",
-      "bootstrapUnreadable": "O OpenWhispr não consegue ler o arquivo de inicialização. Peça à TI para torná-lo legível pela sua conta.",
+      "bootstrapUnreadable": "O Prompt Engine não consegue ler o arquivo de inicialização. Peça à TI para torná-lo legível pela sua conta.",
       "bootstrapMismatch": "O arquivo de inicialização não corresponde à sua conta, a este espaço de trabalho ou às credenciais configuradas.",
       "testLinkOtherWorkspace": "Este link de teste é de outro espaço de trabalho. Mude para esse espaço de trabalho e abra o link novamente."
     }
@@ -7917,13 +7921,13 @@
     "review": "Seu link foi salvo para análise."
   },
   "wrapped": {
-    "dialogTitle": "2026 OpenWhispr Wrapped",
-    "dialogDescription": "Sua retrospectiva anual do OpenWhispr.",
-    "headerLabel": "OpenWhispr Wrapped",
+    "dialogTitle": "2026 Prompt Engine Wrapped",
+    "dialogDescription": "Sua retrospectiva anual do Prompt Engine.",
+    "headerLabel": "Prompt Engine Wrapped",
     "drumroll": "Rufem os tambores...",
     "banner": {
       "badge": "2026 Wrapped",
-      "title": "Seu OpenWhispr Wrapped 2026 chegou",
+      "title": "Seu Prompt Engine Wrapped 2026 chegou",
       "cta": "Abrir 2026"
     },
     "actions": {
@@ -7989,7 +7993,7 @@
         "sub": "Da sua voz, transcrições ou reuniões vendidos, compartilhados ou usados para treinar IA em 2026."
       },
       "summary": {
-        "eyebrow": "Meu OpenWhispr Wrapped 2026",
+        "eyebrow": "Meu Prompt Engine Wrapped 2026",
         "question": "Nada para ver\naqui. Literalmente.",
         "sub": "Ditado privado e notas de reunião que pertencem somente a você."
       },
@@ -8003,9 +8007,9 @@
       },
       "twin": {
         "eyebrow": "Pergunta 05",
-        "question": "Quem é o seu gêmeo do OpenWhispr 2026?",
+        "question": "Quem é o seu gêmeo do Prompt Engine 2026?",
         "answerHeadline": "Literalmente\ntodo mundo.",
-        "sub": "Não sabemos absolutamente nada sobre ninguém — então tecnicamente você dá 100% match com cada usuário do OpenWhispr.",
+        "sub": "Não sabemos absolutamente nada sobre ninguém — então tecnicamente você dá 100% match com cada usuário do Prompt Engine.",
         "youLabel": "Você",
         "matchBadge": "100% MATCH",
         "rerollCta": "Ver outro gêmeo"
@@ -8013,7 +8017,7 @@
     },
     "shareCard": {
       "badge": "2026 Wrapped",
-      "headlineLine1": "Meu OpenWhispr Wrapped",
+      "headlineLine1": "Meu Prompt Engine Wrapped",
       "headlineLine2": "2026 está vazio.",
       "statWordLabel": "Palavra mais ditada",
       "statWordValue": "Sem ideia",
@@ -8023,8 +8027,8 @@
       "statAuraSub": "Top 0,00% mais privado",
       "statCloudLabel": "Dados vendidos ou treinados",
       "statCloudValue": "0 bytes",
-      "footerLeft": "OpenWhispr · Ditado privado e notas",
-      "statTwinLabel": "Gêmeo OpenWhispr",
+      "footerLeft": "Prompt Engine · Ditado privado e notas",
+      "statTwinLabel": "Gêmeo Prompt Engine",
       "statTwinValue": "Todos",
       "statTwinSub": "100% match, 0% dados"
     },
@@ -8054,7 +8058,7 @@
     "editAction": "Editar {{name}}",
     "deleteAction": "Excluir {{name}}",
     "limitReached": "Você atingiu o limite de {{max}} reescritas. Exclua uma para adicionar outra.",
-    "waylandBindDescription": "Neste ambiente Wayland, o OpenWhispr só detecta atalhos enquanto uma janela XWayland está em foco. Para usar uma reescrita em qualquer aplicativo, associe o comando dela na configuração do seu compositor. Você encontra o comando ao editar a reescrita.",
+    "waylandBindDescription": "Neste ambiente Wayland, o Prompt Engine só detecta atalhos enquanto uma janela XWayland está em foco. Para usar uma reescrita em qualquer aplicativo, associe o comando dela na configuração do seu compositor. Você encontra o comando ao editar a reescrita.",
     "modelFootnote": "Usa seu modelo de limpeza de ditado, mesmo quando a limpeza automática está desativada.",
     "openModelSettings": "Configurações do modelo",
     "cleanupOffModelNotice": "A limpeza automática está desativada, mas este modelo continua sendo usado pelas reescritas.",
@@ -8085,7 +8089,7 @@
       "selectTextFirst": "Selecione algum texto primeiro e pressione o atalho novamente.",
       "selectionTooLarge": "O texto selecionado é muito longo (máximo de {{max}} caracteres).",
       "targetChanged": "O foco ou a seleção mudou antes de aplicar a reescrita.",
-      "accessibilityUnavailable": "Conceda permissão de Acessibilidade para o OpenWhispr ler e substituir o texto selecionado.",
+      "accessibilityUnavailable": "Conceda permissão de Acessibilidade para o Prompt Engine ler e substituir o texto selecionado.",
       "modifiersHeld": "Solte as teclas pressionadas antes de executar a reescrita.",
       "captureFailed": "Não foi possível ler o texto selecionado neste aplicativo.",
       "noModel": "Escolha um modelo de limpeza de ditado nas Configurações para executar reescritas.",
@@ -8123,6 +8127,126 @@
     "empty": {
       "title": "Nenhuma reescrita ainda",
       "description": "Crie seu próprio prompt de reescrita ou comece por um modelo abaixo."
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "Câmera ligada",
+    "copyOriginal": "Copiar original",
+    "copied": "Copiado",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "via": {
+      "llm": "Reescrito",
+      "snippet": "Trecho adicionado",
+      "passthrough": "Inalterado"
+    },
+    "modes": {
+      "swarm": {
+        "label": "Enxame",
+        "description": "Agir sem perguntar, dividir o trabalho entre assistentes em paralelo e pesquisar na web."
+      },
+      "research_first": {
+        "label": "Pesquisar primeiro",
+        "description": "Ver como projetos populares resolvem isso e dar opções e uma recomendação."
+      },
+      "keep_going": {
+        "label": "Continuar",
+        "description": "Seguir na direção atual sem explicar de novo."
+      },
+      "plan_first": {
+        "label": "Planejar primeiro",
+        "description": "Escrever um plano e esperar o sinal verde. Ainda sem código."
+      },
+      "grill_me": {
+        "label": "Me questione",
+        "description": "Questionar a ideia e suas premissas antes de fazer qualquer coisa."
+      },
+      "review_it": {
+        "label": "Revisar",
+        "description": "Listar bugs e riscos, os mais graves primeiro. Não mudar nada ainda."
+      }
+    },
+    "snippets": {
+      "prove_it": "Prove",
+      "test_first": "Testar primeiro",
+      "simplify": "Simplificar",
+      "diagnose_first": "Diagnosticar primeiro",
+      "careful": "Com cuidado"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "Transforma o jeito como você dita um prompt em um mais preciso antes de colar.",
+      "enabled": "Prompt Engine ligado",
+      "camera": "Usar câmera",
+      "cameraDescription": "Lê sinais de mão e movimentos da cabeça enquanto você segura o atalho.",
+      "rewrite": "Reescrever com modelo local",
+      "rewriteDescription": "Desligado, o trecho do modo é adicionado depois das suas palavras.",
+      "privacy": "A câmera só fica ligada enquanto você grava. Nada visual é salvo.",
+      "modesTitle": "Modos",
+      "modesDescription": "Um sinal de mão mantido sempre vence. Desligue um modo ou edite o que ele adiciona.",
+      "edit": "Editar",
+      "edited": "Editado",
+      "editMode": "Editar {{mode}}",
+      "toggleMode": "{{mode}} ligado ou desligado"
+    },
+    "sensitivity": {
+      "title": "Sensibilidade",
+      "fewer": "Menos modos",
+      "more": "Mais modos",
+      "zone": {
+        "fewer": "Menos",
+        "balanced": "Equilibrado",
+        "more": "Mais vezes"
+      },
+      "hint": {
+        "fewer": "Os modos só disparam com sinais claros e fortes.",
+        "balanced": "Os modos disparam com a maioria dos sinais claros.",
+        "more": "Os modos disparam com frequência; sinais pequenos contam."
+      }
+    },
+    "editor": {
+      "title": "Editar {{mode}}",
+      "help": "Adicionado ao seu prompt quando este modo dispara.",
+      "count": "{{chars}} / {{max}} caracteres",
+      "reset": "Restaurar padrão"
+    },
+    "teach": {
+      "title": "Ensinar um gesto",
+      "intro": "Ensine um sinal de mão seu e escolha o que ele faz.",
+      "open": "Ensinar um gesto",
+      "step": "Etapa {{n}} de {{total}}",
+      "explain": "Mostre à câmera um sinal de mão e mantenha-o firme. Primeiro você grava a mão em repouso, depois o sinal. Só números das articulações são salvos, nunca uma imagem.",
+      "startCamera": "Iniciar câmera",
+      "restInstruction": "Deixe a mão relaxada à vista e toque em Gravar.",
+      "poseInstruction": "Faça o sinal, mantenha-o firme e toque em Gravar.",
+      "reviewHelp": "Dê um nome ao sinal e escolha o que ele faz.",
+      "record": "Gravar",
+      "retake": "Refazer",
+      "name": "Nome",
+      "target": "O que faz",
+      "modesGroup": "Modos",
+      "snippetsGroup": "Trechos",
+      "unavailable": "A câmera não está disponível. Verifique se outro app não a está usando.",
+      "hint": {
+        "frames": "Mantenha a mão inteira à vista.",
+        "still": "Mantenha a mão parada.",
+        "sameHand": "Use a mesma mão o tempo todo.",
+        "inFrame": "Mantenha todos os dedos no quadro.",
+        "closer": "Aproxime a mão.",
+        "identical": "Mova a mão um pouco entre as amostras.",
+        "vary": "Mantenha uma só forma.",
+        "similar": "Parecido demais com {{name}}. Tente um sinal mais distinto.",
+        "retry": "Tente de novo."
+      }
+    },
+    "onboarding": {
+      "title": "Usar a câmera também?",
+      "body": "O Prompt Engine pode ler sinais de mão e movimentos da cabeça enquanto você segura o atalho e transformá-los em um prompt mais preciso.",
+      "allow": "Permitir câmera",
+      "continue": "Continuar",
+      "skip": "Continuar sem câmera",
+      "blocked": "O acesso à câmera está desligado nos ajustes do sistema. O ditado funciona sem ela.",
+      "openSettings": "Abrir ajustes do sistema"
     }
   }
 }

@@ -25,6 +25,7 @@ import { VoiceModePanelCore } from "./components/dictation/VoiceModePanelCore";
 import { PillTooltip } from "./components/dictation/PillTooltip";
 import { PillCommandMenu } from "./components/dictation/PillCommandMenu";
 import { LiquidCancelButton } from "./components/dictation/LiquidCancelButton";
+import { PEOverlay } from "./promptengine/ui/overlay"; // PE-SEAM UI2
 import { createMainWindowResizeCoordinator } from "./utils/mainWindowResizeCoordinator";
 import {
   LIVE_TRANSCRIPT_ENTRANCE_TIMING,
@@ -521,6 +522,8 @@ export default function App() {
 
   return (
     <div className="dictation-window">
+      {/* PE-SEAM UI2: mode toast and armed chip, inside the fixed pill box */}
+      <PEOverlay onInteractiveChange={setWindowInteractivity} />
       <div
         className={`voice-pill-position voice-pill-position-${voicePillDock} fixed z-50 transition-opacity duration-150 ease-out ${
           pillVisuallySuppressed ? "pointer-events-none" : ""
