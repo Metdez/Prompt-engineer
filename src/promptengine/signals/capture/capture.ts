@@ -5,7 +5,7 @@ import { addSample, baselineStats, createVad, rmsToDb, zScore, type LoudnessBase
 import { createMotionMeter, frameDiff } from '../motion.ts';
 import { createScheduler, TICK_MS } from '../scheduler.ts';
 import { createTimeline, type TickInput } from '../timeline.ts';
-import { announceRecording, FIRST_FRAME_MS, METER_AUDIO_CONSTRAINTS, openCamera, stopStream, videoFrames, type FrameSource, type Media } from './camera.ts';
+import { announceRecording, answerAsks, FIRST_FRAME_MS, METER_AUDIO_CONSTRAINTS, openCamera, stopStream, videoFrames, type FrameSource, type Media } from './camera.ts';
 import type { VisionTasks } from './mediapipe.ts';
 import { startMeter } from './meter.ts';
 
@@ -89,6 +89,7 @@ export function createCapture(deps: CaptureDeps): Capture {
     async begin(opts) {
       session?.end();
       if (opts.cameraEnabled) announceRecording(); // a recording wins: the Teach dialog stops its camera
+      const stopAnswering = answerAsks(); // and Teach cannot start while any recording runs
       let live = true;
       let camStream: MediaStream | null = null;
       let micStream: MediaStream | null = null;
@@ -155,6 +156,7 @@ export function createCapture(deps: CaptureDeps): Capture {
         end() {
           live = false;
           session = null;
+          stopAnswering();
           timers.clearInterval(interval);
           stopMeter?.();
           stopStream(micStream);
