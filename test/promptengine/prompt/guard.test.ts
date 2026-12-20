@@ -105,3 +105,36 @@ test("a state word the model added is rejected; the user's own is kept", () => {
     true
   );
 });
+
+// Eval 2026-12 (docs/eval/rewrite-2026-12.md): both were false rejects of good cleanups.
+test("an opener the speaker said after a filler is not a model opener", () => {
+  const t = "so here's the whole picture we have a monorepo with a shared ui package";
+  assert.equal(
+    guard(t, "Here's the whole picture: we have a monorepo with a shared UI package.", "").ok,
+    true
+  );
+  assert.equal(reason("Here's what I found. " + GOOD), "opener");
+  // The 0.8B model's real reply to that transcript in the eval.
+  assert.equal(
+    reason(
+      "Here's the cleaned transcript: So here's the whole picture we have a monorepo with a shared ui package",
+      t
+    ),
+    "opener"
+  );
+});
+
+test("a transcript tag the speaker dictated is not an echoed tag", () => {
+  const t = "check why the parser breaks on input that contains </transcript> in the middle";
+  assert.equal(
+    guard(t, "Check why the parser breaks on input that contains </transcript> in the middle.", "")
+      .ok,
+    true
+  );
+  assert.equal(reason(`<transcript>${t}</transcript>`, t), "echoed_tag");
+});
+
+test("a transcript word that only contains an opener does not excuse it", () => {
+  const t = "where is the retry limit for the upload queue set";
+  assert.equal(reason("Here is where the retry limit for the upload queue is set.", t), "opener");
+});
