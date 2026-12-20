@@ -311,9 +311,7 @@ function createServerTokenPoster({
   return async (path, body = {}, { signal } = {}) => {
     const apiUrl = getApiUrl();
     if (!apiUrl) {
-      const err = new Error("OpenWhispr API URL not configured");
-      err.code = "NO_API";
-      throw err;
+      return { success: false, error: "cloud disabled", skipped: true };
     }
     const authHeader = await getAuthHeader();
     if (!Object.keys(authHeader).length) {

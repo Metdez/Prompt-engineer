@@ -872,7 +872,7 @@ function initializeDeferredManagers() {
 
   if (process.platform === "darwin") {
     globeKeyManager.on("error", (error) => {
-      if (globeKeyAlertShown) {
+      if (globeKeyAlertShown || process.env.NODE_ENV === "development") {
         return;
       }
       globeKeyAlertShown = true;

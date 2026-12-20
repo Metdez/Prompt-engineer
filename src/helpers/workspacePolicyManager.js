@@ -94,7 +94,7 @@ function createWorkspacePolicyManager({
       throw new AuthContextError("Authentication context changed before policy request");
     }
     const apiUrl = getApiUrl();
-    if (!apiUrl) throw new Error("OpenWhispr API URL not configured");
+    if (!apiUrl) throw new Error("cloud disabled");
     const authHeaders = normalizeAuthHeaders(request.authHeaders, tokenState?.token);
     if (!Object.keys(authHeaders).length) {
       throw new AuthContextError(
@@ -140,7 +140,7 @@ function createWorkspacePolicyManager({
   function isValidatedAccount(identity) {
     return (
       identity.accountId !== null &&
-      identity.authHeaders.Authorization === `Bearer ${identity.token}` &&
+      identity.authHeaders?.Authorization === `Bearer ${identity.token}` &&
       identity.accountId === getValidatedAccountId()
     );
   }
@@ -599,6 +599,7 @@ function createWorkspacePolicyManager({
   // What this identity last had, in memory or on disk, for a caller that can't
   // wait on the network. It decides nothing about freshness: the caller refreshes.
   function heldPolicy(request) {
+    if (!getApiUrl()) return null;
     let identity;
     try {
       identity = captureIdentity(request ?? {});

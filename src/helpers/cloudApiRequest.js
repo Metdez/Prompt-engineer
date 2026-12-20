@@ -79,7 +79,7 @@ function createCloudApiRequestHandler({
     let requestSent = false;
     try {
       const apiUrl = getApiUrl();
-      if (!apiUrl) throw new Error("OpenWhispr API URL not configured");
+      if (!apiUrl) return { success: false, error: "cloud disabled", skipped: true };
 
       if (typeof opts?.path !== "string" || !opts.path.startsWith("/")) {
         return { success: false, error: "Invalid API path" };

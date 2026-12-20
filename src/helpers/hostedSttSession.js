@@ -105,7 +105,7 @@ async function connectHostedSttSession({
   pipelineOptions,
 }) {
   const apiUrl = getApiUrl();
-  if (!apiUrl) throw new Error("OpenWhispr API URL not configured");
+  if (!apiUrl) return { success: false, error: "cloud disabled", skipped: true };
   const fence = captureAuthFence(tokenStore, tokenStore.getState().generation);
   const controller = new AbortController();
   const unsubscribe = tokenStore.subscribe(() => {
