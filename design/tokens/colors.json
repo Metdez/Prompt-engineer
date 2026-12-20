@@ -75,6 +75,54 @@
       "light": "#007132",
       "dark": "#89d298"
     },
+    "mode-grill-me/surface": {
+      "light": "#fff1e8",
+      "dark": "#2b180c"
+    },
+    "mode-grill-me/text": {
+      "light": "#a8420a",
+      "dark": "#ee6a1c"
+    },
+    "mode-keep-going/surface": {
+      "light": "#fcf0f7",
+      "dark": "#2b1a24"
+    },
+    "mode-keep-going/text": {
+      "light": "#a3407a",
+      "dark": "#e089b8"
+    },
+    "mode-plan-first/surface": {
+      "light": "#eef5fe",
+      "dark": "#0f2133"
+    },
+    "mode-plan-first/text": {
+      "light": "#0a5cb0",
+      "dark": "#268beb"
+    },
+    "mode-research-first/surface": {
+      "light": "#eef7fd",
+      "dark": "#0f2230"
+    },
+    "mode-research-first/text": {
+      "light": "#0b6a9e",
+      "dark": "#5bb8f0"
+    },
+    "mode-review-it/surface": {
+      "light": "#f1f3f6",
+      "dark": "#22252b"
+    },
+    "mode-review-it/text": {
+      "light": "#475162",
+      "dark": "#c4c9d4"
+    },
+    "mode-swarm/surface": {
+      "light": "#fff8e6",
+      "dark": "#2b2210"
+    },
+    "mode-swarm/text": {
+      "light": "#9a5b00",
+      "dark": "#f0b429"
+    },
     "red/border": {
       "light": "#fcddd9",
       "dark": "#612623"
