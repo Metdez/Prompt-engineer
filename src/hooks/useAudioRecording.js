@@ -55,6 +55,7 @@ import {
 } from "../utils/transcriptionPreview";
 import { canStartDictation } from "../utils/dictationReadiness";
 import { promptEngine } from "../promptengine/host";
+import { setResult as setPEResult } from "../promptengine/ui/overlay"; // PE-SEAM UI2
 import { recordCleanupFailure } from "../stores/cleanupFailureStore";
 import { describeTransformError } from "../utils/describeTransformError";
 import { subscribeAccountBoundary, subscribeAuthBoundary } from "../lib/authRequestContext";
@@ -1141,7 +1142,7 @@ export const useAudioRecording = (toast, options = {}) => {
             );
           }
           // PE-SEAM S4: llmText only when cleanup produced it; rawText keeps "Copy original".
-          let peMode = null;
+          let peSaved = null;
           if (!result.selectionEdit?.sessionId && !result.assistantConversation) {
             const pe = await promptEngine.finalize(
               result.cleanupApplied
@@ -1150,7 +1151,10 @@ export const useAudioRecording = (toast, options = {}) => {
             );
             result.rawText ??= result.text;
             result.text = pe.text;
-            if (promptEngine.lastResult()) peMode = pe.decision.mode; // null while disabled
+            // null while disabled; a library snippet picked by gesture is saved as the mode
+            if (promptEngine.lastResult())
+              peSaved = { mode: pe.decision.snippet ?? pe.decision.mode, via: pe.via };
+            setPEResult(promptEngine.lastResult()); // PE-SEAM UI2: the mode toast
           }
 
           setTranscript(result.text);
@@ -1263,7 +1267,7 @@ export const useAudioRecording = (toast, options = {}) => {
 
           const persistencePromise = audioManagerRef.current
             .saveTranscription(result.text, result.rawText ?? result.text, {
-              ...(peMode ? { mode: peMode } : {}), // PE-SEAM S5
+              ...peSaved, // PE-SEAM S5
               clientTranscriptionId: result.clientTranscriptionId,
               ...(result.historyRoute ? { historyRoute: result.historyRoute } : {}),
               // Spread rather than set: a result with no analytics timestamp

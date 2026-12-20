@@ -1,15 +1,13 @@
 // The app's real parts for the host: signal capture with the gesture hold check plugged in,
 // the mode engine, the prompt layer, and K5 settings from localStorage. Nothing here runs until begin().
-import type { GestureTemplate, PESettings } from "./contracts.ts";
 import { decide } from "./engine/index.ts";
-import { createGestureRecognizer, parseGestureLibrary, type HandObservation } from "./gestures/index.ts";
+import { createGestureRecognizer, type HandObservation } from "./gestures/index.ts";
 import type { HostParts, LiveUpdate } from "./host.ts";
 import { promptLayer } from "./prompt/index.ts";
 import { createCapture, loadVision, type Capture, type CaptureDeps, type VisionAssets } from "./signals/capture/index.ts";
 import type { LoudnessBaseline } from "./signals/loudness.ts";
+import { LIBRARY_KEY, readLibrary, readSettings, SETTINGS_KEY } from "./ui/useSettings.ts";
 
-export const SETTINGS_KEY = "pe.settings.v1";
-export const LIBRARY_KEY = "pe.gestures.v1";
 const BASELINE_KEY = "pe.loudness.v1";
 // Served from disk by the main process (src/promptengine/main/privacy.js); never a CDN.
 export const ASSET_BASE = "pe-asset://mediapipe";
@@ -88,17 +86,19 @@ export function composeParts(env: ComposeEnv = {}): HostParts {
     }));
 
   return {
-    settings: () => readJson(store(), SETTINGS_KEY) as Partial<PESettings> | null,
+    // Re-read per call: the settings page is another window. Nothing stored = off (upstream unchanged).
+    settings: () => {
+      const raw = store()?.getItem(SETTINGS_KEY);
+      return raw ? readSettings(raw) : null;
+    },
     capture: {
       start(s, live) {
         report = live;
-        const raw = store()?.getItem(LIBRARY_KEY);
-        const parsed = raw ? parseGestureLibrary(raw) : null;
-        const library: GestureTemplate[] = parsed?.ok ? parsed.library.templates : [];
+        const library = readLibrary(store()?.getItem(LIBRARY_KEY) ?? null);
         recognize = createGestureRecognizer({ library }); // one recogniser per recording
         void getCapture()
           .begin({
-            cameraEnabled: s.cameraEnabled === true, // privacy default: the camera opens only when switched on
+            cameraEnabled: s.cameraEnabled === true,
             cameraDeviceId: s.camDeviceId ?? null,
             micDeviceId: null, // shortcut: the meter uses the default mic; pass upstream's selected mic if loudness misfires on a second mic
           })

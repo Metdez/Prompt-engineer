@@ -5858,7 +5858,7 @@ class AudioManager {
   async saveTranscription(
     text,
     rawText = null,
-    { clientTranscriptionId, analyticsOccurredAt, historyRoute, mode } = {}
+    { clientTranscriptionId, analyticsOccurredAt, historyRoute, mode, via } = {}
   ) {
     const { dataRetentionEnabled, audioRetentionDays } = getEffectiveRetentionPreferences();
     if (!dataRetentionEnabled) {
@@ -5895,7 +5895,7 @@ class AudioManager {
         clientTranscriptionId: eventId,
         ...(historyRoute ?? this._historyRoute()),
         analyticsOccurredAt: occurredAt.toISOString(),
-        ...(mode ? { mode } : {}), // PE-SEAM S5
+        ...(mode ? { mode, via } : {}), // PE-SEAM S5
       });
       if (result?.id) syncService.debouncedPush("transcription", result.id);
 

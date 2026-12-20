@@ -1469,6 +1469,11 @@ class DatabaseManager {
       } catch (err) {
         if (!err.message.includes("duplicate column")) throw err;
       }
+      try {
+        this.db.exec("ALTER TABLE transcriptions ADD COLUMN via TEXT");
+      } catch (err) {
+        if (!err.message.includes("duplicate column")) throw err;
+      }
 
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS custom_dictionary (
@@ -3108,6 +3113,7 @@ class DatabaseManager {
       clientTranscriptionId = randomUUID(),
       analyticsOccurredAt = null,
       mode = null, // PE-SEAM S6
+      via = null,
     } = {}
   ) {
     try {
@@ -3126,8 +3132,8 @@ class DatabaseManager {
       const stmt = this.db.prepare(
         `INSERT INTO transcriptions (
            text, raw_text, status, error_message, error_code, route_kind, app_rule_id,
-           client_transcription_id, timestamp, account_id, mode
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?, ?)`
+           client_transcription_id, timestamp, account_id, mode, via
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?, ?, ?)`
       );
       const result = stmt.run(
         text,
@@ -3140,7 +3146,8 @@ class DatabaseManager {
         clientTranscriptionId,
         occurredAt,
         spokenUnder,
-        typeof mode === "string" ? mode.slice(0, 64) : null
+        typeof mode === "string" ? mode.slice(0, 64) : null,
+        ["llm", "snippet", "passthrough"].includes(via) ? via : null
       );
       // Spoken signed out, landing after a sign-in: the sign-in's claim has already run, and
       // set-active-account-scope doesn't run it again for the same account.
