@@ -171,6 +171,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   dictationLifecycleStateChanged: (state, attempt, voiceAgentRequested = false) =>
     ipcRenderer.invoke("dictation-lifecycle-state-changed", state, attempt, voiceAgentRequested),
 
+  // PE-SEAM S11: macOS camera prompt when the user turns the camera on; true elsewhere.
+  peRequestCameraAccess: () => ipcRenderer.invoke("pe-request-camera-access"),
+
   // Database functions
   saveTranscription: (text, rawText, options) =>
     ipcRenderer.invoke("db-save-transcription", text, rawText, options),
@@ -938,6 +941,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // System settings helpers for microphone/audio permissions
   requestMicrophoneAccess: () => ipcRenderer.invoke("request-microphone-access"),
   checkMicrophoneAccess: () => ipcRenderer.invoke("check-microphone-access"),
+  // PE-SEAM S11: camera status for the onboarding step and its System Settings link
+  checkCameraAccess: () => ipcRenderer.invoke("check-camera-access"),
+  openCameraSettings: () => ipcRenderer.invoke("open-camera-settings"),
   getSystemDefaultMicrophone: (options) =>
     ipcRenderer.invoke("get-system-default-microphone", options),
   checkSystemAudioAccess: () => ipcRenderer.invoke("check-system-audio-access"),

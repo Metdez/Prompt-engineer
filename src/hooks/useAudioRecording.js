@@ -54,6 +54,8 @@ import {
   shouldShowStreamingPreview,
 } from "../utils/transcriptionPreview";
 import { canStartDictation } from "../utils/dictationReadiness";
+import { promptEngine } from "../promptengine/host";
+import { setResult as setPEResult } from "../promptengine/ui/overlay"; // PE-SEAM UI2
 import { recordCleanupFailure } from "../stores/cleanupFailureStore";
 import { describeTransformError } from "../utils/describeTransformError";
 import { subscribeAccountBoundary, subscribeAuthBoundary } from "../lib/authRequestContext";
@@ -978,6 +980,12 @@ export const useAudioRecording = (toast, options = {}) => {
           // End the media session the instant recording ends, not after transcription.
           if (wasRecordingRef.current) endMediaPauseSession();
         }
+        // PE-SEAM S1
+        if (isRecording && !wasRecordingRef.current)
+          promptEngine.begin({
+            source: getSettings().activationMode === "push" ? "pushToTalk" : "toggle",
+          });
+        if (!isRecording && wasRecordingRef.current) promptEngine.end();
         wasRecordingRef.current = isRecording;
         setIsRecording(isRecording);
         setIsProcessing(isProcessing);
@@ -1133,6 +1141,21 @@ export const useAudioRecording = (toast, options = {}) => {
               uiLanguage
             );
           }
+          // PE-SEAM S4: llmText only when cleanup produced it; rawText keeps "Copy original".
+          let peSaved = null;
+          if (!result.selectionEdit?.sessionId && !result.assistantConversation) {
+            const pe = await promptEngine.finalize(
+              result.cleanupApplied
+                ? { rawTranscript: result.rawText ?? result.text, llmText: result.text }
+                : { rawTranscript: result.text, llmText: null }
+            );
+            result.rawText ??= result.text;
+            result.text = pe.text;
+            // null while disabled; a library snippet picked by gesture is saved as the mode
+            if (promptEngine.lastResult())
+              peSaved = { mode: pe.decision.snippet ?? pe.decision.mode, via: pe.via };
+            setPEResult(promptEngine.lastResult()); // PE-SEAM UI2: the mode toast
+          }
 
           setTranscript(result.text);
           if (result.assistantConversation && outlivedAccount) {
@@ -1244,6 +1267,7 @@ export const useAudioRecording = (toast, options = {}) => {
 
           const persistencePromise = audioManagerRef.current
             .saveTranscription(result.text, result.rawText ?? result.text, {
+              ...peSaved, // PE-SEAM S5
               clientTranscriptionId: result.clientTranscriptionId,
               ...(result.historyRoute ? { historyRoute: result.historyRoute } : {}),
               // Spread rather than set: a result with no analytics timestamp
@@ -1923,6 +1947,7 @@ export const useAudioRecording = (toast, options = {}) => {
       // cleanup() ends recording without a state report, so release these here.
       if (wasRecordingRef.current) {
         wasRecordingRef.current = false;
+        promptEngine.end(); // PE-SEAM S1
         window.electronAPI?.unregisterCancelHotkey?.();
       }
       endMediaPauseSession();

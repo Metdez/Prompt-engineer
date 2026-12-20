@@ -1,14 +1,14 @@
 {
-  "appId": "com.gizmolabs.openwhispr",
+  "appId": "io.github.metdez.promptengine",
   "afterPack": "scripts/afterPack.js",
   "afterSign": "scripts/afterSign.js",
   "extraMetadata": {
     "windowsTrayIdentity": true
   },
-  "productName": "OpenWhispr",
+  "productName": "Prompt Engine",
   "protocols": {
-    "name": "OpenWhispr Protocol",
-    "schemes": ["openwhispr"]
+    "name": "Prompt Engine Protocol",
+    "schemes": ["promptengine"]
   },
   "directories": {
     "output": "dist"
@@ -157,6 +157,11 @@
       "to": "bin/mediaremote-adapter.LICENSE"
     },
     {
+      "from": "resources/mediapipe/",
+      "to": "mediapipe/",
+      "filter": ["wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm", "*.task"]
+    },
+    {
       "from": "agent-skills",
       "to": "agent-skills",
       "filter": ["*/SKILL.md"]
@@ -170,8 +175,8 @@
     "hardenedRuntime": true,
     "entitlements": "resources/mac/entitlements.mac.plist",
     "entitlementsInherit": "resources/mac/entitlements.mac.plist",
-    "identity": "Gizmo Labs Inc. (T832773L2J)",
-    "notarize": true,
+    "identity": "-",
+    "notarize": false,
     "extraResources": [
       {
         "from": "src/assets/Assets.car",
@@ -181,11 +186,12 @@
     "extendInfo": {
       "LSUIElement": false,
       "CFBundleIconName": "openwhispr",
-      "NSMicrophoneUsageDescription": "OpenWhispr uses the microphone to capture your voice for transcription.",
-      "NSAudioCaptureUsageDescription": "OpenWhispr uses system audio to capture other participants' audio from calls and meetings.",
-      "NSAccessibilityUsageDescription": "OpenWhispr needs accessibility permissions to paste transcribed text into other applications.",
-      "NSCalendarsUsageDescription": "OpenWhispr reads your calendar to detect upcoming meetings and link meeting notes to events.",
-      "NSCalendarsFullAccessUsageDescription": "OpenWhispr reads your calendar to detect upcoming meetings and link meeting notes to events."
+      "NSCameraUsageDescription": "Prompt Engine uses the camera only while you hold the dictation key, to read hand gestures and expressions on this Mac. No image is stored or sent.",
+      "NSMicrophoneUsageDescription": "Prompt Engine uses the microphone to capture your voice for transcription.",
+      "NSAudioCaptureUsageDescription": "Prompt Engine uses system audio to capture other participants' audio from calls and meetings.",
+      "NSAccessibilityUsageDescription": "Prompt Engine needs accessibility permissions to paste transcribed text into other applications.",
+      "NSCalendarsUsageDescription": "Prompt Engine reads your calendar to detect upcoming meetings and link meeting notes to events.",
+      "NSCalendarsFullAccessUsageDescription": "Prompt Engine reads your calendar to detect upcoming meetings and link meeting notes to events."
     }
   },
   "win": {
@@ -222,7 +228,7 @@
       "--filesystem=xdg-download",
       "--talk-name=org.freedesktop.Notifications",
       "--talk-name=org.freedesktop.portal.Desktop",
-      "--own-name=com.openwhispr.App"
+      "--own-name=io.github.metdez.promptengine"
     ]
   },
   "deb": {
@@ -278,7 +284,7 @@
     "include": "resources/nsis/installer.nsh"
   },
   "dmg": {
-    "title": "OpenWhispr",
+    "title": "Prompt Engine",
     "icon": "src/assets/icon.icns",
     "background": "resources/mac/dmg-background.png",
     "iconSize": 112,

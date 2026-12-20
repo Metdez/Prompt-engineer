@@ -10,6 +10,7 @@ export type SettingsSectionType =
   | "general"
   | "toneStyle"
   | "hotkeys"
+  | "promptEngine" // PE-SEAM UI3
   | "plansBilling"
   | "workspaceGeneral"
   | "workspacePeople"
@@ -112,6 +113,7 @@ export function buildSettingsNav({
     { id: "general", group: "account" },
     { id: "toneStyle", group: "account" },
     { id: "hotkeys", group: "account" },
+    { id: "promptEngine", group: "account" }, // PE-SEAM UI3
     ...(isSignedIn ? [] : [{ id: "plansBilling", group: "account" } as const]),
     ...workspace,
     { id: "speechToText", group: "aiModels" },

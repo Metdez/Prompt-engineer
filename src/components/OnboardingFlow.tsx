@@ -95,6 +95,7 @@ import {
   resolveAssistantDemoScenario,
 } from "./onboarding/assistantDemoScenario";
 import { ActivationModeSelector } from "./ui/ActivationModeSelector";
+import { CameraOnboardingStep } from "../promptengine/ui/CameraStep"; // PE-SEAM UI5
 import LinuxPttSetupInfo from "./ui/LinuxPttSetupInfo";
 import WaylandShortcutSetupInfo from "./ui/WaylandShortcutSetupInfo";
 import { BIDI_VALUE_TOKEN, BidiInterpolatedText } from "./ui/BidiInterpolatedText";
@@ -1404,6 +1405,9 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           </div>
         );
 
+      case "camera": // PE-SEAM UI5: the step owns its Allow / Continue without camera buttons
+        return <CameraOnboardingStep onDone={() => void continueFromCurrentStep()} />;
+
       case "setup-choice":
         return (
           <div className="h-full w-full pt-2">
@@ -1496,7 +1500,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const demoStep = currentStepId === "dictation-demo" || currentStepId === "assistant-demo";
   const notesStep = currentStepId === "notes";
   const inlineGatedStep = dictationHotkeyStep || demoStep;
-  const choiceStep = currentStepId === "setup-choice";
+  const choiceStep = currentStepId === "setup-choice" || currentStepId === "camera"; // PE-SEAM UI5
   const inlineProviderStep =
     currentStepId === "byok-dictation" ||
     currentStepId === "byok-assistant" ||

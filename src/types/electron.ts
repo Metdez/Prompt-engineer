@@ -463,6 +463,9 @@ export interface TranscriptionItem {
   route_kind?: string | null;
   /** The app rule this dictation ran with, so a Retry applies it again. */
   app_rule_id?: string | null;
+  /** Prompt Engine mode (or library snippet) and how its text was made; null when it was off. */
+  mode?: string | null;
+  via?: "llm" | "snippet" | "passthrough" | null;
   client_transcription_id: string;
   account_id?: string | null;
   cloud_id: string | null;
@@ -3562,6 +3565,9 @@ declare global {
       // System settings helpers
       requestMicrophoneAccess?: () => Promise<{ granted: boolean }>;
       checkMicrophoneAccess?: () => Promise<{ granted: boolean; status: string }>;
+      peRequestCameraAccess?: () => Promise<boolean>; // PE-SEAM S11
+      checkCameraAccess?: () => Promise<{ granted: boolean; status: string }>; // PE-SEAM S11
+      openCameraSettings?: () => Promise<{ success: boolean; error?: string }>; // PE-SEAM S11
       getSystemDefaultMicrophone?: (options?: { refresh?: boolean; wait?: boolean }) => Promise<{
         name: string;
         nativeId?: string;
