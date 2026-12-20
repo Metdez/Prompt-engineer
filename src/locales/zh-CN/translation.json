@@ -154,7 +154,9 @@
       "trySuggestions": "建议尝试：{{suggestions}}",
       "slotConflict": "此快捷键已用于{{slot}}。",
       "cosmicConfigReadOnly": "OpenWhispr 无法将快捷键保存到 COSMIC 配置中。请检查 ~/.config/cosmic 是否可写。",
-      "updateFailed": "无法更新快捷键：{{error}}"
+      "updateFailed": "无法更新快捷键：{{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "快捷键已更新为：{{hotkey}}",
     "updatedVia": "快捷键已更新为：{{hotkey}}（通过 {{backend}}）"

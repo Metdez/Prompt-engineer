@@ -813,7 +813,9 @@ for (const { hotkey, down } of MAC_NATIVE_HOTKEYS) {
 }
 
 for (const { hotkey, down, up } of MAC_NATIVE_HOTKEYS) {
-  test(`${hotkey} push-to-talk captures the app in front at each press, never at release`, () => {
+  test(`${hotkey} push-to-talk captures the app in front at each press, never at release`, (t) => {
+    // Prompt Engine: the RightOption hold runs in windowManager.hold on Node's own timers.
+    t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 0 });
     const monitor = fakeTargetMonitor(EDITOR_PID);
     const { manager, sent } = dictationManager(monitor, "push");
     const { globeKeyManager, clock, runTimers } = loadMacHotkeyHandlers({
@@ -824,6 +826,7 @@ for (const { hotkey, down, up } of MAC_NATIVE_HOTKEYS) {
 
     globeKeyManager.emit(down, hotkey);
     runTimers();
+    t.mock.timers.tick(150);
     startRecording(manager, "attempt-1");
     const capturesWhileHeld = monitor.captures;
     monitor.frontmostPid = BROWSER_PID;
@@ -836,6 +839,7 @@ for (const { hotkey, down, up } of MAC_NATIVE_HOTKEYS) {
 
     finishDictation(manager, "attempt-1");
     clock.now += 1000;
+    t.mock.timers.tick(1000);
     globeKeyManager.emit(down, hotkey);
     assert.equal(monitor.lastTargetPid, BROWSER_PID);
   });

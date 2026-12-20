@@ -26,6 +26,9 @@ static void ResetListenerState(void) {
     g_leftWinDown = FALSE;
     g_rightWinDown = FALSE;
     g_altGrCtrlDown = FALSE;
+    g_interrupted = FALSE;
+    g_altGrReported = FALSE;
+    g_menuMasksSent = 0;
     g_outputHead = 0;
     g_outputTail = 0;
 }
@@ -132,6 +135,43 @@ int main(void) {
     EXPECT(!g_isKeyDown);
     EXPECT(g_outputHead == 2);
     EXPECT(g_outputQueue[1] == EVENT_KEY_UP);
+
+    // Prompt Engine: a lone Right Alt hold sends KEY_DOWN/KEY_UP and masks the
+    // Alt (once, at press) so the focused window's menu bar does not open.
+    ResetListenerState();
+    g_targetVk = ParseCompoundHotkey("RightAlt");
+    EXPECT(g_targetVk == VK_RMENU);
+    DispatchKeyEvent(WM_SYSKEYDOWN, VK_RMENU, 0x38, LLKHF_EXTENDED);
+    EXPECT(g_isKeyDown);
+    EXPECT(g_outputQueue[0] == EVENT_KEY_DOWN);
+    EXPECT(g_menuMasksSent == 1);
+    DispatchKeyEvent(WM_KEYUP, VK_RMENU, 0x38, LLKHF_EXTENDED);
+    EXPECT(!g_isKeyDown);
+    EXPECT(g_outputHead == 2);
+    EXPECT(g_outputQueue[1] == EVENT_KEY_UP);
+    EXPECT(g_menuMasksSent == 1);
+
+    // AltGr typing (synthetic Left Ctrl, Right Alt, then a letter): ALTGR once,
+    // KEY_DOWN, then one KEY_INTERRUPTED; no mask on release (Ctrl was down).
+    ResetListenerState();
+    g_targetVk = ParseCompoundHotkey("RightAlt");
+    DispatchKeyEvent(WM_KEYDOWN, VK_LCONTROL, 0x21D, 0);
+    DispatchKeyEvent(WM_SYSKEYDOWN, VK_RMENU, 0x38, LLKHF_EXTENDED);
+    EXPECT(g_outputQueue[0] == EVENT_ALTGR);
+    EXPECT(g_outputQueue[1] == EVENT_KEY_DOWN);
+    DispatchKeyEvent(WM_KEYDOWN, 'Q', 0x10, 0);
+    EXPECT(g_outputQueue[2] == EVENT_KEY_INTERRUPTED);
+    EXPECT(g_interrupted);
+    EXPECT(g_menuMasksSent == 0);
+
+    // A second AltGr press does not repeat ALTGR.
+    ResetListenerState();
+    g_altGrReported = TRUE;
+    g_targetVk = ParseCompoundHotkey("RightAlt");
+    DispatchKeyEvent(WM_KEYDOWN, VK_LCONTROL, 0x21D, 0);
+    DispatchKeyEvent(WM_SYSKEYDOWN, VK_RMENU, 0x38, LLKHF_EXTENDED);
+    EXPECT(g_outputHead == 1);
+    EXPECT(g_outputQueue[0] == EVENT_KEY_DOWN);
 
     // The app reads exit code 2 as an unsupported key, not a blocked listener.
     char* invalidKeyArgs[] = {"windows-key-listener", "num0", NULL};

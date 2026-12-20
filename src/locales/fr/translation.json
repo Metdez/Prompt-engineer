@@ -154,7 +154,9 @@
       "trySuggestions": "Essayez : {{suggestions}}",
       "slotConflict": "Ce raccourci est déjà utilisé pour {{slot}}.",
       "cosmicConfigReadOnly": "OpenWhispr n'a pas pu enregistrer votre raccourci dans la configuration COSMIC. Vérifiez que ~/.config/cosmic est accessible en écriture.",
-      "updateFailed": "Impossible de modifier le raccourci : {{error}}"
+      "updateFailed": "Impossible de modifier le raccourci : {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "Raccourci modifié : {{hotkey}}",
     "updatedVia": "Raccourci modifié : {{hotkey}} (via {{backend}})"

@@ -279,6 +279,8 @@ class GlobeKeyManager extends EventEmitter {
             if (modifier) {
               this.emit("right-modifier-down", modifier);
             }
+          } else if (line.startsWith("RIGHT_MOD_INTERRUPTED:")) {
+            this.emit("right-modifier-interrupted");
           } else if (line.startsWith("RIGHT_MOD_UP:")) {
             const modifier = line.replace("RIGHT_MOD_UP:", "").trim();
             if (modifier) {

@@ -7187,7 +7187,9 @@
       "trySuggestions": "جرّب: {{suggestions}}",
       "slotConflict": "هذا الاختصار مستخدم بالفعل لـ {{slot}}.",
       "cosmicConfigReadOnly": "تعذّر على OpenWhispr حفظ الاختصار في إعدادات COSMIC. تحقّق من إمكانية الكتابة في ~/.config/cosmic.",
-      "updateFailed": "تعذر تحديث الاختصار: {{error}}"
+      "updateFailed": "تعذر تحديث الاختصار: {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "تم تحديث الاختصار إلى: {{hotkey}}",
     "updatedVia": "تم تحديث الاختصار إلى: {{hotkey}} (عبر {{backend}})"
