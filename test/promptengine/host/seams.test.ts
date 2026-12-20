@@ -46,12 +46,17 @@ describe("PE-SEAM S3: cleanup system prompt", () => {
 
 // Upstream code may import only the facade (and contract types) from src/promptengine.
 const PE_IMPORT = /(?:from\s*|require\(\s*|import\(\s*)["']([^"']*promptengine\/[^"']*)["']/g;
-// UI mounts (PE-SEAM UI<n>) may import a component module from promptengine/ui/.
-const ALLOWED = /promptengine\/(host|contracts|ui\/\w+)(\.tsx?|\.js)?$/;
-// Named exceptions, each listed in FORK-DIFFS.md. Main process cannot use the renderer facade.
+const ALLOWED = /promptengine\/(host|contracts)(\.ts|\.js)?$/;
+// Named exceptions by exact "file: specifier", each listed in FORK-DIFFS.md; never a whole directory.
 const EXCEPTIONS = new Set([
+  // Main process cannot use the renderer facade.
   "src/helpers/windowManager.js: ../promptengine/hotkeys/reducer",
   "main.js: ./src/promptengine/main/privacy.js",
+  // UI mount entry points (PE-SEAM UI2-UI4).
+  "src/App.jsx: ./promptengine/ui/overlay",
+  "src/hooks/useAudioRecording.js: ../promptengine/ui/overlay",
+  "src/components/SettingsPage.tsx: ../promptengine/ui/PromptEngineSettings",
+  "src/components/ui/TranscriptionItem.tsx: ../../promptengine/ui/HistoryMode",
 ]);
 
 export function badPromptEngineImports(source: string): string[] {

@@ -32,7 +32,15 @@ Upstream code reaches Prompt Engine only through `src/promptengine/host.ts` (the
 
 The real parts are composed in `src/promptengine/compose.ts` (capture with the gesture recogniser in its `confirmGesture` hook, `decide`, the prompt layer, settings parsed by `ui/useSettings.ts` from `pe.settings.v1`; nothing stored = off). `host.ts` builds the app instance from it.
 
-Import-boundary rules (checked by `test/promptengine/host/seams.test.ts`): upstream may import `promptengine/host`, `promptengine/contracts` and, for UI mounts, a component module directly under `promptengine/ui/`. Named main-process exceptions, since the renderer facade cannot serve the main process:
+Import-boundary rules (checked by `test/promptengine/host/seams.test.ts`): upstream may import `promptengine/host` and `promptengine/contracts`; every other import is listed below by exact file and path (no whole directories), and the guard test lists the same pairs.
+
+UI mounts:
+
+- `src/App.jsx` and `src/hooks/useAudioRecording.js` import `promptengine/ui/overlay` (UI2). Owner: 7 / 9.
+- `src/components/SettingsPage.tsx` imports `../promptengine/ui/PromptEngineSettings` (UI3). Owner: 7.
+- `src/components/ui/TranscriptionItem.tsx` imports `../../promptengine/ui/HistoryMode` (UI4). Owner: 9.
+
+Main-process exceptions, since the renderer facade cannot serve the main process:
 
 - `src/helpers/windowManager.js` requires `../promptengine/hotkeys/reducer` (hotkeys PR #7). Owner: 8.
 - `main.js` requires `./src/promptengine/main/privacy.js` (S7). Owner: 9.

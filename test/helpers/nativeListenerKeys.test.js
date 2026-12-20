@@ -3,6 +3,17 @@ const assert = require("node:assert/strict");
 
 const HotkeyManager = require("../../src/helpers/hotkeyManager.js");
 
+// Run with a fixed process.platform: whether push mode watches a key depends on it.
+const onPlatform = (platform, run) => {
+  const original = Object.getOwnPropertyDescriptor(process, "platform");
+  Object.defineProperty(process, "platform", { value: platform, configurable: true });
+  try {
+    return run();
+  } finally {
+    Object.defineProperty(process, "platform", original);
+  }
+};
+
 // Build a manager with an explicit set of slot hotkeys, independent of the
 // platform default so the assertions are deterministic everywhere. A slot value
 // may be a single hotkey string or an array (multi-hotkey, issue #936).
@@ -34,9 +45,21 @@ test("regular key hotkeys are left to globalShortcut in tap mode", () => {
   assert.deepEqual(mgr.getNativeListenerKeys("tap"), []);
 });
 
-test("push mode watches the dictation key even when it is a regular key", () => {
+test("linux push mode watches the dictation key even when it is a regular key", () => {
   const mgr = makeManager({ dictation: "F8", voiceAgent: "Control+Shift+A" });
-  assert.deepEqual(mgr.getNativeListenerKeys("push"), ["F8"]);
+  assert.deepEqual(onPlatform("linux", () => mgr.getNativeListenerKeys("push")), ["F8"]);
+});
+
+// Prompt Engine (macOS/Windows): a key with a regular key in it toggles through
+// globalShortcut, so push mode leaves it there; only hold keys go native.
+test("windows push mode leaves a lone regular dictation key to globalShortcut (it toggles)", () => {
+  const mgr = makeManager({ dictation: "F8", voiceAgent: "Control+Shift+A" });
+  assert.deepEqual(onPlatform("win32", () => mgr.getNativeListenerKeys("push")), []);
+});
+
+test("windows push mode watches the hold key but not the toggle chord", () => {
+  const mgr = makeManager({ dictation: ["RightAlt", "Alt+Space"] });
+  assert.deepEqual(onPlatform("win32", () => mgr.getNativeListenerKeys("push")), ["RightAlt"]);
 });
 
 test("push mode does not push-enable non-dictation slots", () => {
@@ -59,9 +82,12 @@ test("a multi-hotkey slot watches each native hotkey but leaves regular keys to 
   assert.deepEqual(mgr.getNativeListenerKeys("tap"), ["RightControl"]);
 });
 
-test("push mode watches every dictation hotkey, including regular keys", () => {
+test("linux push mode watches every dictation hotkey, including regular keys", () => {
   const mgr = makeManager({ dictation: ["F8", "Control+Shift+R"] });
-  assert.deepEqual(mgr.getNativeListenerKeys("push").sort(), ["Control+Shift+R", "F8"]);
+  assert.deepEqual(onPlatform("linux", () => mgr.getNativeListenerKeys("push")).sort(), [
+    "Control+Shift+R",
+    "F8",
+  ]);
 });
 
 test("membership and lookup helpers work across multi-hotkey slots", () => {
@@ -156,7 +182,7 @@ test("translation slot conflicts are detected and it is never push-enabled", () 
   assert.equal(conflict?.reason, "slot_conflict");
   assert.equal(conflict?.conflictSlot, "translation");
   // Push mode only push-enables the dictation slot, never translation.
-  assert.deepEqual(mgr.getNativeListenerKeys("push"), ["F8"]);
+  assert.deepEqual(onPlatform("linux", () => mgr.getNativeListenerKeys("push")), ["F8"]);
   // Modifier-only translation hotkeys go through the native listener in tap mode.
   const mgr2 = makeManager({ translation: "Control+Alt" });
   assert.deepEqual(mgr2.getNativeListenerKeys("tap"), ["Control+Alt"]);

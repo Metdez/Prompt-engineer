@@ -701,8 +701,11 @@ class HotkeyManager extends EventEmitter {
       for (let i = 0; i < hotkeys.length; i++) {
         const hotkey = hotkeys[i];
         if (!hotkey || isGlobeLikeHotkey(hotkey) || isMouseButtonHotkey(hotkey)) continue;
+        // Linux keeps upstream push-to-talk for every dictation key; its globalShortcut path never toggles in push mode.
         const pushToTalk =
-          slotName === "dictation" && activationMode === "push" && modeOf(hotkey) === "hold";
+          slotName === "dictation" &&
+          activationMode === "push" &&
+          (process.platform === "linux" || modeOf(hotkey) === "hold");
         const usesLinuxListenerOnly =
           process.platform === "linux" && accelerators.length > i && accelerators[i] === null;
         const usesNativeIntlBackslash =
