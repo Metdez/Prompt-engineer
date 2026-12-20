@@ -169,20 +169,22 @@ describe("host: enabled wiring", () => {
     assert.equal(host.lastResult(), out);
   });
 
-  it("the next begin clears the decision and the last result", async () => {
-    let decision = SWARM;
-    const host = createHost({ settings: ON, decide: () => decision });
+  it("the next begin clears the last result; each recording keeps its own decision", async () => {
+    const timelines = ["A", "B"].map((id) => ({ camera: "live", durationMs: 1000, frames: [], id }) as SignalTimeline);
+    let n = 0;
+    const host = createHost({
+      settings: ON,
+      capture: { start() {}, stop: () => timelines[n++] },
+      decide: (t) => ({ ...SWARM, mode: (t as SignalTimeline & { id: string }).id === "A" ? "swarm" : "review_it" }),
+    });
     host.begin({ source: "toggle" });
-    host.end();
-    await host.finalize({ rawTranscript: "a", llmText: null });
-    assert.notEqual(host.lastResult(), null);
-    decision = { ...SWARM, mode: "none" };
-    host.begin({ source: "toggle" });
+    host.end(); // recording A ends; its transcription is still running
+    await host.modeBlock(); // A's cleanup reads its block
+    host.begin({ source: "toggle" }); // recording B starts before A's paste
     assert.equal(host.lastResult(), null);
-    assert.equal(
-      (await host.finalize({ rawTranscript: "b", llmText: null })).decision.mode,
-      "none"
-    );
+    assert.equal((await host.finalize({ rawTranscript: "a", llmText: null })).decision.mode, "swarm");
+    host.end(); // B ends
+    assert.equal((await host.finalize({ rawTranscript: "b", llmText: null })).decision.mode, "review_it");
   });
 
   it("subscribers hear begin and end until they unsubscribe; a throwing subscriber is contained", () => {
