@@ -1910,6 +1910,10 @@
       "help": {
         "label": "Obtenir de l'aide",
         "description": "Signaler un problème, proposer une idée ou trouver une réponse."
+      },
+      "promptEngine": {
+        "description": "Modes, sensibilité et gestes",
+        "label": "Prompt Engine"
       }
     },
     "title": "Paramètres"
@@ -8121,6 +8125,126 @@
     "empty": {
       "title": "Aucune réécriture pour le moment",
       "description": "Créez votre propre instruction de réécriture ou partez d’un modèle ci-dessous."
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "Caméra activée",
+    "copyOriginal": "Copier l'original",
+    "copied": "Copié",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "via": {
+      "llm": "Réécrit",
+      "snippet": "Extrait ajouté",
+      "passthrough": "Inchangé"
+    },
+    "modes": {
+      "swarm": {
+        "label": "Essaim",
+        "description": "Agir sans demander, répartir le travail entre des assistants en parallèle et chercher sur le web."
+      },
+      "research_first": {
+        "label": "Rechercher d'abord",
+        "description": "Voir comment des projets populaires le résolvent, puis proposer des options et une recommandation."
+      },
+      "keep_going": {
+        "label": "Continuer",
+        "description": "Poursuivre dans la direction actuelle sans tout réexpliquer."
+      },
+      "plan_first": {
+        "label": "Planifier d'abord",
+        "description": "Rédiger un plan et attendre le feu vert. Pas encore de code."
+      },
+      "grill_me": {
+        "label": "Challenge-moi",
+        "description": "Questionner l'idée et ses hypothèses avant de faire quoi que ce soit."
+      },
+      "review_it": {
+        "label": "Relire",
+        "description": "Lister bugs et risques, les plus graves d'abord. Ne rien changer pour l'instant."
+      }
+    },
+    "snippets": {
+      "prove_it": "Prouve-le",
+      "test_first": "Tester d'abord",
+      "simplify": "Simplifier",
+      "diagnose_first": "Diagnostiquer d'abord",
+      "careful": "Prudemment"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "Transforme votre façon de dicter un prompt en un prompt plus précis avant de le coller.",
+      "enabled": "Prompt Engine activé",
+      "camera": "Utiliser la caméra",
+      "cameraDescription": "Lit les signes de la main et les mouvements de tête pendant que vous maintenez le raccourci.",
+      "rewrite": "Réécrire avec le modèle local",
+      "rewriteDescription": "Désactivé, l'extrait du mode est ajouté après vos mots.",
+      "privacy": "La caméra n'est active que pendant l'enregistrement. Rien de visuel n'est enregistré.",
+      "modesTitle": "Modes",
+      "modesDescription": "Un signe de la main maintenu l'emporte toujours. Désactivez un mode ou modifiez ce qu'il ajoute.",
+      "edit": "Modifier",
+      "edited": "Modifié",
+      "editMode": "Modifier {{mode}}",
+      "toggleMode": "{{mode}} activé ou désactivé"
+    },
+    "sensitivity": {
+      "title": "Sensibilité",
+      "fewer": "Moins de modes",
+      "more": "Plus de modes",
+      "zone": {
+        "fewer": "Moins",
+        "balanced": "Équilibré",
+        "more": "Plus souvent"
+      },
+      "hint": {
+        "fewer": "Les modes ne se déclenchent que sur des indices nets et forts.",
+        "balanced": "Les modes se déclenchent sur la plupart des indices nets.",
+        "more": "Les modes se déclenchent souvent ; les petits indices comptent."
+      }
+    },
+    "editor": {
+      "title": "Modifier {{mode}}",
+      "help": "Ajouté à votre prompt quand ce mode se déclenche.",
+      "count": "{{chars}} / {{max}} caractères",
+      "reset": "Rétablir la valeur par défaut"
+    },
+    "teach": {
+      "title": "Apprendre un geste",
+      "intro": "Apprenez un signe de la main à vous et choisissez ce qu'il fait.",
+      "open": "Apprendre un geste",
+      "step": "Étape {{n}} sur {{total}}",
+      "explain": "Montrez un signe de la main à la caméra et tenez-le immobile. Vous enregistrez d'abord la main au repos, puis le signe. Seuls des nombres sur les articulations sont enregistrés, jamais une image.",
+      "startCamera": "Démarrer la caméra",
+      "restInstruction": "Laissez la main détendue dans le cadre, puis appuyez sur Enregistrer.",
+      "poseInstruction": "Faites votre signe, tenez-le immobile, puis appuyez sur Enregistrer.",
+      "reviewHelp": "Nommez le signe et choisissez ce qu'il fait.",
+      "record": "Enregistrer",
+      "retake": "Recommencer",
+      "name": "Nom",
+      "target": "Ce qu'il fait",
+      "modesGroup": "Modes",
+      "snippetsGroup": "Extraits",
+      "unavailable": "La caméra n'est pas disponible. Vérifiez qu'aucune autre app ne l'utilise.",
+      "hint": {
+        "frames": "Gardez toute la main dans le cadre.",
+        "still": "Gardez la main immobile.",
+        "sameHand": "Utilisez la même main du début à la fin.",
+        "inFrame": "Gardez tous les doigts dans le cadre.",
+        "closer": "Rapprochez la main.",
+        "identical": "Bougez légèrement la main entre les échantillons.",
+        "vary": "Gardez une seule forme.",
+        "similar": "Trop proche de {{name}}. Essayez un signe plus distinct.",
+        "retry": "Réessayez."
+      }
+    },
+    "onboarding": {
+      "title": "Utiliser aussi la caméra ?",
+      "body": "Prompt Engine peut lire les signes de la main et les mouvements de tête pendant que vous maintenez le raccourci, et en tirer un prompt plus précis.",
+      "allow": "Autoriser la caméra",
+      "continue": "Continuer",
+      "skip": "Continuer sans caméra",
+      "blocked": "L'accès à la caméra est désactivé dans les réglages système. La dictée fonctionne sans elle.",
+      "openSettings": "Ouvrir les réglages système"
     }
   }
 }

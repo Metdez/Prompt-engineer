@@ -1910,6 +1910,10 @@
       "help": {
         "label": "Hilfe holen",
         "description": "Ein Problem melden, eine Idee vorschlagen oder eine Antwort finden."
+      },
+      "promptEngine": {
+        "description": "Modi, Empfindlichkeit & Gesten",
+        "label": "Prompt Engine"
       }
     },
     "title": "Einstellungen"
@@ -8091,6 +8095,126 @@
     "empty": {
       "title": "Noch keine Umformulierungen",
       "description": "Erstelle deinen eigenen Umschreibungs-Prompt oder starte mit einer Vorlage."
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "Kamera an",
+    "copyOriginal": "Original kopieren",
+    "copied": "Kopiert",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "via": {
+      "llm": "Umgeschrieben",
+      "snippet": "Textbaustein ergänzt",
+      "passthrough": "Unverändert"
+    },
+    "modes": {
+      "swarm": {
+        "label": "Schwarm",
+        "description": "Ohne Rückfragen handeln, die Arbeit auf parallele Helfer verteilen und im Web suchen."
+      },
+      "research_first": {
+        "label": "Erst recherchieren",
+        "description": "Nachsehen, wie bekannte Projekte es lösen, dann Optionen und eine Empfehlung geben."
+      },
+      "keep_going": {
+        "label": "Weitermachen",
+        "description": "In der aktuellen Richtung weitermachen, ohne neu zu erklären."
+      },
+      "plan_first": {
+        "label": "Erst planen",
+        "description": "Einen Plan schreiben und auf das Okay warten. Noch kein Code."
+      },
+      "grill_me": {
+        "label": "Hinterfrag mich",
+        "description": "Die Idee und ihre Annahmen hinterfragen, bevor etwas passiert."
+      },
+      "review_it": {
+        "label": "Prüfen",
+        "description": "Fehler und Risiken auflisten, die schwersten zuerst. Noch nichts ändern."
+      }
+    },
+    "snippets": {
+      "prove_it": "Beweise es",
+      "test_first": "Erst testen",
+      "simplify": "Vereinfachen",
+      "diagnose_first": "Erst diagnostizieren",
+      "careful": "Vorsichtig"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "Macht aus der Art, wie du einen Prompt vorträgst, einen schärferen, bevor er eingefügt wird.",
+      "enabled": "Prompt Engine an",
+      "camera": "Kamera verwenden",
+      "cameraDescription": "Liest Handzeichen und Kopfbewegungen, solange du die Tastenkombination hältst.",
+      "rewrite": "Mit lokalem Modell umschreiben",
+      "rewriteDescription": "Wenn aus, wird der Textbaustein des Modus an deine Worte angehängt.",
+      "privacy": "Die Kamera ist nur während der Aufnahme an. Es wird nichts Visuelles gespeichert.",
+      "modesTitle": "Modi",
+      "modesDescription": "Ein gehaltenes Handzeichen hat immer Vorrang. Schalte einen Modus aus oder bearbeite, was er ergänzt.",
+      "edit": "Bearbeiten",
+      "edited": "Bearbeitet",
+      "editMode": "{{mode}} bearbeiten",
+      "toggleMode": "{{mode}} an oder aus"
+    },
+    "sensitivity": {
+      "title": "Empfindlichkeit",
+      "fewer": "Weniger Modi",
+      "more": "Mehr Modi",
+      "zone": {
+        "fewer": "Weniger",
+        "balanced": "Ausgewogen",
+        "more": "Öfter"
+      },
+      "hint": {
+        "fewer": "Modi greifen nur bei klaren, deutlichen Hinweisen.",
+        "balanced": "Modi greifen bei den meisten klaren Hinweisen.",
+        "more": "Modi greifen oft; auch kleine Hinweise zählen."
+      }
+    },
+    "editor": {
+      "title": "{{mode}} bearbeiten",
+      "help": "Wird deinem Prompt hinzugefügt, wenn dieser Modus greift.",
+      "count": "{{chars}} / {{max}} Zeichen",
+      "reset": "Auf Standard zurücksetzen"
+    },
+    "teach": {
+      "title": "Geste beibringen",
+      "intro": "Bring ein eigenes Handzeichen bei und wähle, was es tut.",
+      "open": "Geste beibringen",
+      "step": "Schritt {{n}} von {{total}}",
+      "explain": "Zeig der Kamera ein Handzeichen und halte es ruhig. Zuerst nimmst du die Hand in Ruhe auf, dann das Zeichen. Gespeichert werden nur Zahlen zu den Handgelenkpunkten, nie ein Bild.",
+      "startCamera": "Kamera starten",
+      "restInstruction": "Halte die Hand entspannt im Bild und drücke dann auf Aufnehmen.",
+      "poseInstruction": "Mach dein Handzeichen, halte es ruhig und drücke dann auf Aufnehmen.",
+      "reviewHelp": "Benenne das Zeichen und wähle, was es tut.",
+      "record": "Aufnehmen",
+      "retake": "Neu aufnehmen",
+      "name": "Name",
+      "target": "Was es tut",
+      "modesGroup": "Modi",
+      "snippetsGroup": "Textbausteine",
+      "unavailable": "Die Kamera ist nicht verfügbar. Prüfe, ob eine andere App sie nutzt.",
+      "hint": {
+        "frames": "Halte die ganze Hand im Bild.",
+        "still": "Halte die Hand still.",
+        "sameHand": "Verwende durchgehend dieselbe Hand.",
+        "inFrame": "Halte alle Finger im Bild.",
+        "closer": "Bring die Hand näher.",
+        "identical": "Bewege die Hand zwischen den Aufnahmen leicht.",
+        "vary": "Halte eine Form.",
+        "similar": "Zu ähnlich wie {{name}}. Versuche ein deutlicheres Zeichen.",
+        "retry": "Versuche es noch einmal."
+      }
+    },
+    "onboarding": {
+      "title": "Auch die Kamera nutzen?",
+      "body": "Prompt Engine kann Handzeichen und Kopfbewegungen lesen, solange du die Tastenkombination hältst, und daraus einen schärferen Prompt machen.",
+      "allow": "Kamera erlauben",
+      "continue": "Weiter",
+      "skip": "Ohne Kamera fortfahren",
+      "blocked": "Der Kamerazugriff ist in den Systemeinstellungen aus. Diktieren funktioniert auch ohne.",
+      "openSettings": "Systemeinstellungen öffnen"
     }
   }
 }

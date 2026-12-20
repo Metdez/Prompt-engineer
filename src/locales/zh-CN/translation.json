@@ -1816,6 +1816,10 @@
       "help": {
         "label": "获取帮助",
         "description": "报告问题、提出想法,或查找答案。"
+      },
+      "promptEngine": {
+        "description": "模式、灵敏度和手势",
+        "label": "Prompt Engine"
       }
     },
     "title": "设置"
@@ -8091,6 +8095,126 @@
     "empty": {
       "title": "暂无改写",
       "description": "创建你自己的改写提示词，或从下方模板开始。"
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "摄像头已开启",
+    "copyOriginal": "复制原文",
+    "copied": "已复制",
+    "cancel": "取消",
+    "save": "保存",
+    "via": {
+      "llm": "已改写",
+      "snippet": "已添加片段",
+      "passthrough": "未更改"
+    },
+    "modes": {
+      "swarm": {
+        "label": "蜂群",
+        "description": "不提问直接行动，把工作分给并行的助手，并进行网络搜索。"
+      },
+      "research_first": {
+        "label": "先调研",
+        "description": "查看热门项目的做法，再给出选项和建议。"
+      },
+      "keep_going": {
+        "label": "继续",
+        "description": "沿当前方向继续，不再重复解释。"
+      },
+      "plan_first": {
+        "label": "先计划",
+        "description": "先写计划并等待确认，暂不写代码。"
+      },
+      "grill_me": {
+        "label": "追问我",
+        "description": "动手之前先质疑这个想法及其假设。"
+      },
+      "review_it": {
+        "label": "审查",
+        "description": "按严重程度列出缺陷和风险，暂不做任何修改。"
+      }
+    },
+    "snippets": {
+      "prove_it": "证明它",
+      "test_first": "先写测试",
+      "simplify": "简化",
+      "diagnose_first": "先诊断",
+      "careful": "谨慎"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "根据你说出提示词的方式，在粘贴前把它变得更精准。",
+      "enabled": "启用 Prompt Engine",
+      "camera": "使用摄像头",
+      "cameraDescription": "仅在按住快捷键时读取手势和头部动作。",
+      "rewrite": "用本地模型改写",
+      "rewriteDescription": "关闭时，模式片段会附加在你的话之后。",
+      "privacy": "摄像头仅在录音时开启，不保存任何画面。",
+      "modesTitle": "模式",
+      "modesDescription": "保持的手势始终优先。可以关闭某个模式或编辑它添加的内容。",
+      "edit": "编辑",
+      "edited": "已编辑",
+      "editMode": "编辑 {{mode}}",
+      "toggleMode": "{{mode}} 开或关"
+    },
+    "sensitivity": {
+      "title": "灵敏度",
+      "fewer": "更少",
+      "more": "更多",
+      "zone": {
+        "fewer": "较少",
+        "balanced": "均衡",
+        "more": "更频繁"
+      },
+      "hint": {
+        "fewer": "仅在明确、强烈的线索下触发模式。",
+        "balanced": "在大多数明确线索下触发模式。",
+        "more": "模式会经常触发，细微线索也算。"
+      }
+    },
+    "editor": {
+      "title": "编辑 {{mode}}",
+      "help": "此模式触发时添加到你的提示词中。",
+      "count": "{{chars}} / {{max}} 个字符",
+      "reset": "恢复默认"
+    },
+    "teach": {
+      "title": "教一个手势",
+      "intro": "教一个你自己的手势，并选择它的作用。",
+      "open": "教一个手势",
+      "step": "第 {{n}} 步，共 {{total}} 步",
+      "explain": "向摄像头展示一个手势并保持不动。先记录放松的手，再记录手势。只保存手部关节的数值，从不保存图片。",
+      "startCamera": "开启摄像头",
+      "restInstruction": "把放松的手放在画面中，然后点“记录”。",
+      "poseInstruction": "做出手势并保持不动，然后点“记录”。",
+      "reviewHelp": "为手势命名并选择它的作用。",
+      "record": "记录",
+      "retake": "重新录制",
+      "name": "名称",
+      "target": "作用",
+      "modesGroup": "模式",
+      "snippetsGroup": "片段",
+      "unavailable": "摄像头不可用。请确认没有其他应用正在使用它。",
+      "hint": {
+        "frames": "让整只手保持在画面中。",
+        "still": "保持手不动。",
+        "sameHand": "全程使用同一只手。",
+        "inFrame": "让所有手指都在画面内。",
+        "closer": "把手靠近一些。",
+        "identical": "在采样之间稍微移动一下手。",
+        "vary": "保持同一个形状。",
+        "similar": "与 {{name}} 太像，请换一个更有区别的手势。",
+        "retry": "请重试。"
+      }
+    },
+    "onboarding": {
+      "title": "也使用摄像头吗？",
+      "body": "按住快捷键时，Prompt Engine 可以读取手势和头部动作，把提示词变得更精准。",
+      "allow": "允许使用摄像头",
+      "continue": "继续",
+      "skip": "不使用摄像头继续",
+      "blocked": "系统设置中已关闭摄像头权限。没有它也可以听写。",
+      "openSettings": "打开系统设置"
     }
   }
 }

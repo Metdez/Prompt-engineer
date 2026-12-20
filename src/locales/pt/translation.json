@@ -1780,6 +1780,10 @@
       "help": {
         "label": "Obter ajuda",
         "description": "Relate um problema, sugira uma ideia ou encontre uma resposta."
+      },
+      "promptEngine": {
+        "description": "Modos, sensibilidade e gestos",
+        "label": "Prompt Engine"
       }
     },
     "title": "Configurações"
@@ -8121,6 +8125,126 @@
     "empty": {
       "title": "Nenhuma reescrita ainda",
       "description": "Crie seu próprio prompt de reescrita ou comece por um modelo abaixo."
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "Câmera ligada",
+    "copyOriginal": "Copiar original",
+    "copied": "Copiado",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "via": {
+      "llm": "Reescrito",
+      "snippet": "Trecho adicionado",
+      "passthrough": "Inalterado"
+    },
+    "modes": {
+      "swarm": {
+        "label": "Enxame",
+        "description": "Agir sem perguntar, dividir o trabalho entre assistentes em paralelo e pesquisar na web."
+      },
+      "research_first": {
+        "label": "Pesquisar primeiro",
+        "description": "Ver como projetos populares resolvem isso e dar opções e uma recomendação."
+      },
+      "keep_going": {
+        "label": "Continuar",
+        "description": "Seguir na direção atual sem explicar de novo."
+      },
+      "plan_first": {
+        "label": "Planejar primeiro",
+        "description": "Escrever um plano e esperar o sinal verde. Ainda sem código."
+      },
+      "grill_me": {
+        "label": "Me questione",
+        "description": "Questionar a ideia e suas premissas antes de fazer qualquer coisa."
+      },
+      "review_it": {
+        "label": "Revisar",
+        "description": "Listar bugs e riscos, os mais graves primeiro. Não mudar nada ainda."
+      }
+    },
+    "snippets": {
+      "prove_it": "Prove",
+      "test_first": "Testar primeiro",
+      "simplify": "Simplificar",
+      "diagnose_first": "Diagnosticar primeiro",
+      "careful": "Com cuidado"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "Transforma o jeito como você dita um prompt em um mais preciso antes de colar.",
+      "enabled": "Prompt Engine ligado",
+      "camera": "Usar câmera",
+      "cameraDescription": "Lê sinais de mão e movimentos da cabeça enquanto você segura o atalho.",
+      "rewrite": "Reescrever com modelo local",
+      "rewriteDescription": "Desligado, o trecho do modo é adicionado depois das suas palavras.",
+      "privacy": "A câmera só fica ligada enquanto você grava. Nada visual é salvo.",
+      "modesTitle": "Modos",
+      "modesDescription": "Um sinal de mão mantido sempre vence. Desligue um modo ou edite o que ele adiciona.",
+      "edit": "Editar",
+      "edited": "Editado",
+      "editMode": "Editar {{mode}}",
+      "toggleMode": "{{mode}} ligado ou desligado"
+    },
+    "sensitivity": {
+      "title": "Sensibilidade",
+      "fewer": "Menos modos",
+      "more": "Mais modos",
+      "zone": {
+        "fewer": "Menos",
+        "balanced": "Equilibrado",
+        "more": "Mais vezes"
+      },
+      "hint": {
+        "fewer": "Os modos só disparam com sinais claros e fortes.",
+        "balanced": "Os modos disparam com a maioria dos sinais claros.",
+        "more": "Os modos disparam com frequência; sinais pequenos contam."
+      }
+    },
+    "editor": {
+      "title": "Editar {{mode}}",
+      "help": "Adicionado ao seu prompt quando este modo dispara.",
+      "count": "{{chars}} / {{max}} caracteres",
+      "reset": "Restaurar padrão"
+    },
+    "teach": {
+      "title": "Ensinar um gesto",
+      "intro": "Ensine um sinal de mão seu e escolha o que ele faz.",
+      "open": "Ensinar um gesto",
+      "step": "Etapa {{n}} de {{total}}",
+      "explain": "Mostre à câmera um sinal de mão e mantenha-o firme. Primeiro você grava a mão em repouso, depois o sinal. Só números das articulações são salvos, nunca uma imagem.",
+      "startCamera": "Iniciar câmera",
+      "restInstruction": "Deixe a mão relaxada à vista e toque em Gravar.",
+      "poseInstruction": "Faça o sinal, mantenha-o firme e toque em Gravar.",
+      "reviewHelp": "Dê um nome ao sinal e escolha o que ele faz.",
+      "record": "Gravar",
+      "retake": "Refazer",
+      "name": "Nome",
+      "target": "O que faz",
+      "modesGroup": "Modos",
+      "snippetsGroup": "Trechos",
+      "unavailable": "A câmera não está disponível. Verifique se outro app não a está usando.",
+      "hint": {
+        "frames": "Mantenha a mão inteira à vista.",
+        "still": "Mantenha a mão parada.",
+        "sameHand": "Use a mesma mão o tempo todo.",
+        "inFrame": "Mantenha todos os dedos no quadro.",
+        "closer": "Aproxime a mão.",
+        "identical": "Mova a mão um pouco entre as amostras.",
+        "vary": "Mantenha uma só forma.",
+        "similar": "Parecido demais com {{name}}. Tente um sinal mais distinto.",
+        "retry": "Tente de novo."
+      }
+    },
+    "onboarding": {
+      "title": "Usar a câmera também?",
+      "body": "O Prompt Engine pode ler sinais de mão e movimentos da cabeça enquanto você segura o atalho e transformá-los em um prompt mais preciso.",
+      "allow": "Permitir câmera",
+      "continue": "Continuar",
+      "skip": "Continuar sem câmera",
+      "blocked": "O acesso à câmera está desligado nos ajustes do sistema. O ditado funciona sem ela.",
+      "openSettings": "Abrir ajustes do sistema"
     }
   }
 }

@@ -27,6 +27,7 @@ const SECTION_SET: Record<SettingsSectionType, true> = {
   general: true,
   toneStyle: true,
   hotkeys: true,
+  promptEngine: true, // PE-SEAM UI3
   plansBilling: true,
   workspaceGeneral: true,
   workspacePeople: true,

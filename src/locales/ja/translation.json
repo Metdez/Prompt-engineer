@@ -1816,6 +1816,10 @@
       "help": {
         "label": "ヘルプを見る",
         "description": "問題の報告、アイデアの提案、答えの検索はこちらから。"
+      },
+      "promptEngine": {
+        "description": "モード・感度・ジェスチャー",
+        "label": "Prompt Engine"
       }
     },
     "title": "設定"
@@ -8091,6 +8095,126 @@
     "empty": {
       "title": "リライトはまだありません",
       "description": "独自の書き換えプロンプトを作成するか、下のテンプレートから始めましょう。"
+    }
+  },
+  "promptEngine": {
+    "cameraOn": "カメラ オン",
+    "copyOriginal": "元の文をコピー",
+    "copied": "コピーしました",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "via": {
+      "llm": "書き直し済み",
+      "snippet": "スニペットを追加",
+      "passthrough": "変更なし"
+    },
+    "modes": {
+      "swarm": {
+        "label": "スウォーム",
+        "description": "確認せずに進め、作業を並列の補助に分けてウェブも検索します。"
+      },
+      "research_first": {
+        "label": "まず調査",
+        "description": "人気のプロジェクトの解き方を調べ、選択肢とおすすめを示します。"
+      },
+      "keep_going": {
+        "label": "このまま続ける",
+        "description": "説明し直さずに今の方向で続けます。"
+      },
+      "plan_first": {
+        "label": "まず計画",
+        "description": "計画を書いて承認を待ちます。コードはまだ書きません。"
+      },
+      "grill_me": {
+        "label": "問い詰めて",
+        "description": "何かする前に、アイデアと前提を問い直します。"
+      },
+      "review_it": {
+        "label": "レビュー",
+        "description": "バグとリスクを重大な順に挙げます。まだ何も変更しません。"
+      }
+    },
+    "snippets": {
+      "prove_it": "証明して",
+      "test_first": "まずテスト",
+      "simplify": "シンプルに",
+      "diagnose_first": "まず診断",
+      "careful": "慎重に"
+    },
+    "settings": {
+      "title": "Prompt Engine",
+      "description": "話し方をもとに、貼り付ける前にプロンプトをより的確にします。",
+      "enabled": "Prompt Engine オン",
+      "camera": "カメラを使う",
+      "cameraDescription": "ホットキーを押している間だけ、手のサインと頭の動きを読み取ります。",
+      "rewrite": "ローカルモデルで書き直す",
+      "rewriteDescription": "オフのときは、モードのスニペットを言葉の後に追加します。",
+      "privacy": "カメラは録音中だけオンになります。映像は一切保存されません。",
+      "modesTitle": "モード",
+      "modesDescription": "手のサインを保持すると常に優先されます。モードをオフにしたり、追加内容を編集したりできます。",
+      "edit": "編集",
+      "edited": "編集済み",
+      "editMode": "{{mode}} を編集",
+      "toggleMode": "{{mode}} のオン/オフ"
+    },
+    "sensitivity": {
+      "title": "感度",
+      "fewer": "少なめ",
+      "more": "多め",
+      "zone": {
+        "fewer": "少なめ",
+        "balanced": "標準",
+        "more": "多め"
+      },
+      "hint": {
+        "fewer": "はっきりした強い手がかりのときだけモードが働きます。",
+        "balanced": "はっきりした手がかりの多くでモードが働きます。",
+        "more": "モードがよく働き、小さな手がかりも数えます。"
+      }
+    },
+    "editor": {
+      "title": "{{mode}} を編集",
+      "help": "このモードが働くとプロンプトに追加されます。",
+      "count": "{{chars}} / {{max}} 文字",
+      "reset": "デフォルトに戻す"
+    },
+    "teach": {
+      "title": "ジェスチャーを教える",
+      "intro": "自分の手のサインを教えて、その動作を選びます。",
+      "open": "ジェスチャーを教える",
+      "step": "ステップ {{n}}/{{total}}",
+      "explain": "カメラに手のサインを見せて、動かさずに保ちます。最初に力を抜いた手を、次にサインを記録します。保存されるのは手の関節の数値だけで、画像は保存されません。",
+      "startCamera": "カメラを開始",
+      "restInstruction": "力を抜いた手を映して、「記録」を押します。",
+      "poseInstruction": "手のサインを作って保ち、「記録」を押します。",
+      "reviewHelp": "サインに名前を付けて、動作を選びます。",
+      "record": "記録",
+      "retake": "撮り直す",
+      "name": "名前",
+      "target": "動作",
+      "modesGroup": "モード",
+      "snippetsGroup": "スニペット",
+      "unavailable": "カメラを使用できません。他のアプリが使っていないか確認してください。",
+      "hint": {
+        "frames": "手全体を映してください。",
+        "still": "手を動かさないでください。",
+        "sameHand": "最後まで同じ手を使ってください。",
+        "inFrame": "すべての指を枠内に入れてください。",
+        "closer": "手を近づけてください。",
+        "identical": "サンプルの間で手を少し動かしてください。",
+        "vary": "一つの形を保ってください。",
+        "similar": "{{name}} に近すぎます。もっと違うサインを試してください。",
+        "retry": "もう一度お試しください。"
+      }
+    },
+    "onboarding": {
+      "title": "カメラも使いますか？",
+      "body": "ホットキーを押している間、Prompt Engine は手のサインと頭の動きを読み取り、より的確なプロンプトにします。",
+      "allow": "カメラを許可",
+      "continue": "続ける",
+      "skip": "カメラなしで続ける",
+      "blocked": "システム設定でカメラへのアクセスがオフです。カメラなしでも音声入力は使えます。",
+      "openSettings": "システム設定を開く"
     }
   }
 }
