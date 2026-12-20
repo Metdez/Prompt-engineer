@@ -126,7 +126,7 @@ test("changing language translates SettingsModal and Speech labels while keeping
   });
   assert.equal(globalThis.__localeSidebar.title, "Settings");
   assert.equal(globalThis.__localeSidebar.activeSection, "speechToText");
-  assert.equal(globalThis.__speechTabs.providers[1].name, "Note Recording");
+  assert.equal(globalThis.__speechTabs.providers[1].name, "Meeting");
   await React.act(async () => globalThis.__speechSelect("noteRecording"));
 
   await React.act(async () => i18n.changeLanguage("es"));
@@ -136,6 +136,6 @@ test("changing language translates SettingsModal and Speech labels while keeping
     "Voz"
   );
   assert.equal(globalThis.__localeSidebar.activeSection, "speechToText");
-  assert.equal(globalThis.__speechTabs.providers[1].name, "Grabación de notas");
+  assert.equal(globalThis.__speechTabs.providers[1].name, "Reunión");
   assert.equal(globalThis.__speechTabs.selectedId, "noteRecording");
 });

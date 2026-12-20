@@ -79,7 +79,7 @@ for (const collision of collisions) {
 
 // Execute the exact production callback; only the native window broadcast is
 // replaced. Copying its truthiness guard here would hide the original leak.
-function cloudUpsertHandler(db, broadcast, notifyVectorChanges) {
+function cloudUpsertHandler(db, broadcast) {
   const source = fs.readFileSync(path.join(__dirname, "../../src/helpers/ipcHandlers.js"), "utf8");
   const registration = source.match(
     /ipcMain\.handle\(\s*"db-upsert-note-from-cloud",\s*(\([\s\S]*?\n {6}\})\n {4}\);/
@@ -90,12 +90,7 @@ function cloudUpsertHandler(db, broadcast, notifyVectorChanges) {
     "setImmediate",
     "isStaleSyncAck",
     `return (${registration[1]});`
-  ).call(
-    { databaseManager: db, notifyVectorChanges, noteFiles: { queueNote: () => {} } },
-    broadcast,
-    setImmediate,
-    () => false
-  );
+  ).call({ databaseManager: db }, broadcast, setImmediate, () => false);
 }
 
 // Keep the real Zustand state, listeners, and container routing. The unrelated
@@ -147,15 +142,10 @@ for (const collision of collisions) {
     const events = [];
     const results = [];
     let onNoteSynced;
-    let vectorChanges = 0;
-    const handler = cloudUpsertHandler(
-      db,
-      (channel, note) => {
-        events.push([channel, note.id]);
-        if (channel === "note-synced") onNoteSynced(note);
-      },
-      () => vectorChanges++
-    );
+    const handler = cloudUpsertHandler(db, (channel, note) => {
+      events.push([channel, note.id]);
+      if (channel === "note-synced") onNoteSynced(note);
+    });
     window.electronAPI = {
       ...createElectronApi(db, { cloud }),
       getNotes: async (...args) => db.getNotes(...args),
@@ -199,7 +189,6 @@ for (const collision of collisions) {
         complete,
         results,
         events,
-        vectorChanges,
         protectedRendererId: store.getNoteFromStore(protectedRow.id)?.id ?? null,
         validRendererContent: store.getNoteFromStore(accepted.id)?.content ?? null,
       },
@@ -207,7 +196,6 @@ for (const collision of collisions) {
         complete: false,
         results: [null, accepted.id],
         events: [["note-synced", accepted.id]],
-        vectorChanges: 1,
         protectedRendererId: expectedProtectedId,
         validRendererContent: "Visible to the active account",
       }
@@ -264,4 +252,3 @@ test("cloud pulls still adopt an unattributed note and move it between private a
   db.setActiveAccountId("account-b");
   assert.equal(db.getNote(original.id), null);
 });
-
