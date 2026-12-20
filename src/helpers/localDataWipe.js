@@ -327,14 +327,6 @@ async function removeLocalData({
     ),
   ]);
 
-  try {
-    require("./productEvents")
-      .createFileStore(path.join(roots.userData, PRODUCT_EVENTS_FILE))
-      .erase();
-  } catch (error) {
-    errors.push(`product events: ${error.message}`);
-  }
-
   // When retryNotes is true the database stays, so the next launch will re-check
   // every mirrored folder; only fold notesLeft into leftBehind once the DB is gone.
   if (!retryNotes) leftBehind.push(...notesLeft);

@@ -2586,20 +2586,6 @@ declare global {
       finishActivationCapture?: (id: string, words: number) => Promise<void>;
       cancelActivationCapture?: (id: string) => Promise<void>;
       getActiveAccountScope?: () => Promise<ActiveAccountScope | null>;
-      /** Dashboard funnel: binds a session the renderer just validated (app sign-in). */
-      recordProductEventAppSession?: (context: AnalyticsSyncContext) => Promise<void>;
-      /** Dashboard funnel: the final onboarding completion was persisted. */
-      recordOnboardingCompleted?: (completion: {
-        setupMode: string | null;
-        flowVersion: string;
-      }) => Promise<void>;
-      /** Dashboard funnel: an original dictation finished, as its word count only. */
-      recordDictationCompleted?: (dictation: {
-        captureId: string;
-        words: number;
-        mode: string;
-        startedAt?: string;
-      }) => Promise<void>;
       getNoteWriteGuard?: () => Promise<NoteWriteGuard>;
       getDatabaseAccountScope?: () => Promise<DatabaseAccountScope>;
       onDatabaseAccountScopeChanged?: (
@@ -2817,11 +2803,6 @@ declare global {
       promptAccessibilityPermission: () => Promise<boolean>;
       readClipboard: () => Promise<string>;
       writeClipboard: (text: string) => Promise<{ success: boolean; xwaylandOnly?: boolean }>;
-      copyLeaderboardImage: (dataUrl: string) => Promise<{ success: boolean; error?: string }>;
-      saveLeaderboardImage: (
-        dataUrl: string,
-        suggestedName: string
-      ) => Promise<{ success: boolean; canceled?: boolean; error?: string }>;
       checkPasteTools: () => Promise<PasteToolsResult>;
 
       // Audio
@@ -3170,7 +3151,6 @@ declare global {
         callback: (snapshot: import("../models/registryData").RegistrySnapshot) => void
       ) => () => void;
       getAppVersion: () => Promise<AppVersionResult>;
-      getPostMigrationState: () => Promise<{ justMigrated: boolean }>;
       getOAuthProtocolRegistered: () => Promise<boolean>;
       getOAuthProtocol: () => Promise<string>;
       beginDesktopOAuthSignIn?: () => Promise<{
@@ -3178,8 +3158,6 @@ declare global {
         codeChallenge: string;
         expiresAt: number;
       }>;
-      markBundleMigrated: () => Promise<void>;
-      markBundleMigrationDismissed: () => Promise<void>;
       getUpdateStatus: () => Promise<UpdateStatusResult>;
       getUpdateInfo: () => Promise<UpdateInfoResult | null>;
       setAutoUpdatesEnabled: (enabled: boolean) => Promise<{ success: boolean }>;
@@ -3792,23 +3770,6 @@ declare global {
       }>;
 
       // Authenticated cloud API proxy (`public: true` skips the auth requirement)
-      getAffiliateCandidate?: () => Promise<{
-        config: { domain: string } | null;
-        candidate: { link: string; clickId: string | null; saved: boolean } | null;
-        generation: number;
-      }>;
-      saveAffiliateCandidate?: (input: {
-        link: string;
-        clickId?: string | null;
-        saved?: boolean;
-        generation: number;
-        expectedCandidate?: { link: string; clickId: string | null; saved: boolean };
-      }) => Promise<void>;
-      resolveAffiliateLink?: (
-        link: string,
-        generation: number
-      ) => Promise<{ link: string; clickId: string }>;
-      onAffiliateLink?: (callback: () => void) => () => void;
       cloudApiRequest?: (opts: {
         method?: string;
         path: string;

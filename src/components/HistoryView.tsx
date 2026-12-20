@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback, useMemo, useState } from "react";
+import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "./lib/utils";
 import { useUiLocale } from "../hooks/useUiLocale";
@@ -22,10 +22,6 @@ import { useToneStylePrompt } from "../hooks/useToneStylePrompt";
 import ToneStyleBanner from "./toneStyle/ToneStyleBanner";
 import ToneStyleSetupDialog from "./toneStyle/ToneStyleSetupDialog";
 import { turnOnDictationCleanup } from "./toneStyle/dictationCleanup";
-import WrappedBanner from "./wrapped/WrappedBanner";
-import { isWrapped2026Active, WRAPPED_BANNER_DISMISSED_KEY } from "./wrapped/wrappedSlides";
-
-const WrappedDialog = lazy(() => import("./wrapped/WrappedDialog"));
 
 interface HistoryViewProps {
   history: TranscriptionItemType[];
@@ -72,27 +68,8 @@ function HistoryView({
   );
   const { events, isLoading: eventsLoading, isConnected } = useUpcomingEvents();
   const toneStylePrompt = useToneStylePrompt();
-  const [wrappedDismissed, setWrappedDismissed] = useState(
-    () => localStorage.getItem(WRAPPED_BANNER_DISMISSED_KEY) === "true"
-  );
-  const [wrappedOpen, setWrappedOpen] = useState(false);
-  const [hasOpenedWrapped, setHasOpenedWrapped] = useState(false);
-  const openWrappedDialog = useCallback(() => {
-    setHasOpenedWrapped(true);
-    setWrappedOpen(true);
-  }, []);
-  const dismissWrappedBanner = useCallback(() => {
-    localStorage.setItem(WRAPPED_BANNER_DISMISSED_KEY, "true");
-    setWrappedDismissed(true);
-  }, []);
   const firstName = userName?.trim().split(/\s+/)[0];
   const hasHistory = history.length > 0;
-  const showWrappedBanner =
-    !wrappedDismissed &&
-    isWrapped2026Active() &&
-    !toneStylePrompt.showBanner &&
-    (!isLoading || hasHistory);
-
   const groupedHistory = useMemo(() => {
     if (history.length === 0) return [];
 
@@ -146,14 +123,6 @@ function HistoryView({
           t(hasHistory ? "controlPanel.history.welcomeBack" : "controlPanel.history.welcome")
         )}
       </h2>
-      {showWrappedBanner && (
-        <WrappedBanner onOpen={openWrappedDialog} onDismiss={dismissWrappedBanner} />
-      )}
-      {hasOpenedWrapped && (
-        <Suspense fallback={null}>
-          <WrappedDialog open={wrappedOpen} onOpenChange={setWrappedOpen} />
-        </Suspense>
-      )}
       {toneStylePrompt.showBanner && (
         <ToneStyleBanner
           cleanupEnabled={useCleanupModel}

@@ -126,7 +126,7 @@ test("SettingsHost routes opens and releases its main-process listeners", async 
     assert.equal(prevented, true);
     await flush();
   });
-  assert.equal(globalThis.__settingsModalProps.navigation.getState().section, "account");
+  assert.equal(globalThis.__settingsModalProps.navigation.getState().section, "general");
 
   await React.act(async () => globalThis.__settingsModalProps.onOpenChange(false));
   await React.act(async () => {
@@ -171,7 +171,7 @@ test("SettingsHost routes opens and releases its main-process listeners", async 
   // Duplicate requestId delivery for the same host must be ignored.
   const acksBeforeDup = acknowledgements.length;
   await React.act(async () => {
-    showSettingsFromMain({ hostId: readyHost, requestId: 5, section: "help" });
+    showSettingsFromMain({ hostId: readyHost, requestId: 5, section: "system" });
     await flush();
   });
   assert.equal(modal.navigation.getState().section, "llms", "duplicate requestId is ignored");
@@ -198,8 +198,8 @@ test("SettingsHost routes opens and releases its main-process listeners", async 
   assert.equal(upgradePrompts, 1);
   assert.equal(modal.navigation.getState().section, null, "the limit dialog closes Settings");
 
-  await React.act(async () => openSettings("help"));
-  assert.equal(modal.navigation.getState().section, "help");
+  await React.act(async () => openSettings("system"));
+  assert.equal(modal.navigation.getState().section, "system");
   await React.act(async () => openSettings("toneStyle"));
   assert.equal(modal.navigation.getState().section, "toneStyle");
   await React.act(async () => openSettings("noteFormatting"));
@@ -255,7 +255,7 @@ test("SettingsHost routes opens and releases its main-process listeners", async 
     await flush();
   });
   assert.equal(readyLog.filter((entry) => entry.value).length, 1);
-  assert.equal(stores.at(-1).getState().section, "account");
+  assert.equal(stores.at(-1).getState().section, "general");
   assert.deepEqual(
     acknowledgements.map((item) => item.requestId),
     [2, 3, 4, 5, 6, 7, 10]
@@ -346,9 +346,9 @@ test("named navigation dismisses open child dialogs for both IPC and in-app trig
   await React.act(async () => setChildDialogOpen(true));
   assert.ok(dom.document.querySelector('[role="dialog"]'));
   await React.act(async () =>
-    showSettingsFromMain({ hostId: readyHost, requestId: 1, section: "help" })
+    showSettingsFromMain({ hostId: readyHost, requestId: 1, section: "system" })
   );
-  assert.equal(navigation.getState().section, "help");
+  assert.equal(navigation.getState().section, "system");
   assert.equal(
     dom.document.querySelector('[role="dialog"]'),
     null,

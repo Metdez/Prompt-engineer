@@ -47,11 +47,6 @@ async function createRouterHarness(t, initialStorage = {}) {
       "/App.jsx": `export default function App() { return null; }`,
       "/components/MeetingNotificationOverlay.tsx": `export default function MeetingNotificationOverlay() { return null; }`,
       "/components/onboarding/PermissionGuideOverlay": `export function PermissionGuideOverlay() { return null; }`,
-      "/components/ReauthenticationScreen.tsx": `
-        export default function ReauthenticationScreen({ requiredByDevice, onContinueWithoutAccount }) {
-          return requiredByDevice && !onContinueWithoutAccount ? "required-sign-in" : "optional-sign-in";
-        }
-      `,
       "/components/onboarding/BackgroundModelDownloadTray.tsx": `export default function BackgroundModelDownloadTray() { return null; }`,
       "/hooks/useAuth": `export const useAuth = () => globalThis.__appRouterOnboardingTest.auth;`,
       "/hooks/useControlPanelWindowDrag": `export function useControlPanelWindowDrag() {}`,
@@ -98,23 +93,11 @@ async function createRouterHarness(t, initialStorage = {}) {
       root.render(React.createElement(AppRouter));
     });
   };
-  const reloadAfterSignIn = async () => {
-    // main.js reloads the control panel when it receives an OAuth bearer token.
-    await React.act(async () => root.unmount());
-    state.auth.isSignedIn = true;
-    state.policy.accountId = "signed-in-account";
-    state.policy.status = "loading";
-    root = createRoot(container);
-    await render();
-    state.policy.status = "managed";
-    await render();
-  };
   return {
     container,
     storage,
     flow,
     render,
-    reloadAfterSignIn,
     policy: state.policy,
     noteFilesRequests,
   };
@@ -133,58 +116,4 @@ test("the control panel requests note-file recovery once device policy is ready"
   await render();
   await render();
   assert.deepEqual(noteFilesRequests, [[true, "/tmp/note-exports", { startup: true }]]);
-});
-
-test("required first sign-in preserves onboarding across the OAuth reload", async (t) => {
-  const { container, storage, flow, render, reloadAfterSignIn } = await createRouterHarness(t);
-  await render();
-  assert.equal(container.textContent, "required-sign-in");
-  assert.equal(storage.getItem("onboardingCompleted"), null);
-
-  await reloadAfterSignIn();
-  assert.equal(storage.getItem("onboardingCompleted"), null);
-  assert.equal(container.textContent, "onboarding:auth");
-  assert.equal(
-    flow.parseOnboardingSession(storage.getItem(flow.ONBOARDING_SESSION_KEY)).currentStepId,
-    "auth"
-  );
-});
-
-for (const [step, authPath] of [
-  ["permissions", "guest"],
-  ["required-models", "account"],
-]) {
-  test(`required sign-in preserves unfinished ${step} setup`, async (t) => {
-    const { container, storage, flow, render, reloadAfterSignIn } = await createRouterHarness(t);
-    storage.setItem(
-      flow.ONBOARDING_SESSION_KEY,
-      JSON.stringify({ ...flow.createOnboardingSession(), currentStepId: step, authPath })
-    );
-    await render();
-    assert.equal(container.textContent, "required-sign-in");
-
-    await reloadAfterSignIn();
-    assert.equal(storage.getItem("onboardingCompleted"), null);
-    assert.equal(container.textContent, `onboarding:${step}`);
-    assert.equal(
-      flow.parseOnboardingSession(storage.getItem(flow.ONBOARDING_SESSION_KEY)).authPath,
-      authPath
-    );
-  });
-}
-
-test("required reauthentication does not restart completed guest onboarding", async (t) => {
-  const { container, storage, flow, render, reloadAfterSignIn } = await createRouterHarness(t, {
-    onboardingCompleted: "true",
-    authenticationSkipped: "true",
-    skipAuth: "true",
-  });
-  await render();
-  assert.equal(container.textContent, "required-sign-in");
-  assert.equal(storage.getItem(flow.ONBOARDING_SESSION_KEY), null);
-
-  await reloadAfterSignIn();
-  assert.equal(container.textContent, "control-panel");
-  assert.equal(storage.getItem("onboardingCompleted"), "true");
-  assert.equal(storage.getItem(flow.ONBOARDING_SESSION_KEY), null);
 });
