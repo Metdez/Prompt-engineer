@@ -37,7 +37,7 @@ test("changing language translates SettingsModal and Speech labels while keeping
           settingsPage: {
             speechToText: {
               title: "Speech",
-              tabs: { dictation: "Dictation", noteRecording: "Meeting", upload: "Upload" },
+              tabs: { dictation: "Dictation", upload: "Upload" },
             },
           },
         },
@@ -48,7 +48,7 @@ test("changing language translates SettingsModal and Speech labels while keeping
           settingsPage: {
             speechToText: {
               title: "Voz",
-              tabs: { dictation: "Dictado", noteRecording: "Reunión", upload: "Subir" },
+              tabs: { dictation: "Dictado", upload: "Subir" },
             },
           },
         },
@@ -120,7 +120,6 @@ test("changing language translates SettingsModal and Speech labels while keeping
         React.createElement(SpeechToTextTabs, {
           navigation,
           dictation: React.createElement("span", null, "Dictation"),
-          noteRecording: React.createElement("span", null, "Meeting"),
           upload: React.createElement("span", null, "Upload"),
         })
       )
@@ -128,7 +127,7 @@ test("changing language translates SettingsModal and Speech labels while keeping
   });
   assert.equal(globalThis.__localeSidebar.title, "Settings");
   assert.equal(globalThis.__localeSidebar.activeSection, "speechToText");
-  assert.equal(globalThis.__speechTabs.providers[2].name, "Upload");
+  assert.equal(globalThis.__speechTabs.providers[1].name, "Upload");
   await React.act(async () => globalThis.__speechSelect("upload"));
 
   await React.act(async () => i18n.changeLanguage("es"));
@@ -138,6 +137,6 @@ test("changing language translates SettingsModal and Speech labels while keeping
     "Voz"
   );
   assert.equal(globalThis.__localeSidebar.activeSection, "speechToText");
-  assert.equal(globalThis.__speechTabs.providers[2].name, "Subir");
+  assert.equal(globalThis.__speechTabs.providers[1].name, "Subir");
   assert.equal(globalThis.__speechTabs.selectedId, "upload");
 });

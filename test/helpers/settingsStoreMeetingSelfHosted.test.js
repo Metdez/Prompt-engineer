@@ -1,8 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
-const React = require("react");
-const { renderToStaticMarkup } = require("react-dom/server");
 const { createRendererServer, installBrowserGlobals } = require("../lib/rendererTestHarness");
 
 const DICTATION_URL = "http://192.168.11.83:8090";
@@ -84,26 +82,6 @@ test("note recording has its own self-hosted server and never falls back to dict
     assert.equal(storage.getItem("meetingSelfHostedMigrated"), "true");
     assert.equal(storage.getItem("meetingRemoteTranscriptionUrl"), null);
   });
-
-  await t.test(
-    "the Note Recording tab shows its own self-hosted server, not dictation's",
-    async () => {
-      await load({
-        ...SELF_HOSTED_PROFILE,
-        meetingRemoteTranscriptionUrl: MEETING_URL,
-        meetingRemoteTranscriptionModel: MEETING_MODEL,
-      });
-      const { MeetingTranscriptionPanel } = await vite.ssrLoadModule(
-        "/components/settings/MeetingSettings.tsx"
-      );
-      const html = renderToStaticMarkup(React.createElement(MeetingTranscriptionPanel));
-      assert.ok(html.includes(MEETING_URL) && html.includes(MEETING_MODEL), "meeting server shown");
-      assert.ok(
-        !html.includes(DICTATION_URL) && !html.includes(DICTATION_MODEL),
-        "dictation server hidden"
-      );
-    }
-  );
 
   await t.test(
     "onboarding fan-out mirrors a key-less self-hosted server to Note Recording and Upload, but preserves Note Recording on a keyed custom endpoint",

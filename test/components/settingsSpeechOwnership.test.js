@@ -61,24 +61,19 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
     "real SettingsPage scopes routine reads to its visible Speech tab"
   );
   await React.act(async () => observed.pickers.dictation.setDraft("unsaved"));
-  await render("speechToText", "noteRecording");
-  assert.equal(observed.mounted, 2, "visiting Note Recording mounts its picker lazily");
-  assert.deepEqual(observed.activity, { dictation: false, meeting: true });
   await render("speechToText", "upload");
-  assert.equal(observed.mounted, 3, "visiting Upload mounts its picker lazily");
-  assert.deepEqual(observed.activity, { dictation: false, meeting: false, upload: true });
+  assert.equal(observed.mounted, 2, "visiting Upload mounts its picker lazily");
+  assert.deepEqual(observed.activity, { dictation: false, upload: true });
   await render("workspace");
   assert.deepEqual(
     observed.activity,
-    { dictation: false, meeting: false, upload: false },
+    { dictation: false, upload: false },
     "real section exit pauses all retained routine readers"
   );
   await update({ customDictionary: ["OpenWhispr"] });
   await update({ notificationsEnabled: true });
   await update({ whisperModel: "small" });
   assert.equal(observed.pickers.dictation.props.selectedLocalModel, "small");
-  await update({ meetingWhisperModel: "medium" });
-  assert.equal(observed.pickers.meeting.props.selectedLocalModel, "medium");
   await update({ uploadWhisperModel: "tiny" });
   assert.equal(observed.pickers.upload.props.selectedLocalModel, "tiny");
   await update({ uploadTranscriptionMode: "providers" });
@@ -88,7 +83,7 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
       mode: observed.pickers.upload.props.mode,
     },
     { context: "upload", mode: "cloud" },
-    "Upload BYOK uses a cloud picker in the upload context, independently of local Dictation/Meeting"
+    "Upload BYOK uses a cloud picker in the upload context, independently of local Dictation"
   );
   await update({ uploadTranscriptionMode: "local" });
   const disposalsAfterUploadModeChange = observed.disposed;
@@ -99,14 +94,9 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
   const vadCount = () =>
     container.textContent.split("settingsPage.transcription.vad.title").length - 1;
   await update({ localTranscriptionProvider: "nvidia" });
-  assert.equal(vadCount(), 1, "Meeting VAD is independent of Dictation provider");
-  await update({ meetingLocalTranscriptionProvider: "nvidia" });
-  assert.equal(vadCount(), 0);
-  await update({
-    localTranscriptionProvider: "whisper",
-    meetingLocalTranscriptionProvider: "whisper",
-  });
-  assert.equal(vadCount(), 2);
+  assert.equal(vadCount(), 0, "VAD settings show only for local Whisper");
+  await update({ localTranscriptionProvider: "whisper" });
+  assert.equal(vadCount(), 1);
   const threshold = observed.inputs.findLast((input) => input.min === "0.1");
   await React.act(async () => threshold.onChange({ target: { value: "0.7" } }));
   assert.equal(observed.store.getState().whisperVadThreshold, 0.7);
@@ -117,7 +107,7 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
   assert.match(container.textContent, /translated:settingsPage.transcription.vad.title/);
   await render("speechToText", "upload");
   assert.equal(observed.tabs.selectedId, "upload");
-  assert.deepEqual(observed.activity, { dictation: false, meeting: false, upload: true });
+  assert.deepEqual(observed.activity, { dictation: false, upload: true });
   await render("speechToText", "dictation");
   assert.equal(observed.tabs.selectedId, "dictation");
   assert.equal(observed.pickers.dictation.draft, "unsaved");
@@ -129,7 +119,7 @@ test("SettingsPage retains Speech state and current section actions", async (t) 
   await React.act(async () => observed.policy.setState({ forcedMode: "openwhispr" }));
   assert.equal(
     observed.disposed,
-    disposalsAfterUploadModeChange + 3,
+    disposalsAfterUploadModeChange + 2,
     "a policy mode change still reaches retained children"
   );
   await React.act(async () => observed.policy.setState({ forcedMode: undefined }));

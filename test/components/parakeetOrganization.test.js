@@ -53,7 +53,6 @@ test("all three model pickers restore the Oruk tab from the persisted Orukeet ch
   }
 });
 
-
 test("a saved stock Parakeet choice opens NVIDIA while retaining Oruk as a selectable organization", async (t) => {
   const vite = await renderer(t);
   const { default: Picker } = await vite.ssrLoadModule("/components/TranscriptionModelPicker.tsx");

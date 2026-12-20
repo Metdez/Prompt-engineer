@@ -67,6 +67,6 @@ test("Settings' sections and sub-tabs use the shared TabPanel", () => {
   const llms = source("src/components/settings/LlmsSection.tsx");
   assert.match(keepAlive, /import \{ TabPanel \} from "\.\.\/ui\/TabPanel";/);
   assert.doesNotMatch(source("src/components/SettingsPage.tsx"), /function TabPanel\(/);
-  assert.equal(speechTabs.match(/<TabPanel active=/g).length, 3);
+  assert.equal(speechTabs.match(/<TabPanel active=/g).length, 2);
   assert.equal(llms.match(/<TabPanel active=/g).length, 5);
 });
