@@ -48,7 +48,10 @@ describe("PE-SEAM S3: cleanup system prompt", () => {
 const PE_IMPORT = /(?:from\s*|require\(\s*|import\(\s*)["']([^"']*promptengine\/[^"']*)["']/g;
 const ALLOWED = /promptengine\/(host|contracts)(\.ts|\.js)?$/;
 // Named exceptions, each listed in FORK-DIFFS.md. Main process cannot use the renderer facade.
-const EXCEPTIONS = new Set(["src/helpers/windowManager.js: ../promptengine/hotkeys/reducer"]);
+const EXCEPTIONS = new Set([
+  "src/helpers/windowManager.js: ../promptengine/hotkeys/reducer",
+  "main.js: ./src/promptengine/main/privacy.js",
+]);
 
 export function badPromptEngineImports(source: string): string[] {
   return [...source.matchAll(PE_IMPORT)].map((m) => m[1]).filter((spec) => !ALLOWED.test(spec));

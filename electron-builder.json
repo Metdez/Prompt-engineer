@@ -158,6 +158,11 @@
       "to": "bin/mediaremote-adapter.LICENSE"
     },
     {
+      "from": "resources/mediapipe/",
+      "to": "mediapipe/",
+      "filter": ["wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm", "*.task"]
+    },
+    {
       "from": "agent-skills",
       "to": "agent-skills",
       "filter": ["*/SKILL.md"]
@@ -182,6 +187,7 @@
     "extendInfo": {
       "LSUIElement": false,
       "CFBundleIconName": "openwhispr",
+      "NSCameraUsageDescription": "Prompt Engine uses the camera only while you hold the dictation key, to read hand gestures and expressions on this Mac. No image is stored or sent.",
       "NSMicrophoneUsageDescription": "OpenWhispr uses the microphone to capture your voice for transcription.",
       "NSAudioCaptureUsageDescription": "OpenWhispr uses system audio to capture other participants' audio from calls and meetings.",
       "NSAccessibilityUsageDescription": "OpenWhispr needs accessibility permissions to paste transcribed text into other applications.",

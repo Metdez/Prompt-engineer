@@ -2,6 +2,7 @@
 export interface GestureResultLike {
   landmarks: { x: number; y: number }[][];
   gestures: { categoryName: string; score: number }[][];
+  handedness?: { categoryName: string }[][];
 }
 
 export interface HandFeatures {

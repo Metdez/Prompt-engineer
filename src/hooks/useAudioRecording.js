@@ -1140,14 +1140,18 @@ export const useAudioRecording = (toast, options = {}) => {
               uiLanguage
             );
           }
-          // PE-SEAM S4
-          if (!result.selectionEdit?.sessionId && !result.assistantConversation)
-            result.text = (
-              await promptEngine.finalize({
-                rawTranscript: result.rawText ?? result.text,
-                llmText: result.text,
-              })
-            ).text;
+          // PE-SEAM S4: llmText only when cleanup produced it; rawText keeps "Copy original".
+          let peMode = null;
+          if (!result.selectionEdit?.sessionId && !result.assistantConversation) {
+            const pe = await promptEngine.finalize(
+              result.cleanupApplied
+                ? { rawTranscript: result.rawText ?? result.text, llmText: result.text }
+                : { rawTranscript: result.text, llmText: null }
+            );
+            result.rawText ??= result.text;
+            result.text = pe.text;
+            if (promptEngine.lastResult()) peMode = pe.decision.mode; // null while disabled
+          }
 
           setTranscript(result.text);
           if (result.assistantConversation && outlivedAccount) {
@@ -1259,6 +1263,7 @@ export const useAudioRecording = (toast, options = {}) => {
 
           const persistencePromise = audioManagerRef.current
             .saveTranscription(result.text, result.rawText ?? result.text, {
+              ...(peMode ? { mode: peMode } : {}), // PE-SEAM S5
               clientTranscriptionId: result.clientTranscriptionId,
               ...(result.historyRoute ? { historyRoute: result.historyRoute } : {}),
               // Spread rather than set: a result with no analytics timestamp

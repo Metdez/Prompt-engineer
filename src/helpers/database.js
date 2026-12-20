@@ -1463,6 +1463,12 @@ class DatabaseManager {
       } catch (err) {
         if (!err.message.includes("duplicate column")) throw err;
       }
+      // PE-SEAM S6: the Prompt Engine mode decided for this dictation. Local only.
+      try {
+        this.db.exec("ALTER TABLE transcriptions ADD COLUMN mode TEXT");
+      } catch (err) {
+        if (!err.message.includes("duplicate column")) throw err;
+      }
 
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS custom_dictionary (
@@ -3101,6 +3107,7 @@ class DatabaseManager {
       appRuleId = null,
       clientTranscriptionId = randomUUID(),
       analyticsOccurredAt = null,
+      mode = null, // PE-SEAM S6
     } = {}
   ) {
     try {
@@ -3119,8 +3126,8 @@ class DatabaseManager {
       const stmt = this.db.prepare(
         `INSERT INTO transcriptions (
            text, raw_text, status, error_message, error_code, route_kind, app_rule_id,
-           client_transcription_id, timestamp, account_id
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?)`
+           client_transcription_id, timestamp, account_id, mode
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP), ?, ?)`
       );
       const result = stmt.run(
         text,
@@ -3132,7 +3139,8 @@ class DatabaseManager {
         appRuleId,
         clientTranscriptionId,
         occurredAt,
-        spokenUnder
+        spokenUnder,
+        typeof mode === "string" ? mode.slice(0, 64) : null
       );
       // Spoken signed out, landing after a sign-in: the sign-in's claim has already run, and
       // set-active-account-scope doesn't run it again for the same account.

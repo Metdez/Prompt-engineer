@@ -45,6 +45,7 @@ async function assertPassthrough(host: ReturnType<typeof createHost>) {
     const b = await host.finalize({ rawTranscript: raw, llmText: null });
     assert.equal(b.text, raw);
   }
+  assert.equal(host.lastResult(), null); // nothing for history to tag
 }
 
 describe("host: pass-through when disabled", () => {
@@ -60,9 +61,30 @@ describe("host: pass-through when disabled", () => {
   it("with a throwing settings reader", () => assertPassthrough(createHost({ settings: boom })));
 });
 
+// Enabled, every path pastes one paragraph with no trailing newline.
+const ONE_PARAGRAPH: [string, string][] = [
+  ["", ""],
+  ["fix the login bug", "fix the login bug"],
+  ["   leading and trailing   ", "leading and trailing"],
+  ["line one\nline two\n", "line one line two"],
+  ["tabs\tand\r\nCRLF", "tabs and CRLF"],
+  ["unicode: naïve café 日本語 🚀", "unicode: naïve café 日本語 🚀"],
+];
+
 describe("host: never throws when every part throws", () => {
-  it("returns the upstream text for every transcript", () =>
-    assertPassthrough(createHost(throwingParts)));
+  it("returns the upstream text for every transcript, as one paragraph", async () => {
+    const host = createHost(throwingParts);
+    host.begin({ source: "toggle" });
+    host.end();
+    host.end();
+    assert.equal(await host.modeBlock(), null);
+    for (const [given, pasted] of ONE_PARAGRAPH) {
+      const a = await host.finalize({ rawTranscript: "raw", llmText: given });
+      assert.deepEqual([a.text, a.via], [pasted, "passthrough"]);
+      const b = await host.finalize({ rawTranscript: given, llmText: null });
+      assert.equal(b.text, pasted);
+    }
+  });
 
   it("a prompt layer that returns junk falls back to the upstream text", async () => {
     const host = createHost({
@@ -78,7 +100,7 @@ describe("host: never throws when every part throws", () => {
 });
 
 describe("host: enabled wiring", () => {
-  it("starts capture once, stops it once, decides on its timeline with config from settings", () => {
+  it("starts capture once, stops it once, decides on its timeline with config from settings", async () => {
     const calls: string[] = [];
     const timeline: SignalTimeline = { camera: "live", durationMs: 1200, frames: [] };
     let seen: unknown[] = [];
@@ -92,6 +114,8 @@ describe("host: enabled wiring", () => {
     host.end();
     host.end();
     assert.deepEqual(calls, ["start", "stop"]);
+    assert.deepEqual(seen, []); // end() only freezes the timeline; the decision waits for its first use
+    await host.modeBlock();
     assert.equal(seen[0], timeline);
     assert.deepEqual(seen[1], {
       sensitivity: 0.3,
