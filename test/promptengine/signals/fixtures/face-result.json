@@ -1,0 +1,23 @@
+{
+  "faceBlendshapes": [
+    {
+      "categories": [
+        { "categoryName": "_neutral", "score": 0.9 },
+        { "categoryName": "browDownLeft", "score": 0.31 },
+        { "categoryName": "browDownRight", "score": 0.29 },
+        { "categoryName": "browInnerUp", "score": 0.05 },
+        { "categoryName": "cheekPuff", "score": 0.7 },
+        { "categoryName": "jawOpen", "score": 0.42 },
+        { "categoryName": "mouthSmileLeft", "score": 0.12 },
+        { "categoryName": "mouthSmileRight", "score": 0.1 }
+      ]
+    }
+  ],
+  "facialTransformationMatrixes": [
+    {
+      "rows": 4,
+      "columns": 4,
+      "data": [0.9994, 0.0154, -0.0313, 0, -0.0133, 0.9976, 0.0679, 0, 0.0323, -0.0674, 0.9972, 0, -0.4123, 22.4637, -65.4465, 1]
+    }
+  ]
+}
