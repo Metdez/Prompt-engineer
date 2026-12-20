@@ -98,9 +98,9 @@ export function createCapture(deps: CaptureDeps): Capture {
       let watchdog: ReturnType<typeof setTimeout> | null = null;
       let prevGray: Uint8Array | null = null;
       const startT = now();
-      const micId = opts.micDeviceId ?? 'default';
+      let micId = opts.micDeviceId ?? 'default';
       let baseline = deps.baselines.load(micId);
-      const stats = baselineStats(baseline); // fixed per recording; the updated baseline applies next time
+      let stats = baselineStats(baseline); // fixed per recording; the updated baseline applies next time
       const vad = createVad();
       const audio = { loudnessZ: 0, speaking: false };
       const motionMeter = createMotionMeter();
@@ -168,9 +168,14 @@ export function createCapture(deps: CaptureDeps): Capture {
 
       // Mic meter. A failure here only loses the loudness numbers; recording itself is upstream's.
       try {
-        micStream = await deps.media.getUserMedia({
-          audio: { ...METER_AUDIO_CONSTRAINTS, ...(opts.micDeviceId ? { deviceId: { exact: opts.micDeviceId } } : {}) },
-          video: false,
+        const openMic = (id: string | null) =>
+          deps.media.getUserMedia({ audio: { ...METER_AUDIO_CONSTRAINTS, ...(id ? { deviceId: { exact: id } } : {}) }, video: false });
+        micStream = await openMic(opts.micDeviceId).catch(() => {
+          if (!opts.micDeviceId) throw new Error('no mic');
+          micId = 'default'; // the selected device is gone: meter the default mic against its own baseline
+          baseline = deps.baselines.load(micId);
+          stats = baselineStats(baseline);
+          return openMic(null);
         });
         if (!live) return stopStream(micStream);
         stopMeter = await meter(micStream, (rms) => {

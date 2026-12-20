@@ -133,6 +133,19 @@ describe("host: enabled wiring", () => {
     });
   });
 
+  it("the microphone upstream opened reaches capture; none given means the default", () => {
+    const mics: unknown[] = [];
+    const host = createHost({
+      settings: ON,
+      capture: { start: (_s, _live, mic) => void mics.push(mic), stop: () => ({ camera: "off", durationMs: 0, frames: [] }) },
+    });
+    host.begin({ source: "toggle", micDeviceId: "usb-mic-7" });
+    host.end();
+    host.begin({ source: "toggle" });
+    host.end();
+    assert.deepEqual(mics, ["usb-mic-7", null]);
+  });
+
   it("modeBlock and finalize go through the prompt layer with the decision and overrides", async () => {
     const host = createHost({
       settings: () => ({ enabled: true, snippets: { swarm: "custom" } }),

@@ -28,7 +28,7 @@ export interface HostParts {
   settings: () => Partial<PESettings> | null;
   /** Signal capture: opens camera and meters on start; stop releases them and returns the recording's timeline. */
   capture: {
-    start: (settings: Partial<PESettings>, live: (update: LiveUpdate) => void) => void;
+    start: (settings: Partial<PESettings>, live: (update: LiveUpdate) => void, micDeviceId: string | null) => void;
     stop: () => SignalTimeline;
   };
   decide: DecideMode;
@@ -135,7 +135,7 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
   };
 
   return {
-    begin() {
+    begin(options) {
       last = null;
       decision = null;
       timeline = null;
@@ -148,7 +148,7 @@ export function createHost(given: Partial<HostParts> = {}): PromptEngineHost {
       frames = [];
       leader = null;
       liveAt = 0;
-      guard("capture start", () => parts.capture.start(s, onLive(session)));
+      guard("capture start", () => parts.capture.start(s, onLive(session), options?.micDeviceId ?? null));
       emit();
     },
 
