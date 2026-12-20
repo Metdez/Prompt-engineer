@@ -17,16 +17,17 @@ export interface ModeDescriptor {
   id: ModeId;
   label: string; // shown in the UI; the only thing a toast ever names
   gestureOnly: boolean; // true = no face / voice evidence can select it
+  signalSources: readonly string[];
 }
 
 /** The mode list is data. Adding an entry here (or at runtime) needs no other code edit. */
 export const MODES: readonly ModeDescriptor[] = [
-  { id: "swarm", label: "Swarm", gestureOnly: false },
-  { id: "research_first", label: "Research first", gestureOnly: false },
-  { id: "keep_going", label: "Keep going", gestureOnly: false },
-  { id: "plan_first", label: "Plan first", gestureOnly: true },
-  { id: "grill_me", label: "Grill me", gestureOnly: true },
-  { id: "review_it", label: "Review it", gestureOnly: true },
+  { id: "swarm", label: "Swarm", gestureOnly: false, signalSources: ["loudness_p90", "loudness_burst", "hand_speed", "frame_motion", "brow_down"] },
+  { id: "research_first", label: "Research first", gestureOnly: false, signalSources: ["brow_inner_up", "brow_asym", "head_roll", "pause_max"] },
+  { id: "keep_going", label: "Keep going", gestureOnly: false, signalSources: ["mouth_corner_up", "head_nod"] },
+  { id: "plan_first", label: "Plan first", gestureOnly: true, signalSources: ["gesture"] },
+  { id: "grill_me", label: "Grill me", gestureOnly: true, signalSources: ["gesture"] },
+  { id: "review_it", label: "Review it", gestureOnly: true, signalSources: ["gesture"] },
 ];
 
 export const DEFAULT_GESTURE_MAP: Readonly<Record<string, GestureTarget>> = {
@@ -103,6 +104,7 @@ export type DecideMode = (timeline: SignalTimeline, config: EngineConfig) => Mod
 // ───────── K3  prompt layer, and what the UI and SQLite receive ─────────
 /** Sparse user overrides: only edited snippets are stored. Key = ModeId (never "none") or SnippetId. */
 export type SnippetOverrides = Record<string, string>;
+export type Snippets = Record<string, string>;
 
 export interface FinalPrompt {
   text: string; // one paragraph, no trailing newline
