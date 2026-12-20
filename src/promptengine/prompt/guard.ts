@@ -1,6 +1,6 @@
 // PRMT-05: reject model output that answers instead of rewriting, balloons, shrinks,
 // drops numbers / names / paths / URLs, or leaks the hidden instruction. Pure.
-// shortcut: thresholds are the research's starting values, calibrate them on the eval run.
+// Thresholds checked on the 2026-12 eval (docs/eval/rewrite-2026-12.md): no 2B output came near them.
 import { novelStateTerms } from "./lexicon.ts";
 
 export type GuardResult = { ok: boolean; reason?: GuardReason };
@@ -38,7 +38,7 @@ const contentWords = (s: string) =>
   words(s).filter((w) => !FILLERS.has(w) && !FUNCTION_WORDS.has(w));
 
 // Numbers, URLs, paths, file names and code identifiers: must survive exactly.
-function protectedTokens(transcript: string): string[] {
+export function protectedTokens(transcript: string): string[] {
   const out: string[] = [];
   for (const raw of transcript.split(/\s+/)) {
     const t = raw.replace(/^[("'`[{<]+/, "").replace(/[)"'`\]}>.,;:!?]+$/, "");
@@ -70,10 +70,13 @@ export function guard(transcript: string, output: string, snippet: string): Guar
   const out = output.trim();
   if (!out) return fail("empty");
   if (/<\/?think>/i.test(out)) return fail("think_leak");
-  if (/<\/?transcript>/i.test(out)) return fail("echoed_tag");
+  // Tags and openers the speaker dictated are content, not leaks (eval 2026-12).
+  const tags = (s: string) => s.match(/<\/?transcript>/gi)?.length ?? 0;
+  if (tags(out) > tags(transcript)) return fail("echoed_tag");
   const opener = out.match(OPENERS);
-  if (opener && !transcript.trim().toLowerCase().startsWith(opener[1].toLowerCase()))
-    return fail("opener");
+  // Said by the speaker: the output's first three words open the transcript, after at most a filler or two.
+  const head = (s: string, n: number) => ` ${words(s).slice(0, n).join(" ")} `;
+  if (opener && !head(transcript, 5).includes(head(out, 3))) return fail("opener");
 
   const said = new Set(words(transcript));
   const snip = new Set(words(snippet));

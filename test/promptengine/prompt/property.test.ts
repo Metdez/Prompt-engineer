@@ -83,12 +83,13 @@ test("2,000 random cases: one paragraph, no line break, no edge space, no added 
   }
 });
 
-test("the hidden block names no state word for any mode or snippet", () => {
-  for (const id of IDS) {
-    const block = modeBlock({ mode: id, confidence: 1, evidence: [], sensitivity: 0.6 }, {});
-    assert.ok(block, id);
-    assert.deepEqual(stateTerms(block), [], id);
-  }
+test("no hidden block reaches the model for any mode or snippet", () => {
+  for (const id of IDS)
+    assert.equal(
+      modeBlock({ mode: id, confidence: 1, evidence: [], sensitivity: 0.6 }, {}),
+      null,
+      id
+    );
 });
 
 test("the word list is not empty and matches whole words only", () => {

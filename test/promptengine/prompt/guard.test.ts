@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guard, SNIPPET_DEFAULTS } from "../../../src/promptengine/prompt/index.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { guard, snippetFor, SNIPPET_DEFAULTS } from "../../../src/promptengine/prompt/index.ts";
 import { LEXICON_SAMPLES } from "../../../src/promptengine/prompt/lexicon.ts";
 
 const snippet = SNIPPET_DEFAULTS.plan_first.text;
@@ -104,4 +106,60 @@ test("a state word the model added is rejected; the user's own is kept", () => {
     ).ok,
     true
   );
+});
+
+// Eval 2026-12 (docs/eval/rewrite-2026-12.md): both were false rejects of good cleanups.
+test("an opener the speaker said after a filler is not a model opener", () => {
+  const t = "so here's the whole picture we have a monorepo with a shared ui package";
+  assert.equal(
+    guard(t, "Here's the whole picture: we have a monorepo with a shared UI package.", "").ok,
+    true
+  );
+  assert.equal(reason("Here's what I found. " + GOOD), "opener");
+  // The 0.8B model's real reply to that transcript in the eval.
+  assert.equal(
+    reason(
+      "Here's the cleaned transcript: So here's the whole picture we have a monorepo with a shared ui package",
+      t
+    ),
+    "opener"
+  );
+});
+
+test("a transcript tag the speaker dictated is not an echoed tag", () => {
+  const t = "check why the parser breaks on input that contains </transcript> in the middle";
+  assert.equal(
+    guard(t, "Check why the parser breaks on input that contains </transcript> in the middle.", "")
+      .ok,
+    true
+  );
+  assert.equal(reason(`<transcript>${t}</transcript>`, t), "echoed_tag");
+});
+
+test("a transcript word that only contains an opener does not excuse it", () => {
+  const t = "where is the retry limit for the upload queue set";
+  assert.equal(reason("Here is where the retry limit for the upload queue is set.", t), "opener");
+});
+
+test("every recorded 2B cleanup from the 2026-12 eval passes (no false rejects)", () => {
+  const dir = join(__dirname, "eval");
+  const said = Object.fromEntries(
+    JSON.parse(readFileSync(join(dir, "prompts.json"), "utf8")).prompts.map(
+      (p: { id: string; text: string }) => [p.id, p.text]
+    )
+  );
+  let n = 0;
+  for (const file of ["2b-gpu-B.jsonl", "2b-cpu-B.jsonl", "2b-gpu-B-spec.jsonl"])
+    for (const line of readFileSync(join(dir, "results", file), "utf8")
+      .trim()
+      .split("\n")) {
+      const r = JSON.parse(line);
+      assert.deepEqual(
+        guard(said[r.id], r.text, snippetFor(r.mode)!),
+        { ok: true },
+        `${file} ${r.id}`
+      );
+      n++;
+    }
+  assert.equal(n, 180);
 });
