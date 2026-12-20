@@ -18,10 +18,6 @@ const EMPTY = { space: [], workspace: [] };
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-function workspace(id) {
-  return { id, name: id, slug: id, my_role: "member" };
-}
-
 async function setup(t, { workspaces = [] } = {}) {
   harness.resetBrowserGlobals();
   harness.installBrowserGlobals();
@@ -93,55 +89,6 @@ test("switching active workspace reloads hints", async (t) => {
     ctx.useSharedDictionaryStore.getState().snapshot.entries.map((entry) => entry.word),
     ["Biscuit"]
   );
-});
-
-test("refresh() auto-selecting the only workspace loads its hints", async (t) => {
-  const ctx = await setup(t, { workspaces: [workspace(W1)] });
-  assert.equal(ctx.useWorkspaceStore.getState().activeWorkspaceId, null);
-
-  await ctx.useWorkspaceStore.getState().refresh();
-  await flush();
-
-  assert.equal(ctx.useSharedDictionaryStore.getState().workspaceId, W1);
-  assert.deepEqual(ctx.hints(), { space: [], workspace: ["Qdrant"] });
-});
-
-test("refresh() replacing a missing active workspace reloads the fallback hints", async (t) => {
-  const ctx = await setup(t, { workspaces: [workspace(W1)] });
-  ctx.useWorkspaceStore.getState().setActiveWorkspaceId(W1);
-  await flush();
-  assert.deepEqual(ctx.hints().workspace, ["Qdrant"]);
-
-  // The member left W1: the first remaining workspace becomes active.
-  ctx.setWorkspaces([workspace(W2), workspace(W3)]);
-  await ctx.useWorkspaceStore.getState().refresh();
-  await flush();
-
-  assert.equal(ctx.useWorkspaceStore.getState().activeWorkspaceId, W2);
-  assert.equal(ctx.useSharedDictionaryStore.getState().workspaceId, W2);
-  assert.deepEqual(ctx.hints(), { space: [], workspace: ["Biscuit"] });
-  assert.deepEqual(ctx.persisted(), {
-    workspaceId: W2,
-    accountId: null,
-    space: [],
-    workspace: ["Biscuit"],
-  });
-});
-
-test("refresh() losing all workspaces empties hints", async (t) => {
-  const ctx = await setup(t, { workspaces: [workspace(W1)] });
-  ctx.useWorkspaceStore.getState().setActiveWorkspaceId(W1);
-  await flush();
-  assert.deepEqual(ctx.hints().workspace, ["Qdrant"]);
-
-  ctx.setWorkspaces([]);
-  await ctx.useWorkspaceStore.getState().refresh();
-  await flush();
-
-  assert.equal(ctx.useWorkspaceStore.getState().activeWorkspaceId, null);
-  assert.equal(ctx.useSharedDictionaryStore.getState().workspaceId, null);
-  assert.deepEqual(ctx.hints(), EMPTY);
-  assert.deepEqual(ctx.persisted(), { workspaceId: null, accountId: null, ...EMPTY });
 });
 
 test("a load from an older generation never publishes", async (t) => {

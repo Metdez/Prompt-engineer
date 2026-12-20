@@ -10,7 +10,6 @@ const upstream = (url) => (LOCAL_ONLY ? UNREACHABLE_ORIGIN : url);
 
 export const AUTH_URL = upstream("https://auth.openwhispr.com");
 export const API_URL = upstream("https://api.openwhispr.com");
-export const ADMIN_URL = upstream("https://admin.openwhispr.com");
 export const WEB_ORIGIN = upstream("https://openwhispr.com");
 export const WWW_ORIGIN = upstream("https://www.openwhispr.com");
 export const DOCS_ORIGIN = upstream("https://docs.openwhispr.com");

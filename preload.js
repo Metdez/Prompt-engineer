@@ -361,12 +361,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   setActiveAccountScope: (accountId, expectedAuthGeneration) =>
     ipcRenderer.invoke("set-active-account-scope", accountId, expectedAuthGeneration),
   getActiveAccountScope: () => ipcRenderer.invoke("get-active-account-scope"),
-  recordProductEventAppSession: (context) =>
-    ipcRenderer.invoke("product-events-record-app-session", context),
-  recordOnboardingCompleted: (completion) =>
-    ipcRenderer.invoke("product-events-record-onboarding-completed", completion),
-  recordDictationCompleted: (dictation) =>
-    ipcRenderer.invoke("product-events-record-dictation", dictation),
   getNoteWriteGuard: () => ipcRenderer.invoke("get-note-write-guard"),
   getDatabaseAccountScope: () => ipcRenderer.invoke("get-database-account-scope"),
   onDatabaseAccountScopeChanged: registerListener(
@@ -455,9 +449,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   promptAccessibilityPermission: () => ipcRenderer.invoke("prompt-accessibility-permission"),
   readClipboard: () => ipcRenderer.invoke("read-clipboard"),
   writeClipboard: (text) => ipcRenderer.invoke("write-clipboard", text),
-  copyLeaderboardImage: (dataUrl) => ipcRenderer.invoke("leaderboard-copy-image", dataUrl),
-  saveLeaderboardImage: (dataUrl, suggestedName) =>
-    ipcRenderer.invoke("leaderboard-save-image", dataUrl, suggestedName),
   checkPasteTools: () => ipcRenderer.invoke("check-paste-tools"),
 
   // Voice drafts (chat input recordings)
@@ -602,12 +593,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   downloadUpdate: () => ipcRenderer.invoke("download-update"),
   installUpdate: () => ipcRenderer.invoke("install-update"),
   getAppVersion: () => ipcRenderer.invoke("get-app-version"),
-  getPostMigrationState: () => ipcRenderer.invoke("get-post-migration-state"),
   getOAuthProtocolRegistered: () => ipcRenderer.invoke("get-oauth-protocol-registered"),
   getOAuthProtocol: () => ipcRenderer.invoke("get-oauth-protocol"),
   beginDesktopOAuthSignIn: () => ipcRenderer.invoke("auth-begin-oauth-signin"),
-  markBundleMigrated: () => ipcRenderer.invoke("mark-bundle-migrated"),
-  markBundleMigrationDismissed: () => ipcRenderer.invoke("mark-bundle-migration-dismissed"),
   getUpdateStatus: () => ipcRenderer.invoke("get-update-status"),
   getUpdateInfo: () => ipcRenderer.invoke("get-update-info"),
   setAutoUpdatesEnabled: (enabled) => ipcRenderer.invoke("set-auto-updates-enabled", enabled),
@@ -867,11 +855,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   cloudSwitchPlan: (opts) => ipcRenderer.invoke("cloud-switch-plan", opts),
   cloudPreviewSwitch: (opts) => ipcRenderer.invoke("cloud-preview-switch", opts),
   cloudApiRequest: (opts) => ipcRenderer.invoke("cloud-api-request", opts),
-  getAffiliateCandidate: () => ipcRenderer.invoke("affiliate-get-candidate"),
-  saveAffiliateCandidate: (input) => ipcRenderer.invoke("affiliate-save-candidate", input),
-  resolveAffiliateLink: (link, generation) =>
-    ipcRenderer.invoke("affiliate-resolve-link", link, generation),
-  onAffiliateLink: registerListener("affiliate-link", (callback) => () => callback()),
   getSttConfig: () => ipcRenderer.invoke("get-stt-config"),
   getEffectivePolicy: (options) => ipcRenderer.invoke("get-effective-policy", options),
   onEffectivePolicyChanged: registerListener(

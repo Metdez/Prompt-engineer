@@ -7,6 +7,5 @@ test/helpers/hostedSttManagedOrigins.test.js # cloud feature, removed by strip-c
 test/helpers/hostedSttPipeline.test.js # cloud feature, removed by strip-cloud/strip-meetings
 test/helpers/hostedSttSession.test.js # cloud feature, removed by strip-cloud/strip-meetings
 test/helpers/apiKeyUpdatesIpc.test.js # cloud feature, removed by strip-cloud/strip-meetings
-test/helpers/accountScopeIpc.test.js # cloud feature, removed by strip-cloud/strip-meetings
 test/helpers/effectivePolicyManager.test.js # cloud feature, removed by strip-cloud/strip-meetings
 test/helpers/workspacePolicyManager.test.js # cloud feature, removed by strip-cloud/strip-meetings

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { CompactAuthenticationFlow } from "./CompactAuthenticationFlow";
 import UseCaseStep from "./onboarding/UseCaseStep";
 import { hasUseCaseIntent } from "./onboarding/useCases";
 import OnboardingShell, { OnboardingStepHeader } from "./onboarding/OnboardingShell";
@@ -744,7 +743,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         }
 
         await window.electronAPI?.saveAllKeysToEnv?.();
-        await window.electronAPI?.markBundleMigrated?.();
         await window.electronAPI?.setOnboardingWindowMode?.("restore");
 
         // An older build's pending pick never reaches the tray; the local route
@@ -1024,33 +1022,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const renderStep = () => {
     switch (currentStepId) {
       case "auth":
-        return (
-          <div className="min-h-full w-full">
-            <CompactAuthenticationFlow
-              resumeState={session.resume.auth}
-              onResumeStateChange={updateAuthResumeState}
-              autoContinue={!returnedToAuth}
-              onSignOut={() => void handleLogout()}
-              onContinueWithoutAccount={
-                requireSignIn
-                  ? undefined
-                  : () => {
-                      // Guests continue onto their route's permissions step — jumping
-                      // straight to setup-choice would skip the permission grants and
-                      // hotkey the guest route exists to guarantee (see flow.ts).
-                      setReturnedToAuth(false);
-                      setAuthPath("guest");
-                      goTo("permissions");
-                    }
-              }
-              onAuthComplete={() => {
-                setReturnedToAuth(false);
-                setAuthPath("account");
-                goTo(session.setupMode === "cloud" ? "setup-choice" : "permissions");
-              }}
-            />
-          </div>
-        );
+        // Accounts are gone: local-only mode moves straight on to permissions.
+        return null;
 
       case "required-models":
         return (

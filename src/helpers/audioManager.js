@@ -2959,7 +2959,6 @@ class AudioManager {
         );
         return;
       }
-      this._recordDictationCompleted(result);
       pipeline.resultHandled = this.onTranscriptionComplete?.(result, pipeline.sameOwner);
 
       if (result?.source === "openwhispr") {
@@ -5831,30 +5830,6 @@ class AudioManager {
     }
   }
 
-  // The dashboard's first-200-words fact, by the activation capture's rule:
-  // the original words before cleanup, never an assistant command or a
-  // selection edit. Neither awaited nor allowed to throw, so it can't hold up
-  // or break the paste.
-  _recordDictationCompleted(result) {
-    try {
-      const words =
-        result?.success && !result.assistantConversation && !result.selectionEdit
-          ? countSpokenWords(result.rawText)
-          : 0;
-      if (words === 0 || !result.clientTranscriptionId) return;
-      void window.electronAPI
-        ?.recordDictationCompleted?.({
-          captureId: result.clientTranscriptionId,
-          words,
-          mode: resolveAnalyticsMode(getSettings(), this.lastAudioMetadata?.provider),
-          ...(result.analyticsOccurredAt ? { startedAt: result.analyticsOccurredAt } : {}),
-        })
-        .catch(() => {});
-    } catch {
-      // Measurement must never interrupt dictation.
-    }
-  }
-
   async saveTranscription(
     text,
     rawText = null,
@@ -8398,11 +8373,6 @@ class AudioManager {
       };
       await this._completeActivationCapture(delivery.activationCapture, completion);
       if (wasCancelled()) return keepFencedTranscript();
-      this._recordDictationCompleted({
-        ...completion,
-        clientTranscriptionId,
-        analyticsOccurredAt: resultAnalyticsOccurredAt,
-      });
       delivery.resultHandled = this.onTranscriptionComplete?.(
         {
           success: true,

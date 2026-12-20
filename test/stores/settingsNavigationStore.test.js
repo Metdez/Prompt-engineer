@@ -18,7 +18,7 @@ const aliases = {
   permissions: ["privacyData", null],
 };
 
-test("aliases, help section, repeated requests, plain opens and close reset have one navigation owner", (t) => {
+test("aliases, removed sections, repeated requests, plain opens and close reset have one navigation owner", (t) => {
   installBrowserGlobals(t);
   for (const [request, [section, tab]] of Object.entries(aliases)) {
     const navigation = createSettingsNavigationStore();
@@ -46,13 +46,15 @@ test("aliases, help section, repeated requests, plain opens and close reset have
       [null, null, null, null]
     );
     actions.openSettings();
-    assert.equal(navigation.getState().section, "account");
+    assert.equal(navigation.getState().section, "general");
   }
-  const helpNav = createSettingsNavigationStore();
-  helpNav.getState().openSettings("help");
-  assert.equal(helpNav.getState().section, "help", "Get Help section resolves directly");
-  assert.equal(createSettingsNavigationStore("help").getState().section, "help");
-  assert.equal(createSettingsNavigationStore("unrecognized").getState().section, "account");
+  // Account, billing, workspace and help pages are gone: their old links open General.
+  for (const gone of ["account", "plansBilling", "workspacePeople", "help", "unrecognized"]) {
+    const nav = createSettingsNavigationStore();
+    nav.getState().openSettings(gone);
+    assert.equal(nav.getState().section, "general");
+    assert.equal(createSettingsNavigationStore(gone).getState().section, "general");
+  }
 });
 
 test("onNamedNavigation fires for named opens and not for plain opens", (t) => {
@@ -201,9 +203,4 @@ test("explicit sub-tab requests, user sub-tab persistence across visits, and rep
   assert.equal(navigation.getState().llmTab, "dictationCleanup");
   navigation.getState().openSettings("meetings");
   assert.equal(navigation.getState().llmTab, "noteFormatting");
-
-  // Explicit workspacePeople sub-tab passes through requestedSubTab.
-  navigation.getState().openSettings("workspacePeople", "members");
-  assert.equal(navigation.getState().section, "workspacePeople");
-  assert.equal(navigation.getState().requestedSubTab, "members");
 });
