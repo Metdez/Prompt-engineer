@@ -24,6 +24,7 @@ Known gaps for later phases (not edits yet):
 
 - `src/services/ai/inferenceProviders/local.ts`: the tuned cleanup-profile path (`getCleanupPromptProfile`, top of `processText`) builds its own prompt and still bypasses S3 when a tuned model is selected. Phase 6 should add `|| !!config.modeInstruction` to its bypass check.
 - S4 passes `llmText: result.text` whether or not cleanup ran; upstream has no "cleanup applied" flag. Phase 9 adds one through `_takePendingResultExtras` in `audioManager.js`.
+- Import-boundary exception (main process): `src/helpers/windowManager.js` requires `../promptengine/hotkeys/reducer` (hotkeys PR #7) for the hold lifecycle. The renderer facade cannot serve the main process; the guard test lists this one path by name. Owner: 8.
 - S5/S6 (mode in history), S7 (session permission handlers), S8 (camera plist/entitlement), S10 (UI mount) and S11 (preload) are not wired yet.
 
 ## Upstream files we have edited
@@ -49,7 +50,9 @@ As of this commit (seam rows in bold; everything else is listed for the area tha
 | `model-registry/registry/local-gguf.json`, `src/models/modelRegistryData.json`, `src/models/registryMetadata.json`, `src/models/localSetupTable.json` | Local model catalogue: Qwen3.5 2B default | 6 |
 | `scripts/pe-eval-rewrite.mjs` | Rewrite eval | 6 |
 | `scripts/download-mediapipe.js`, `scripts/mediapipe-pins.json` | MediaPipe asset download, SHA-pinned | 3 |
+| `main.js`, `src/helpers/hotkeyManager.js`, `src/helpers/windowManager.js`, `src/helpers/globeKeyManager.js`, `src/helpers/windowsKeyManager.js`, `resources/macos-globe-listener.swift`, `resources/windows-key-listener.c`, `src/components/settings/HotkeysSection.tsx`, `src/locales/*/translation.json` (12 files) | Alt+Space toggle plus right-modifier hold | 8 |
 | `test/components/localSetupSettings.test.js`, `test/components/localSetupStep.test.js`, `test/components/openwhisprLocalModels.test.js`, `test/config/localSetup.test.js` | Upstream tests updated for the catalogue change | 6 |
+| `test/components/directionalContentPolicy.test.js`, `test/components/meetingHotkeyClear.test.js`, `test/components/settingsSpeechOwnership.test.js`, `test/helpers/controlPanelReopen.test.js`, `test/helpers/hotkeyActivationMode.test.js`, `test/helpers/hotkeyEventLog.test.js`, `test/helpers/hotkeyStartup.test.js`, `test/helpers/windowManagerDictationWindow.test.js`, `test/native/windowsKeyListenerHotkey.c` (new) | Upstream tests updated or added for the hotkey change | 8 |
 
 ## Strip freeze list
 
