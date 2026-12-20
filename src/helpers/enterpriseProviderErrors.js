@@ -535,7 +535,7 @@ function mapEnterpriseError(provider, error, config = {}) {
       status === 426
     ) {
       return {
-        message: "Update OpenWhispr to use your organization's approved models.",
+        message: "Update Prompt Engine to use your organization's approved models.",
         messageKey: "models.policy.versionBlocked",
         code: code || "UPDATE_REQUIRED",
       };

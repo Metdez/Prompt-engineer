@@ -73,9 +73,9 @@ export default function DictionaryEmptyIllustration({ variant }: DictionaryEmpty
             className="absolute start-16 top-7 flex items-center gap-2 rounded-full border border-default/70 bg-surface-primary px-4 py-2.5 text-sm shadow-sm dark:bg-surface-secondary"
           >
             <span className="italic text-primary/50 line-through dark:text-primary/65">
-              open whisper
+              prompt engine
             </span>
-            <span className="font-medium text-brand-solid">OpenWhispr</span>
+            <span className="font-medium text-brand-solid">Prompt Engine</span>
           </span>
           <span
             dir="ltr"

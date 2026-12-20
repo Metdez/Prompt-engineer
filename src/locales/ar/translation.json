@@ -1915,7 +1915,6 @@
     "social": {
       "completeInBrowser": "أكمل تسجيل الدخول في متصفحك",
       "continueWithApple": "المتابعة باستخدام Apple",
-      "continueWithGoogle": "المتابعة باستخدام Google",
       "continueWithMicrosoft": "المتابعة باستخدام Microsoft",
       "protocolUnavailable": "تسجيل الدخول عبر المتصفح غير متوفر — أعد تسجيل بروتوكول openwhispr:// في إعدادات التطبيقات الافتراضية بنظامك."
     },

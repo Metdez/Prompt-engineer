@@ -1376,7 +1376,6 @@
     "social": {
       "completeInBrowser": "Завершіть вхід у браузері",
       "continueWithApple": "Продовжити через Apple",
-      "continueWithGoogle": "Продовжити через Google",
       "continueWithMicrosoft": "Продовжити через Microsoft",
       "protocolUnavailable": "Вхід через браузер недоступний — повторно зареєструйте протокол openwhispr:// у системних налаштуваннях застосунків за замовчуванням."
     },
