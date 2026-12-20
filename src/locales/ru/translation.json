@@ -154,7 +154,9 @@
       "trySuggestions": "Попробуйте: {{suggestions}}",
       "slotConflict": "Это сочетание клавиш уже используется для {{slot}}.",
       "cosmicConfigReadOnly": "Prompt Engine не удалось сохранить сочетание клавиш в настройках COSMIC. Проверьте права на запись в ~/.config/cosmic.",
-      "updateFailed": "Не удалось изменить сочетание клавиш: {{error}}"
+      "updateFailed": "Не удалось изменить сочетание клавиш: {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "Сочетание клавиш изменено на {{hotkey}}",
     "updatedVia": "Сочетание клавиш изменено на {{hotkey}} (через {{backend}})"

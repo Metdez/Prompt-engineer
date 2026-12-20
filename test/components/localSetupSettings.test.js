@@ -45,10 +45,11 @@ const NO_AGENT_POLICY = {
   },
 };
 
-const DICTATION_CLEANUP_SCOPES = ["dictationCleanup"];
+// The table's cleanup model is a general model, so the general scopes follow the cleanup row.
 const GENERAL_CLEANUP_SCOPES = ["noteFormatting", "dictationTranslation"];
+const DICTATION_CLEANUP_SCOPES = ["dictationCleanup", ...GENERAL_CLEANUP_SCOPES];
 const ASSISTANT_SCOPES = ["dictationAgent", "chatIntelligence"];
-const ASSISTANT_OWNED_SCOPES = [...ASSISTANT_SCOPES, ...GENERAL_CLEANUP_SCOPES];
+const ASSISTANT_OWNED_SCOPES = ASSISTANT_SCOPES;
 const SCOPES = [...DICTATION_CLEANUP_SCOPES, ...ASSISTANT_OWNED_SCOPES];
 const CLOUD_SELECTORS = [
   "selectIsCloudCleanupMode",
@@ -137,7 +138,7 @@ for (const switches of [
       switches.cleanup,
       table.models.cleanup,
       label,
-      "openwhispr-local"
+      "qwen"
     );
     assertRow(store, ASSISTANT_OWNED_SCOPES, switches.assistant, table.models.assistant, label);
   });
@@ -203,7 +204,7 @@ test("a policy-hidden row is written off", async (t) => {
     true,
     table.models.cleanup,
     "no-agent policy",
-    "openwhispr-local"
+    "qwen"
   );
   assertRow(store, ASSISTANT_OWNED_SCOPES, false, "", "no-agent policy");
 });
@@ -315,7 +316,7 @@ test("a row still downloading at Proceed is off until its model lands, then on",
     true,
     table.models.cleanup,
     "cleanup unchanged",
-    "openwhispr-local"
+    "qwen"
   );
   assert.equal(store.useSettingsStore.getState().useDictationAgent, true);
   assert.equal(storage.getItem("pendingLocalModelSelectionsV1"), null, "consumed");
@@ -407,7 +408,7 @@ test("note formatting left off never borrows a cleanup model from another mode",
   store.setResolvedLLMConfig("dictationCleanup", {
     mode: "local",
     provider: "openwhispr-local",
-    model: table.models.cleanup,
+    model: "openwhispr-text-edit-2b-v1-q4_k_m",
   });
   assert.equal(noteFormatting().model, "");
 });

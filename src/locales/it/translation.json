@@ -154,7 +154,9 @@
       "trySuggestions": "Prova: {{suggestions}}",
       "slotConflict": "Questa scorciatoia è già utilizzata per {{slot}}.",
       "cosmicConfigReadOnly": "Prompt Engine non ha potuto salvare la scorciatoia nella configurazione di COSMIC. Verifica che ~/.config/cosmic sia scrivibile.",
-      "updateFailed": "Impossibile aggiornare la scorciatoia: {{error}}"
+      "updateFailed": "Impossibile aggiornare la scorciatoia: {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "Scorciatoia aggiornata a: {{hotkey}}",
     "updatedVia": "Scorciatoia aggiornata a: {{hotkey}} (tramite {{backend}})"

@@ -154,7 +154,9 @@
       "trySuggestions": "お試しください: {{suggestions}}",
       "slotConflict": "このショートカットは既に{{slot}}で使用されています。",
       "cosmicConfigReadOnly": "Prompt Engine は COSMIC のショートカット設定を保存できませんでした。~/.config/cosmic に書き込み権限があるか確認してください。",
-      "updateFailed": "ショートカットを更新できませんでした: {{error}}"
+      "updateFailed": "ショートカットを更新できませんでした: {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "ショートカットを {{hotkey}} に更新しました",
     "updatedVia": "ショートカットを {{hotkey}} に更新しました（{{backend}} 経由）"

@@ -154,7 +154,9 @@
       "trySuggestions": "Prueba: {{suggestions}}",
       "slotConflict": "Este atajo ya está asignado a {{slot}}.",
       "cosmicConfigReadOnly": "Prompt Engine no pudo guardar tu atajo en la configuración de COSMIC. Comprueba que ~/.config/cosmic tenga permisos de escritura.",
-      "updateFailed": "No se pudo actualizar el atajo: {{error}}"
+      "updateFailed": "No se pudo actualizar el atajo: {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "Atajo actualizado a: {{hotkey}}",
     "updatedVia": "Atajo actualizado a: {{hotkey}} (mediante {{backend}})"

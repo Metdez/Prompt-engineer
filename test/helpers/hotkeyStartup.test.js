@@ -617,7 +617,8 @@ test("recreating the Windows dictation window after startup failure keeps the sa
   await f.manager.initializeHotkey(f.window, callback);
   await f.manager.registrationReady;
 
-  assert.equal(f.manager.getCurrentHotkey(), "F9");
+  // Prompt Engine: the listener-free default is the Alt+Space toggle.
+  assert.equal(f.manager.getCurrentHotkey(), "Alt+Space");
   assert.equal(f.env.DICTATION_KEY, "Control+Super");
   assert.deepEqual(writes, []);
 });

@@ -218,7 +218,11 @@ test("showing the control panel cancels the visibility backstop", () => {
   assert.equal(windowManager._controlPanelVisibilityTimer, null);
 });
 
-test("GNOME's cancel approval is asked only from a visible control panel after onboarding", async () => {
+test("GNOME's cancel approval is asked only from a visible control panel after onboarding", async (t) => {
+  // GNOME is Linux-only; Prompt Engine pins Hold on macOS and Windows (setActivationModeCache).
+  const platform = Object.getOwnPropertyDescriptor(process, "platform");
+  Object.defineProperty(process, "platform", { value: "linux", configurable: true });
+  t.after(() => Object.defineProperty(process, "platform", platform));
   const { windowManager } = createManagers();
   let approvals = 0;
   windowManager.hotkeyManager.requestGnomeCancelShortcutApproval = async () => {

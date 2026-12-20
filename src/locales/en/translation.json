@@ -154,7 +154,9 @@
       "trySuggestions": "Try: {{suggestions}}",
       "slotConflict": "This shortcut is already used for {{slot}}.",
       "cosmicConfigReadOnly": "Prompt Engine couldn't save your shortcut to COSMIC's shortcut config. Check that ~/.config/cosmic is writable.",
-      "updateFailed": "Failed to update shortcut: {{error}}"
+      "updateFailed": "Failed to update shortcut: {{error}}",
+      "holdFieldNeedsHoldKey": "Hold-to-talk needs one key held on its own, such as Right Option or Right Alt.",
+      "toggleFieldNeedsRegularKey": "Hands-free needs a shortcut with a regular key, such as Alt+Space."
     },
     "updated": "Shortcut updated to: {{hotkey}}",
     "updatedVia": "Shortcut updated to: {{hotkey}} (via {{backend}})"

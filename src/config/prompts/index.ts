@@ -44,8 +44,13 @@ export function getDefaultPromptText(kind: PromptKind, uiLanguage?: string): str
 // tags; the trailing line re-anchors the output contract right after the
 // transcript, where models weight instructions most. Mirrors api/reason.ts
 // in openwhispr-api.
-export function wrapCleanupTranscript(text: string): string {
-  return `<transcript>\n${text}\n</transcript>\n\nOutput only the cleaned transcript.`;
+// With a Prompt Engine mode block, "Output only the cleaned transcript." makes the
+// model drop the added instruction, so the footer asks for both.
+export function wrapCleanupTranscript(text: string, withMode = false): string {
+  const footer = withMode
+    ? "Output the cleaned transcript followed by the added instruction, as one paragraph."
+    : "Output only the cleaned transcript.";
+  return `<transcript>\n${text}\n</transcript>\n\n${footer}`;
 }
 
 // Appended to the dictation-agent prompt only when a screenshot is attached.

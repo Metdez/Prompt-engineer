@@ -90,6 +90,21 @@ function isMouseButtonHotkey(hotkey) {
   return /^MouseButton[45]$/i.test(hotkey || "");
 }
 
+// Dictation mode follows the key: a key with no regular key in it (lone right
+// modifier, modifier-only chord, Globe, mouse button) is held; anything else toggles.
+// shortcut: a chord cannot be a hold, nor a lone modifier a toggle; store a mode per key if users ask.
+function modeOf(hotkey) {
+  return isRightSideModifier(hotkey) ||
+    isModifierOnlyHotkey(hotkey) ||
+    isGlobeLikeHotkey(hotkey) ||
+    isMouseButtonHotkey(hotkey)
+    ? "hold"
+    : "toggle";
+}
+
+// Prompt Engine defaults: hold key first (getHoldFailure checks the first key), then the toggle.
+const PLATFORM_DEFAULT_HOTKEYS = { darwin: "RightOption,Alt+Space", win32: "RightAlt,Alt+Space" };
+
 function isIntlBackslashHotkey(hotkey) {
   return hotkey === "<" || (typeof hotkey === "string" && hotkey.endsWith("+<"));
 }
@@ -124,14 +139,23 @@ const SUGGESTED_HOTKEYS = {
   compound: ["Control+Super", "Control+Alt", "Control+Shift+Space", "Alt+F7"],
 };
 
+function withSuggestions(error, suggestions) {
+  if (!error || !suggestions?.length) return error;
+  return `${error} ${i18nMain.t("hotkey.errors.trySuggestions", { suggestions: suggestions.join(", ") })}`;
+}
+
 class HotkeyManager extends EventEmitter {
   constructor() {
     super();
     // Each slot holds a list of hotkeys (#936). `accelerators` mirrors `hotkeys`
     // index-for-index (null for native-listener entries).
     this.slots = new Map();
-    const defaultDictation = process.platform === "darwin" ? "GLOBE" : "Control+Super";
-    this.slots.set("dictation", { hotkeys: [defaultDictation], callback: null, accelerators: [] });
+    const defaultDictation = PLATFORM_DEFAULT_HOTKEYS[process.platform] || "Control+Super";
+    this.slots.set("dictation", {
+      hotkeys: parseHotkeyList(defaultDictation),
+      callback: null,
+      accelerators: [],
+    });
     this.isInitialized = false;
     this.isListeningMode = false;
     this.gnomeManager = null;
@@ -264,10 +288,8 @@ class HotkeyManager extends EventEmitter {
     const isCompound = failedHotkey.includes("+");
     let suggestions = isCompound ? [...SUGGESTED_HOTKEYS.compound] : [...SUGGESTED_HOTKEYS.single];
 
-    if (process.platform === "darwin" && isCompound) {
-      suggestions = ["Control+Alt", "Alt+Command", "Command+Shift+Space"];
-    } else if (process.platform === "win32" && isCompound) {
-      suggestions = ["Control+Super", "Control+Alt", "Control+Shift+K"];
+    if ((process.platform === "darwin" || process.platform === "win32") && isCompound) {
+      suggestions = ["Control+Alt+Space", "Control+Shift+Space"];
     } else if (process.platform === "linux" && isCompound) {
       suggestions = ["Control+Super", "Control+Shift+K", "Super+Shift+R"];
     }
@@ -624,7 +646,9 @@ class HotkeyManager extends EventEmitter {
     if (slots.length === 0) return;
     // Only dictation can hold; every other slot toggles.
     const activationMode =
-      slots.includes("dictation") && this.activationMode === "push" ? "push" : "tap";
+      slots.includes("dictation") && this.activationMode === "push" && modeOf(key) === "hold"
+        ? "push"
+        : "tap";
     debugLogger.debug("Hotkey event", { source, action, key, slots, activationMode }, "hotkey");
   }
 
@@ -677,7 +701,8 @@ class HotkeyManager extends EventEmitter {
       for (let i = 0; i < hotkeys.length; i++) {
         const hotkey = hotkeys[i];
         if (!hotkey || isGlobeLikeHotkey(hotkey) || isMouseButtonHotkey(hotkey)) continue;
-        const pushToTalk = slotName === "dictation" && activationMode === "push";
+        const pushToTalk =
+          slotName === "dictation" && activationMode === "push" && modeOf(hotkey) === "hold";
         const usesLinuxListenerOnly =
           process.platform === "linux" && accelerators.length > i && accelerators[i] === null;
         const usesNativeIntlBackslash =
@@ -1162,11 +1187,7 @@ class HotkeyManager extends EventEmitter {
       let errorMessage =
         failureInfo.error || i18nMain.t("hotkey.errors.registrationFailed", { hotkey: desired[0] });
       const suggestions = failureInfo.suggestions || [];
-      if (suggestions.length > 0) {
-        errorMessage += ` ${i18nMain.t("hotkey.errors.trySuggestions", {
-          suggestions: suggestions.join(", "),
-        })}`;
-      }
+      errorMessage = withSuggestions(errorMessage, suggestions);
       return { success: false, error: errorMessage, reason: failureInfo.reason, suggestions };
     }
 
@@ -1179,7 +1200,12 @@ class HotkeyManager extends EventEmitter {
 
     const result = { success: true, hotkey: registeredHotkeys[0], hotkeys: registeredHotkeys };
     if (failures.length > 0) {
-      result.failures = failures.map((f) => ({ hotkey: f.hotkey, error: f.error }));
+      result.failures = failures.map((f) => ({
+        hotkey: f.hotkey,
+        error: withSuggestions(f.error, f.suggestions),
+        reason: f.reason,
+        suggestions: f.suggestions,
+      }));
     }
     return result;
   }
@@ -1765,6 +1791,7 @@ class HotkeyManager extends EventEmitter {
           this.notifyActiveHotkey(defaultHotkey);
           this.notifyHotkeyFallback(savedHotkey, defaultHotkey);
         }
+        this.notifyRestoreFailures(defaultHotkey, result);
         return;
       }
 
@@ -1880,9 +1907,9 @@ class HotkeyManager extends EventEmitter {
    * first fallback (F8).
    */
   getEffectiveDefaultHotkey() {
-    if (process.platform === "darwin") return "GLOBE";
-    if (this._isWindowsKeyListenerUnavailable()) return FALLBACK_HOTKEYS[0];
-    if (process.platform !== "linux") return DEFAULT_HOTKEY;
+    // Without the Windows listener only the toggle can work.
+    if (this._isWindowsKeyListenerUnavailable()) return "Alt+Space";
+    if (process.platform !== "linux") return PLATFORM_DEFAULT_HOTKEYS[process.platform];
 
     const isX11 = !GnomeShortcutManager.isWayland();
 
@@ -1968,7 +1995,7 @@ class HotkeyManager extends EventEmitter {
       this.mainWindow.webContents.send("hotkey-registration-failed", {
         hotkey,
         error: result?.error || i18nMain.t("hotkey.errors.registrationFailed", { hotkey }),
-        suggestions: result?.suggestions || ["F8", "F9", "Control+Shift+Space"],
+        suggestions: result?.suggestions || this.getSuggestions(hotkey),
       });
     }
   }
@@ -2270,3 +2297,4 @@ module.exports.isModifierOnlyHotkey = isModifierOnlyHotkey;
 module.exports.isRightSideModifier = isRightSideModifier;
 module.exports.isMouseButtonHotkey = isMouseButtonHotkey;
 module.exports.isIntlBackslashHotkey = isIntlBackslashHotkey;
+module.exports.modeOf = modeOf;
